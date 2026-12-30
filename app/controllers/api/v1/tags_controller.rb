@@ -1,7 +1,7 @@
 module Api
   module V1
     class TagsController < BaseController
-      before_action :set_project, except: [:index]
+      before_action :set_project, if: -> { params[:project_id] }
       before_action :set_tag, only: [:show, :update, :destroy]
       before_action :authorize_project, except: [:index]
 
@@ -50,7 +50,7 @@ module Api
       private
 
       def set_project
-        @project = Project.find(params[:project_id])
+        @project = owned_projects.find(params[:project_id])
       end
 
       def set_tag

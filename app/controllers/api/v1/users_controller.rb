@@ -17,7 +17,7 @@ module Api
       end
 
       def index
-        @users = User.select(:id, :email).map do |user|
+        @users = User.where(id: [current_user.id] + ProjectMember.where(project_id: current_user.projects.select(:id)).pluck(:user_id)).map do |user|
           {
             id: user.id,
             full_name: user.full_name,

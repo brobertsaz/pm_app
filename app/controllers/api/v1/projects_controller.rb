@@ -50,7 +50,7 @@ module Api
       private
 
       def set_project
-        @project = Project.find(params[:id])
+        @project = owned_projects.find(params[:id])
       end
 
       def authorize_project

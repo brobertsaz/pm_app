@@ -5,7 +5,7 @@ class CommentChannel < ApplicationCable::Channel
     commentable_id = params['commentable_id']
 
     if project_id.present? && commentable_type.present? && commentable_id.present?
-      @project = Project.find_by(id: project_id)
+      @project = current_user.projects.find_by(id: project_id)
       @commentable_type = commentable_type
       @commentable_id = commentable_id
 

@@ -6,7 +6,7 @@
           <v-card>
             <v-card-title class="d-flex justify-space-between align-center">
               <span class="text-h5">Projects</span>
-              <v-btn color="primary" :to="{ name: 'new-project' }" prepend-icon="mdi-plus">
+              <v-btn color="primary" href="/projects/new" prepend-icon="mdi-plus">
                 New Project
               </v-btn>
             </v-card-title>

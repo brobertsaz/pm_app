@@ -1,7 +1,7 @@
 <template>
   <transition name="theme-fade">
     <v-btn
-      :icon="isDark ? 'mdi-moon' : 'mdi-white-balance-sunny'"
+      :icon="isDark ? 'mdi-weather-night' : 'mdi-white-balance-sunny'"
       :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
       @click="toggleDarkMode"
       class="theme-toggle"
@@ -11,11 +11,9 @@
 </template>
 
 <script setup>
-import { computed, inject } from 'vue'
 import { useDarkMode } from '../composables/useDarkMode'
 
-const vuetify = inject('vuetify')
-const { isDark, toggleDarkMode } = useDarkMode(vuetify)
+const { isDark, toggleDarkMode } = useDarkMode()
 </script>
 
 <style scoped>

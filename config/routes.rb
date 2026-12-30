@@ -21,8 +21,10 @@ Rails.application.routes.draw do
   get 'exports/time_entries', to: 'exports#time_entries_csv'
   get 'exports/project_report', to: 'exports#project_report_pdf'
 
-  resources :projects do
-    resources :tasks
+  get 'search', to: 'search#index'
+  get 'templates', to: 'templates#index'
+
+  resources :projects, only: [:index, :show, :new, :edit] do
     get 'kanban', to: 'kanban#index'
   end
 
@@ -62,7 +64,7 @@ Rails.application.routes.draw do
       resources :tasks
       resources :project_templates do
         collection do
-          get :public
+          get :public, action: :public_templates
         end
         member do
           post :instantiate

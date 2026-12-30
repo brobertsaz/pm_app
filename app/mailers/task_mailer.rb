@@ -6,7 +6,7 @@ class TaskMailer < ApplicationMailer
     @task = task
     @project = task.project
     @user = user
-    @action_url = project_task_url(@project, @task, host: Rails.application.config.action_mailer.default_url_options[:host])
+    @action_url = project_kanban_url(@project, host: Rails.application.config.action_mailer.default_url_options[:host])
 
     mail(to: user.email, subject: "New Task Created: #{task.title}")
   end
@@ -16,7 +16,7 @@ class TaskMailer < ApplicationMailer
     @task = task
     @project = task.project
     @user = user
-    @action_url = project_task_url(@project, @task, host: Rails.application.config.action_mailer.default_url_options[:host])
+    @action_url = project_kanban_url(@project, host: Rails.application.config.action_mailer.default_url_options[:host])
 
     mail(to: user.email, subject: "Task Assigned to You: #{task.title}")
   end
@@ -25,13 +25,12 @@ class TaskMailer < ApplicationMailer
   def task_completed(task)
     @task = task
     @project = task.project
-    @action_url = project_task_url(@project, @task, host: Rails.application.config.action_mailer.default_url_options[:host])
+    @action_url = project_kanban_url(@project, host: Rails.application.config.action_mailer.default_url_options[:host])
 
     # Send to project members
-    @project.members.each do |user|
-      @user = user
-      mail(to: user.email, subject: "Task Completed: #{task.title}")
-    end
+    return if @project.members.empty?
+
+    mail(to: @project.members.map(&:email), subject: "Task Completed: #{task.title}")
   end
 
   # Notify assigned user when task is overdue
@@ -40,7 +39,7 @@ class TaskMailer < ApplicationMailer
     @project = task.project
     @user = task.user
     @days_overdue = (Date.today - @task.due_date).to_i if @task.due_date
-    @action_url = project_task_url(@project, @task, host: Rails.application.config.action_mailer.default_url_options[:host])
+    @action_url = project_kanban_url(@project, host: Rails.application.config.action_mailer.default_url_options[:host])
 
     return unless @user.present?
 
@@ -52,7 +51,7 @@ class TaskMailer < ApplicationMailer
     @task = task
     @project = task.project
     @user = task.user
-    @action_url = project_task_url(@project, @task, host: Rails.application.config.action_mailer.default_url_options[:host])
+    @action_url = project_kanban_url(@project, host: Rails.application.config.action_mailer.default_url_options[:host])
 
     return unless @user.present?
 

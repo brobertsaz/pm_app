@@ -19,12 +19,13 @@ class ExportsController < ApplicationController
   # GET /exports/projects/:id
   # Export single project with tasks as PDF
   def project_pdf
-    @project = Project.find(params[:id])
-    authorize @project
+    @project = current_user.projects.find(params[:id])
+    authorize @project, :show?
 
     render pdf: "project_#{@project.id}",
            template: 'exports/project_pdf',
            layout: 'pdf',
+           formats: [:html],
            margin: { top: 10, bottom: 10, left: 10, right: 10 }
   end
 
@@ -59,8 +60,8 @@ class ExportsController < ApplicationController
   # GET /exports/project_report
   # Export comprehensive project report with all data
   def project_report_pdf
-    @project = Project.find(params[:project_id])
-    authorize @project
+    @project = current_user.projects.find(params[:project_id])
+    authorize @project, :show?
 
     @tasks = @project.tasks.ordered
     @time_entries = TimeEntry.joins(:task).where(tasks: { project_id: @project.id })
@@ -70,6 +71,7 @@ class ExportsController < ApplicationController
     render pdf: "project_report_#{@project.id}",
            template: 'exports/project_report_pdf',
            layout: 'pdf',
+           formats: [:html],
            margin: { top: 10, bottom: 10, left: 10, right: 10 }
   end
 

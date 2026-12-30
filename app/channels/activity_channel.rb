@@ -3,7 +3,7 @@ class ActivityChannel < ApplicationCable::Channel
     project_id = params['project_id']
 
     if project_id.present?
-      @project = Project.find_by(id: project_id)
+      @project = current_user.projects.find_by(id: project_id)
 
       if @project.present?
         stream_for @project

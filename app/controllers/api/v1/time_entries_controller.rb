@@ -39,7 +39,7 @@ module Api
       end
 
       def summary
-        @task = Task.find(params[:task_id])
+        @task = owned_tasks.find(params[:task_id])
         authorize_task
 
         start_date = params[:start_date] ? Date.parse(params[:start_date]) : 30.days.ago.to_date
@@ -61,7 +61,7 @@ module Api
       private
 
       def set_task
-        @task = Task.find(params[:task_id])
+        @task = owned_tasks.find(params[:task_id])
       end
 
       def set_time_entry

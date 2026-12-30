@@ -6,6 +6,14 @@ class AnalyticsController < ApplicationController
     @task_count = Task.joins(:project).where(projects: { user_id: current_user.id }).count
     @completed_projects = current_user.projects.where(status: 'Completed').count
     @completed_tasks = Task.joins(:project).where(projects: { user_id: current_user.id }, status: 'Done').count
+
+    respond_to do |format|
+      format.html
+      format.json do
+        render json: { project_count: @project_count, task_count: @task_count,
+                       completed_projects: @completed_projects, completed_tasks: @completed_tasks }
+      end
+    end
   end
 
   def project_performance
@@ -98,8 +106,7 @@ class AnalyticsController < ApplicationController
   end
 
   def burndown_chart
-    project = Project.find(params[:project_id])
-    authorize_project!(project)
+    project = current_user.projects.find(params[:project_id])
 
     start_date = params[:start_date].present? ? Date.parse(params[:start_date]) : project.created_at.to_date
     end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : Date.today
@@ -141,13 +148,5 @@ class AnalyticsController < ApplicationController
       actual_remaining: daily_remaining,
       ideal_remaining: ideal_remaining
     }
-  end
-
-  private
-
-  def authorize_project!(project)
-    unless project.user_id == current_user.id
-      render json: { error: 'Unauthorized' }, status: :unauthorized
-    end
   end
 end

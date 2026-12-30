@@ -218,127 +218,6 @@
       </v-row>
     </v-container>
 
-    <style scoped>
-      .calendar-grid {
-        gap: 8px;
-      }
-
-      .calendar-day-card {
-        cursor: pointer;
-        transition: all 0.3s ease;
-        min-height: 120px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .calendar-day-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      }
-
-      .calendar-day-card.other-month {
-        background-color: #f5f5f5;
-        opacity: 0.5;
-      }
-
-      .calendar-day-card.today {
-        border: 2px solid #1976d2;
-        background-color: #e3f2fd;
-      }
-
-      .calendar-day-card.has-events {
-        border-left: 4px solid #1976d2;
-      }
-
-      .day-header {
-        padding: 8px 4px;
-        background-color: #f5f5f5;
-        border-bottom: 1px solid #eee;
-      }
-
-      .day-header.today-header {
-        background-color: #1976d2;
-      }
-
-      .day-number {
-        font-weight: 600;
-        font-size: 14px;
-      }
-
-      .day-header.today-header .day-number {
-        color: white;
-      }
-
-      .day-events {
-        padding: 4px 2px;
-        max-height: 100px;
-        overflow: hidden;
-      }
-
-      .event-item {
-        padding: 2px 4px;
-        margin: 2px 0;
-        border-radius: 3px;
-        font-size: 11px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: white;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        cursor: pointer;
-      }
-
-      .event-item:hover {
-        opacity: 0.8;
-      }
-
-      .event-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 500;
-      }
-
-      .more-events {
-        padding: 2px 4px;
-        font-size: 10px;
-        color: #666;
-        font-weight: 500;
-      }
-
-      .events-list {
-        max-height: 600px;
-        overflow-y: auto;
-      }
-
-      .event-card {
-        border-left: 4px solid #1976d2;
-      }
-
-      .event-card.event-type-project {
-        border-left-color: #f57c00;
-      }
-
-      .legend-box {
-        width: 16px;
-        height: 16px;
-        border-radius: 3px;
-      }
-
-      .legend-box.high-priority {
-        background-color: #ef5350;
-      }
-
-      .legend-box.medium-priority {
-        background-color: #ffa726;
-      }
-
-      .legend-box.low-priority {
-        background-color: #66bb6a;
-      }
-    </style>
   </v-app>
 </template>
 
@@ -466,7 +345,7 @@ const openEventDetails = (event) => {
 const editTask = (event) => {
   const projectId = event.extendedProps.projectId
   const taskId = event.id.split('-')[1]
-  window.location.href = `/projects/${projectId}/tasks/${taskId}`
+  window.location.href = `/projects/${projectId}/kanban`
 }
 
 const editProject = (event) => {
@@ -539,3 +418,125 @@ watch(() => selectedProjectId.value, () => {
   fetchEvents()
 })
 </script>
+
+<style scoped>
+      .calendar-grid {
+        gap: 8px;
+      }
+
+      .calendar-day-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-height: 120px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .calendar-day-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .calendar-day-card.other-month {
+        background-color: #f5f5f5;
+        opacity: 0.5;
+      }
+
+      .calendar-day-card.today {
+        border: 2px solid #1976d2;
+        background-color: #e3f2fd;
+      }
+
+      .calendar-day-card.has-events {
+        border-left: 4px solid #1976d2;
+      }
+
+      .day-header {
+        padding: 8px 4px;
+        background-color: #f5f5f5;
+        border-bottom: 1px solid #eee;
+      }
+
+      .day-header.today-header {
+        background-color: #1976d2;
+      }
+
+      .day-number {
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .day-header.today-header .day-number {
+        color: white;
+      }
+
+      .day-events {
+        padding: 4px 2px;
+        max-height: 100px;
+        overflow: hidden;
+      }
+
+      .event-item {
+        padding: 2px 4px;
+        margin: 2px 0;
+        border-radius: 3px;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+
+      .event-item:hover {
+        opacity: 0.8;
+      }
+
+      .event-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+
+      .more-events {
+        padding: 2px 4px;
+        font-size: 10px;
+        color: #666;
+        font-weight: 500;
+      }
+
+      .events-list {
+        max-height: 600px;
+        overflow-y: auto;
+      }
+
+      .event-card {
+        border-left: 4px solid #1976d2;
+      }
+
+      .event-card.event-type-project {
+        border-left-color: #f57c00;
+      }
+
+      .legend-box {
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+      }
+
+      .legend-box.high-priority {
+        background-color: #ef5350;
+      }
+
+      .legend-box.medium-priority {
+        background-color: #ffa726;
+      }
+
+      .legend-box.low-priority {
+        background-color: #66bb6a;
+      }
+</style>

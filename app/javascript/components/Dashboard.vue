@@ -116,7 +116,7 @@
                   {{ dashboardData.total_tasks }}
                 </div>
                 <v-progress-linear
-                  :value="tasksCompletionPercentage"
+                  :model-value="tasksCompletionPercentage"
                   color="primary"
                   height="8"
                   class="mt-4"
@@ -160,7 +160,7 @@
                   {{ dashboardData.time_logged_this_week }}
                 </div>
                 <v-progress-linear
-                  :value="weekPercentage"
+                  :model-value="weekPercentage"
                   color="info"
                   height="8"
                   class="mt-4"
@@ -186,7 +186,7 @@
                   <span class="text-caption font-weight-bold">{{ count }}</span>
                 </div>
                 <v-progress-linear
-                  :value="getPercentage(count, totalProjectsForChart)"
+                  :model-value="getPercentage(count, totalProjectsForChart)"
                   :color="getStatusChartColor(status)"
                   height="12"
                   rounded
@@ -206,7 +206,7 @@
                   <span class="text-caption font-weight-bold">{{ count }}</span>
                 </div>
                 <v-progress-linear
-                  :value="getPercentage(count, totalTasksForChart)"
+                  :model-value="getPercentage(count, totalTasksForChart)"
                   :color="getPriorityChartColor(priority)"
                   height="12"
                   rounded
@@ -228,31 +228,6 @@
       </v-row>
     </v-container>
 
-    <style scoped>
-      .gradient-card-1 {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      }
-
-      .gradient-card-2 {
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      }
-
-      .gradient-card-3 {
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      }
-
-      .gradient-card-4 {
-        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-      }
-
-      .text-white-70 {
-        color: rgba(255, 255, 255, 0.7);
-      }
-
-      .space-y-4 > div + div {
-        margin-top: 1.5rem;
-      }
-    </style>
   </v-app>
 </template>
 
@@ -409,3 +384,29 @@ onMounted(() => {
   initializeWebSocket()
 })
 </script>
+
+<style scoped>
+      .gradient-card-1 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .gradient-card-2 {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      }
+
+      .gradient-card-3 {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+
+      .gradient-card-4 {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      }
+
+      .text-white-70 {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .space-y-4 > div + div {
+        margin-top: 1.5rem;
+      }
+</style>

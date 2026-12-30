@@ -240,9 +240,9 @@
               <v-card-title>
                 <v-row align="center">
                   <v-col>
-                    <router-link :to="`/projects/${project.id}`" class="text-decoration-none">
-                      {{ highlightText(project.name) }}
-                    </router-link>
+                    <a :href="`/projects/${project.id}`" class="text-decoration-none">
+                      <Highlight :text="project.name" />
+                    </a>
                   </v-col>
                   <v-col auto>
                     <v-chip
@@ -254,7 +254,7 @@
                 </v-row>
               </v-card-title>
               <v-card-text>
-                <p>{{ highlightText(project.description) }}</p>
+                <p><Highlight :text="project.description" /></p>
                 <v-row>
                   <v-col>
                     <small class="text-muted">
@@ -285,9 +285,9 @@
               <v-card-title>
                 <v-row align="center">
                   <v-col>
-                    <router-link :to="`/projects/${task.project_id}/tasks/${task.id}`" class="text-decoration-none">
-                      {{ highlightText(task.title) }}
-                    </router-link>
+                    <a :href="`/projects/${task.project_id}/kanban`" class="text-decoration-none">
+                      <Highlight :text="task.title" />
+                    </a>
                     <div class="text-caption text-muted">
                       in {{ task.project_name }}
                     </div>
@@ -308,7 +308,7 @@
                 </v-row>
               </v-card-title>
               <v-card-text>
-                <p v-if="task.description">{{ highlightText(task.description) }}</p>
+                <p v-if="task.description"><Highlight :text="task.description" /></p>
                 <v-row class="mt-2">
                   <v-col v-if="task.assigned_to" sm="6">
                     <small>
@@ -354,7 +354,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, h } from 'vue'
 import axios from 'axios'
 
 // State
@@ -490,10 +490,11 @@ const quickFilterInProgress = () => {
   performSearch()
 }
 
-const highlightText = (text) => {
+// Splitting on a capture group puts the matches at odd indexes
+const Highlight = ({ text }) => {
   if (!text || !searchQuery.value) return text
-  const regex = new RegExp(`(${searchQuery.value})`, 'gi')
-  return text.replace(regex, '<mark>$1</mark>')
+  const escaped = searchQuery.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return text.split(new RegExp(`(${escaped})`, 'gi')).map((part, i) => (i % 2 ? h('mark', part) : part))
 }
 
 const getStatusColor = (status) => {

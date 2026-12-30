@@ -1,12 +1,14 @@
-%p#notice= notice
-
+%h1= @project.name
+%p= @project.description
 %p
-  %b Name:
-  = @project.name
+  Status: #{@project.status} · Priority: #{@project.priority}
+  - if @project.due_date
+    · Due: #{l @project.due_date}
 %p
-  %b Description:
-  = @project.description
-
-= link_to 'Edit', edit_project_path(@project)
-\|
-= link_to 'Back', projects_path
+  = link_to 'Task board', project_kanban_path(@project)
+  |
+  = link_to 'Edit', edit_project_path(@project)
+  |
+  = link_to 'Back', projects_path
+%div{ data: { vue: "FileUploader", props: { attachableType: 'Project', attachableId: @project.id }.to_json } }
+%div{ data: { vue: "CommentThread", props: { commentableType: 'Project', commentableId: @project.id }.to_json } }

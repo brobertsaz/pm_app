@@ -28,8 +28,8 @@ class DashboardController < ApplicationController
   def overdue_tasks_count
     Task.joins(:project)
         .where(projects: { user_id: current_user.id })
-        .where('due_date < ?', Date.today)
-        .where.not(status: 'Done')
+        .where('tasks.due_date < ?', Date.today)
+        .where.not(tasks: { status: 'Done' })
         .count
   end
 

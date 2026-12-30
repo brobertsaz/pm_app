@@ -34,7 +34,7 @@ module Api
       private
 
       def set_project
-        @project = Project.find(params[:project_id]) if params[:project_id]
+        @project = owned_projects.find(params[:project_id]) if params[:project_id]
       end
     end
   end

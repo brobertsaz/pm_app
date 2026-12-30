@@ -48,7 +48,7 @@ class Task < ApplicationRecord
   end
 
   def track_activity(action, metadata = {})
-    project.track_activity(action, metadata)
+    project.track_activity(action, metadata, trackable: self)
   end
 
   private
@@ -67,8 +67,8 @@ class Task < ApplicationRecord
 
   def broadcast_task_updated
     # Check if status changed
-    if status_changed?
-      TaskChannel.broadcast_task_status_changed(project, self, status_was)
+    if saved_change_to_status?
+      TaskChannel.broadcast_task_status_changed(project, self, status_before_last_save)
     elsif saved_changes.present? && id.present?
       TaskChannel.broadcast_task_updated(project, self)
     end
@@ -92,7 +92,7 @@ class Task < ApplicationRecord
 
   def send_task_status_notification_email
     # Check if status changed to 'Done' and notify team
-    if status_changed? && status == 'Done'
+    if saved_change_to_status? && status == 'Done'
       TaskMailer.task_completed(self).deliver_later
     end
   end

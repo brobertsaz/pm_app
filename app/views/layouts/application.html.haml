@@ -1,18 +1,29 @@
 !!!
 %html
   %head
-    %meta{:content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type"}/
+    %meta{ charset: "utf-8" }
+    %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
     %title PmApp
     = csrf_meta_tags
     = csp_meta_tag
-    = stylesheet_link_tag    'application', media: 'all'
-    = javascript_include_tag 'application'
-    = javascript_pack_tag    'application'
+    = stylesheet_link_tag 'application'
+    = stylesheet_link_tag 'styles'
+    = javascript_include_tag 'application', type: 'module'
   %body
-    .container
-      %p.notice= notice
-      %p.alert= alert
-      #hello
-        {{ message }}
-        %app
+    - if user_signed_in?
+      %nav
+        = link_to 'Projects', root_path
+        = link_to 'Dashboard', dashboard_path
+        = link_to 'Board', kanban_path
+        = link_to 'Calendar', calendar_path
+        = link_to 'Search', search_path
+        = link_to 'Templates', templates_path
+        = link_to 'Analytics', analytics_path
+        %div{ data: { vue: "ThemeToggle" } }
+        = button_to 'Sign out', destroy_user_session_path, method: :delete
+    %main
+      - if notice
+        %p.notice= notice
+      - if alert
+        %p.alert= alert
       = yield

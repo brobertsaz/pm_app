@@ -10,15 +10,6 @@ class Activity < ApplicationRecord
   # Broadcast activity creation in real-time
   after_create :broadcast_activity_created
 
-  private
-
-  def broadcast_activity_created
-    return unless project.present?
-
-    # Queue the broadcast job for async processing
-    BroadcastActivityJob.perform_later(id)
-  end
-
   def description
     case action
     when 'created'
@@ -60,5 +51,14 @@ class Activity < ApplicationRecord
     when 'commented' then 'primary'
     else 'secondary'
     end
+  end
+
+  private
+
+  def broadcast_activity_created
+    return unless project.present?
+
+    # Queue the broadcast job for async processing
+    BroadcastActivityJob.perform_later(id)
   end
 end

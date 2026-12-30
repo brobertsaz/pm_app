@@ -3,7 +3,6 @@ module Api
     class FilesController < BaseController
       before_action :set_attachable
       before_action :set_attachment, only: [:destroy, :download]
-      before_action :authorize_attachable, only: [:create, :destroy]
 
       def index
         attachments = @attachable.files.map do |file|
@@ -22,10 +21,11 @@ module Api
 
         if params[:files].present?
           Array(params[:files]).each do |file|
-            attachment = @attachable.files.attach(file)
+            @attachable.files.attach(file)
+            attachment = @attachable.files.attachments.last
             blob = attachment.blob
             uploaded_files << {
-              id: blob.id,
+              id: attachment.id,
               filename: blob.filename.to_s,
               byte_size: blob.byte_size,
               created_at: blob.created_at
@@ -57,10 +57,10 @@ module Api
       private
 
       def set_attachable
-        if params[:project_id]
-          @attachable = Project.find(params[:project_id])
-        elsif params[:task_id]
-          @attachable = Task.find(params[:task_id])
+        if params[:task_id]
+          @attachable = owned_tasks.find(params[:task_id])
+        else
+          @attachable = owned_projects.find(params[:project_id])
         end
       end
 
@@ -68,12 +68,6 @@ module Api
         @attachment = @attachable.files.find(params[:id])
       rescue ActiveRecord::RecordNotFound
         render json: { error: 'File not found' }, status: :not_found
-      end
-
-      def authorize_attachable
-        unless @attachable.user_id == current_user.id || @attachable.is_a?(Task) && @attachable.project.user_id == current_user.id
-          render json: { error: 'Unauthorized' }, status: :unauthorized
-        end
       end
     end
   end

@@ -1,7 +1,7 @@
 module Api
   module V1
     class TasksController < BaseController
-      before_action :set_project, only: [:show, :create, :update, :destroy]
+      before_action :set_project, only: [:index, :show, :create, :update, :destroy], if: -> { params[:project_id] }
       before_action :set_task, only: [:show, :update, :destroy]
       before_action :authorize_project, only: [:create, :update, :destroy]
 
@@ -11,7 +11,7 @@ module Api
           @tasks = @project.tasks.ordered
         else
           # Get all tasks for current user across all projects
-          @tasks = policy_scope(Task).ordered
+          @tasks = owned_tasks.ordered
         end
 
         render json: @tasks.as_json(
@@ -60,7 +60,7 @@ module Api
       private
 
       def set_project
-        @project = Project.find(params[:project_id])
+        @project = owned_projects.find(params[:project_id])
       end
 
       def set_task

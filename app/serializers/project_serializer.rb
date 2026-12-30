@@ -10,7 +10,6 @@ class ProjectSerializer
       description: @project.description,
       status: @project.status,
       priority: @project.priority,
-      start_date: @project.start_date&.iso8601,
       due_date: @project.due_date&.iso8601,
       completion_percentage: @project.completion_percentage,
       overdue: @project.overdue?,

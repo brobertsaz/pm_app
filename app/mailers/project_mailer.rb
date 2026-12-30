@@ -37,9 +37,6 @@ class ProjectMailer < ApplicationMailer
 
     return if @users.empty?
 
-    @users.each do |user|
-      @user = user
-      mail(to: user.email, subject: "Reminder: Project '#{project.name}' due in #{@days_until_due} days")
-    end
+    mail(to: @users.map(&:email), subject: "Reminder: Project '#{project.name}' due in #{@days_until_due} days")
   end
 end

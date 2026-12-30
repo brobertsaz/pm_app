@@ -1,7 +1,1 @@
-%h1 Editing project
-
-= render 'form'
-
-= link_to 'Show', @project
-\|
-= link_to 'Back', projects_path
+%div{ data: { vue: "ProjectForm", props: { projectId: @project.id }.to_json } }

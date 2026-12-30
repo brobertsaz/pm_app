@@ -304,7 +304,8 @@ import { useWebSocket } from '../composables/useWebSocket'
 // Reactive State
 const tasks = ref([])
 const projects = ref([])
-const selectedProjectId = ref(null)
+const props = defineProps({ projectId: { type: Number, default: null } })
+const selectedProjectId = ref(props.projectId)
 const statuses = ['To Do', 'In Progress', 'Done']
 const loading = ref(false)
 const savingTask = ref(false)
@@ -635,7 +636,8 @@ const subscribeToProjectTasks = () => {
     console.log('Task update from WebSocket:', data)
 
     if (data.type === 'task_created' && data.task) {
-      // Add new task to the list
+      // The list may already hold it if this browser created it
+      if (tasks.value.some((t) => t.id === data.task.id)) return
       tasks.value.push(data.task)
       taskUpdatesReceived.value++
       showSnackbar(`Task "${data.task.title}" created by another user`, 'info')
@@ -681,14 +683,10 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .kanban-container {
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   min-height: 100vh;
-}
-
-.kanban-board {
-  gap: 20px;
 }
 
 .kanban-column-wrapper {
@@ -703,23 +701,19 @@ onUnmounted(() => {
   color: white;
   margin-bottom: 0;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-  &.status-todo {
-    background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
-  }
-
-  &.status-inprogress {
-    background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
-  }
-
-  &.status-done {
-    background: linear-gradient(135deg, #95E1D3 0%, #6BCB77 100%);
-  }
-
-  h2 {
-    margin: 0;
-    color: white;
-  }
+}
+.column-header.status-todo {
+  background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
+}
+.column-header.status-inprogress {
+  background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+}
+.column-header.status-done {
+  background: linear-gradient(135deg, #95E1D3 0%, #6BCB77 100%);
+}
+.column-header h2 {
+  margin: 0;
+  color: white;
 }
 
 .kanban-column {
@@ -731,30 +725,25 @@ onUnmounted(() => {
   overflow-y: auto;
   transition: all 0.3s ease;
   border: 2px dashed transparent;
-
-  &.drag-over {
-    background: #e8f4f8;
-    border-color: #4ECDC4;
-    box-shadow: inset 0 0 10px rgba(78, 205, 196, 0.2);
-  }
-
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: #f0f0f0;
-    border-radius: 10px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #ccc;
-    border-radius: 10px;
-
-    &:hover {
-      background: #999;
-    }
-  }
+}
+.kanban-column.drag-over {
+  background: #e8f4f8;
+  border-color: #4ECDC4;
+  box-shadow: inset 0 0 10px rgba(78, 205, 196, 0.2);
+}
+.kanban-column::-webkit-scrollbar {
+  width: 6px;
+}
+.kanban-column::-webkit-scrollbar-track {
+  background: #f0f0f0;
+  border-radius: 10px;
+}
+.kanban-column::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+.kanban-column::-webkit-scrollbar-thumb:hover {
+  background: #999;
 }
 
 .tasks-container {
@@ -767,20 +756,17 @@ onUnmounted(() => {
   border-left: 4px solid transparent;
   position: relative;
   overflow: hidden;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
-  }
-
-  &.priority-high {
-    border-left-color: #e74c3c;
-  }
-
-  &:active {
-    opacity: 0.8;
-    cursor: grabbing;
-  }
+}
+.task-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+}
+.task-card.priority-high {
+  border-left-color: #e74c3c;
+}
+.task-card:active {
+  opacity: 0.8;
+  cursor: grabbing;
 }
 
 .priority-bar {
@@ -789,18 +775,15 @@ onUnmounted(() => {
   position: absolute;
   top: 0;
   left: 0;
-
-  &.priority-low {
-    background: #2ecc71;
-  }
-
-  &.priority-medium {
-    background: #f39c12;
-  }
-
-  &.priority-high {
-    background: #e74c3c;
-  }
+}
+.priority-bar.priority-low {
+  background: #2ecc71;
+}
+.priority-bar.priority-medium {
+  background: #f39c12;
+}
+.priority-bar.priority-high {
+  background: #e74c3c;
 }
 
 .task-meta {
@@ -827,7 +810,6 @@ onUnmounted(() => {
   color: #bbb;
 }
 
-// Animations
 .flip-list-move {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -847,22 +829,18 @@ onUnmounted(() => {
   transform: translateX(30px);
 }
 
-// Responsive Design
 @media (max-width: 1024px) {
   .kanban-column {
     min-height: 300px;
   }
 }
-
 @media (max-width: 768px) {
   .kanban-container {
     padding: 12px !important;
   }
-
   .kanban-column {
     min-height: 250px;
   }
-
   .task-card {
     margin-bottom: 12px;
   }

@@ -22,9 +22,10 @@ production:
   max_poll_interval: 60
 
 # Scheduled Jobs
-:schedule:
-  deadline_reminder_job:
-    cron: '0 9 * * *'  # Run daily at 9 AM
-    class: DeadlineReminderJob
-    queue: reminders
-    description: "Check for upcoming project and task deadlines"
+:scheduler:
+  :schedule:
+    deadline_reminder_job:
+      cron: '0 9 * * *'  # Run daily at 9 AM
+      class: DeadlineReminderJob
+      queue: reminders
+      description: "Check for upcoming project and task deadlines"

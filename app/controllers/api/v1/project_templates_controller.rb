@@ -6,12 +6,12 @@ module Api
 
       def index
         @templates = current_user.project_templates.includes(:template_tasks).recent
-        render json: @templates.as_json(include: :template_tasks)
+        render json: @templates.as_json(include: { template_tasks: {}, user: { only: [:id, :email] } })
       end
 
       def public_templates
         @templates = ProjectTemplate.public_templates.includes(:template_tasks).recent
-        render json: @templates.as_json(include: :template_tasks)
+        render json: @templates.as_json(include: { template_tasks: {}, user: { only: [:id, :email] } })
       end
 
       def show
@@ -64,8 +64,7 @@ module Api
       end
 
       def from_project
-        project = Project.find(params[:project_id])
-        authorize_project!(project)
+        project = owned_projects.find(params[:project_id])
 
         @template = current_user.project_templates.build(
           name: "#{project.name} Template",
@@ -94,17 +93,11 @@ module Api
       private
 
       def set_template
-        @template = ProjectTemplate.find(params[:id])
+        @template = ProjectTemplate.public_templates.or(current_user.project_templates).find(params[:id])
       end
 
       def authorize_template
         unless @template.user_id == current_user.id
-          render json: { error: 'Unauthorized' }, status: :unauthorized
-        end
-      end
-
-      def authorize_project!(project)
-        unless project.user_id == current_user.id
           render json: { error: 'Unauthorized' }, status: :unauthorized
         end
       end

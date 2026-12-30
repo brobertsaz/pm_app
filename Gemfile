@@ -1,28 +1,24 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.3.6'
+ruby '4.0.6'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 7.2.0'
+gem 'rails', '~> 8.1.4'
 # Use postgresql as the database for Active Record
 gem 'pg', '~> 1.5'
 # Use Puma as the app server
-gem 'puma', '~> 6.0'
-# Use SCSS for stylesheets
-gem 'sassc-rails'
+gem 'puma', '~> 8.0'
+# Asset pipeline
+gem 'propshaft'
 # Modern JavaScript bundling with esbuild
 gem 'jsbundling-rails'
 # CSS bundling
 gem 'cssbundling-rails'
-# Hotwire's SPA-like page accelerator
-gem 'turbo-rails'
-# Hotwire's modest JavaScript framework
-gem 'stimulus-rails'
 # Build JSON APIs with ease
 gem 'jbuilder'
-# Use Redis adapter to run Action Cable in production
-# gem 'redis', '~> 4.0'
+# Action Cable adapter in production
+gem 'redis'
 # Use ActiveModel has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 
@@ -36,7 +32,7 @@ gem 'jbuilder'
 gem 'bootsnap', require: false
 
 # Authentication
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
 
 # Forms
 gem 'simple_form'
@@ -45,7 +41,7 @@ gem 'simple_form'
 gem 'pundit'
 
 # HAML templating
-gem 'haml-rails', '~> 2.1'
+gem 'haml-rails', '~> 3.1'
 
 # Pagination
 gem 'kaminari'
@@ -60,7 +56,7 @@ gem 'wkhtmltopdf-binary'
 group :development, :test do
   # Debugging
   gem 'debug', platforms: %i[ mri mingw x64_mingw ]
-  gem 'rspec-rails', '~> 6.0'
+  gem 'rspec-rails', '~> 8.0'
   gem 'factory_bot_rails'
   gem 'faker'
 end
@@ -80,8 +76,8 @@ end
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
 
 # Background jobs
-gem 'sidekiq', '~> 7.0'
-gem 'sidekiq-scheduler', '~> 5.0'
+gem 'sidekiq', '~> 8.1'
+gem 'sidekiq-scheduler', '~> 6.0'
 
 # Email delivery
 gem 'letter_opener', group: :development

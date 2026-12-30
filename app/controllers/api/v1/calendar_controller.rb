@@ -26,7 +26,7 @@ module Api
           tasks = tasks.where(project_id: project_id)
         end
 
-        tasks.where('due_date IS NOT NULL AND due_date BETWEEN ? AND ?', start_date, end_date)
+        tasks.where(tasks: { due_date: start_date..end_date })
       end
 
       def fetch_projects(start_date, end_date, project_id)

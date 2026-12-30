@@ -1,6 +1,7 @@
 class ProjectTemplate < ApplicationRecord
   belongs_to :user
   has_many :template_tasks, dependent: :destroy
+  accepts_nested_attributes_for :template_tasks, allow_destroy: true
 
   validates :name, presence: true
   validates :description, presence: true

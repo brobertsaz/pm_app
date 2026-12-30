@@ -46,8 +46,9 @@ class Project < ApplicationRecord
     due_date.present? && due_date < Date.today && status != 'Completed'
   end
 
-  def track_activity(action, metadata = {})
+  def track_activity(action, metadata = {}, trackable: self)
     activities.create!(
+      trackable: trackable,
       action: action,
       user: user,
       metadata: metadata

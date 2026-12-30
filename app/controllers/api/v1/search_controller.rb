@@ -9,7 +9,7 @@ module Api
 
         # Search Projects
         if search_type == 'all' || search_type == 'projects'
-          projects = query.present? ? Project.search(query) : Project.all
+          projects = query.present? ? owned_projects.search(query) : owned_projects
           projects = apply_project_filters(projects)
 
           results.concat(projects.map { |p| format_project_result(p) })
@@ -17,7 +17,7 @@ module Api
 
         # Search Tasks
         if search_type == 'all' || search_type == 'tasks'
-          tasks = query.present? ? Task.search(query) : Task.all
+          tasks = query.present? ? owned_tasks.search(query) : owned_tasks
           tasks = apply_task_filters(tasks)
 
           results.concat(tasks.map { |t| format_task_result(t) })

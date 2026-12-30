@@ -10,16 +10,16 @@
             <v-card-text>
               <v-row class="mb-6">
                 <v-col cols="12" sm="6" md="3">
-                  <v-stat-card title="Total Projects" :value="stats.projectCount" icon="mdi-briefcase"></v-stat-card>
+                  <v-card variant="tonal" prepend-icon="mdi-briefcase" :title="String(stats.projectCount)" subtitle="Total Projects" />
                 </v-col>
                 <v-col cols="12" sm="6" md="3">
-                  <v-stat-card title="Total Tasks" :value="stats.taskCount" icon="mdi-checkbox-marked-circle"></v-stat-card>
+                  <v-card variant="tonal" prepend-icon="mdi-checkbox-marked-circle" :title="String(stats.taskCount)" subtitle="Total Tasks" />
                 </v-col>
                 <v-col cols="12" sm="6" md="3">
-                  <v-stat-card title="Completed Projects" :value="stats.completedProjects" icon="mdi-check-circle"></v-stat-card>
+                  <v-card variant="tonal" prepend-icon="mdi-check-circle" :title="String(stats.completedProjects)" subtitle="Completed Projects" />
                 </v-col>
                 <v-col cols="12" sm="6" md="3">
-                  <v-stat-card title="Completed Tasks" :value="stats.completedTasks" icon="mdi-check"></v-stat-card>
+                  <v-card variant="tonal" prepend-icon="mdi-check" :title="String(stats.completedTasks)" subtitle="Completed Tasks" />
                 </v-col>
               </v-row>
 
@@ -61,10 +61,10 @@
                       <div v-if="projectPerformance.length > 0">
                         <v-row>
                           <v-col cols="12" md="6">
-                            <canvas ref="projectCompletionChart"></canvas>
+                            <canvas v-chart="completionConfig"></canvas>
                           </v-col>
                           <v-col cols="12" md="6">
-                            <canvas ref="taskStatusChart"></canvas>
+                            <canvas v-chart="statusConfig"></canvas>
                           </v-col>
                         </v-row>
 
@@ -77,7 +77,7 @@
                         >
                           <template v-slot:item.completion_percentage="{ item }">
                             <v-progress-linear
-                              :value="item.completion_percentage"
+                              :model-value="item.completion_percentage"
                               :color="getProgressColor(item.completion_percentage)"
                               class="ma-2"
                             ></v-progress-linear>
@@ -101,11 +101,11 @@
                       <v-row>
                         <v-col cols="12" md="6">
                           <h3 class="text-subtitle1 mb-4">Time by Project</h3>
-                          <canvas ref="timeByProjectChart"></canvas>
+                          <canvas v-chart="projectTimeConfig"></canvas>
                         </v-col>
                         <v-col cols="12" md="6">
                           <h3 class="text-subtitle1 mb-4">Time by User</h3>
-                          <canvas ref="timeByUserChart"></canvas>
+                          <canvas v-chart="userTimeConfig"></canvas>
                         </v-col>
                       </v-row>
 
@@ -209,7 +209,7 @@
                       ></v-select>
 
                       <div v-if="burndownData">
-                        <canvas ref="burndownChart"></canvas>
+                        <canvas v-chart="burndownConfig"></canvas>
                         <v-divider class="my-4"></v-divider>
                         <v-alert type="info" class="mt-4">
                           <strong>{{ burndownData.project_name }}</strong><br>
@@ -231,31 +231,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
-import { Chart as ChartJS, ArcElement, BarElement, CategoryScale, Legend, LineElement, LinearScale, Title, Tooltip } from 'chart.js'
-import { Bar, Doughnut, Line } from 'vue-chartjs'
-
-ChartJS.register(
-  ArcElement,
-  BarElement,
-  CategoryScale,
-  Legend,
-  LineElement,
-  LinearScale,
-  Title,
-  Tooltip
-)
-
-// Components
-const StatCard = { template: '<div class="stat-card"><v-card><v-card-text><v-row><v-col cols="3"><v-icon size="48">{{ icon }}</v-icon></v-col><v-col cols="9"><div class="text-h6">{{ value }}</div><div class="text-caption text-disabled">{{ title }}</div></v-col></v-row></v-card-text></v-card></div>' }
+import ChartJS from 'chart.js/auto'
 
 // Refs
-const projectCompletionChart = ref(null)
-const taskStatusChart = ref(null)
-const timeByProjectChart = ref(null)
-const timeByUserChart = ref(null)
-const burndownChart = ref(null)
 
 const stats = ref({
   projectCount: 0,
@@ -311,8 +291,7 @@ const teamHeaders = [
 // Methods
 const fetchStats = async () => {
   try {
-    const response = await axios.get('/analytics')
-    // Parse stats from HTML response (this is a fallback)
+    const response = await axios.get('/analytics.json')
     stats.value = {
       projectCount: response.data?.project_count || 0,
       taskCount: response.data?.task_count || 0,
@@ -330,7 +309,7 @@ const fetchProjectPerformance = async () => {
     projectPerformance.value = response.data.projects
     if (projectPerformance.value.length > 0) {
       selectedProject.value = projectPerformance.value[0].id
-      renderProjectCharts()
+      loadBurndownChart()
     }
   } catch (error) {
     console.error('Error fetching project performance:', error)
@@ -346,7 +325,6 @@ const fetchTimeReports = async () => {
       }
     })
     timeData.value = response.data
-    renderTimeCharts()
   } catch (error) {
     console.error('Error fetching time reports:', error)
   }
@@ -373,141 +351,46 @@ const loadBurndownChart = async () => {
       }
     })
     burndownData.value = response.data
-    renderBurndownChart()
   } catch (error) {
     console.error('Error fetching burndown chart:', error)
   }
 }
 
-const renderProjectCharts = () => {
-  const ctx = projectCompletionChart.value
-  if (!ctx) return
-
-  const labels = projectPerformance.value.map(p => p.name)
-  const completion = projectPerformance.value.map(p => p.completion_percentage)
-
-  new ChartJS(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [{
-        label: 'Completion %',
-        data: completion,
-        backgroundColor: 'rgba(75, 192, 192, 0.8)'
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        y: {
-          beginAtZero: true,
-          max: 100
-        }
-      }
-    }
-  })
-
-  const statusCtx = taskStatusChart.value
-  if (statusCtx) {
-    const statusData = {
-      todo: 0,
-      inProgress: 0,
-      done: 0
-    }
-
-    projectPerformance.value.forEach(p => {
-      statusData.todo += p.to_do_tasks
-      statusData.inProgress += p.in_progress_tasks
-      statusData.done += p.completed_tasks
-    })
-
-    new ChartJS(statusCtx, {
-      type: 'doughnut',
-      data: {
-        labels: ['To Do', 'In Progress', 'Done'],
-        datasets: [{
-          data: [statusData.todo, statusData.inProgress, statusData.done],
-          backgroundColor: ['#9E9E9E', '#2196F3', '#4CAF50']
-        }]
-      },
-      options: { responsive: true }
-    })
-  }
+const vChart = {
+  mounted: (el, { value }) => { if (value) new ChartJS(el, value) },
+  updated: (el, { value, oldValue }) => {
+    if (value === oldValue) return
+    ChartJS.getChart(el)?.destroy()
+    if (value) new ChartJS(el, value)
+  },
+  unmounted: (el) => ChartJS.getChart(el)?.destroy()
 }
 
-const renderTimeCharts = () => {
-  const projectCtx = timeByProjectChart.value
-  if (projectCtx && timeData.value.projects_time.length > 0) {
-    const labels = timeData.value.projects_time.map(p => p.project_name)
-    const data = timeData.value.projects_time.map(p => p.total_hours)
+const chart = (type, labels, datasets, options = {}) => ({ type, data: { labels, datasets }, options: { responsive: true, ...options } })
 
-    new ChartJS(projectCtx, {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Hours',
-          data,
-          backgroundColor: 'rgba(153, 102, 255, 0.8)'
-        }]
-      },
-      options: { responsive: true }
-    })
-  }
+const completionConfig = computed(() => chart('bar',
+  projectPerformance.value.map(p => p.name),
+  [{ label: 'Completion %', data: projectPerformance.value.map(p => p.completion_percentage), backgroundColor: '#4bc0c0' }],
+  { scales: { y: { beginAtZero: true, max: 100 } } }))
 
-  const userCtx = timeByUserChart.value
-  if (userCtx && timeData.value.users_time.length > 0) {
-    const labels = timeData.value.users_time.map(u => u.user_email)
-    const data = timeData.value.users_time.map(u => u.total_hours)
+const statusConfig = computed(() => chart('doughnut', ['To Do', 'In Progress', 'Done'], [{
+  data: ['to_do_tasks', 'in_progress_tasks', 'completed_tasks'].map(key => projectPerformance.value.reduce((sum, p) => sum + p[key], 0)),
+  backgroundColor: ['#9E9E9E', '#2196F3', '#4CAF50']
+}]))
 
-    new ChartJS(userCtx, {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Hours',
-          data,
-          backgroundColor: 'rgba(255, 159, 64, 0.8)'
-        }]
-      },
-      options: { responsive: true }
-    })
-  }
-}
+const hoursConfig = (rows, labelKey, color) => chart('bar', rows.map(r => r[labelKey]),
+  [{ label: 'Hours', data: rows.map(r => Number(r.total_hours)), backgroundColor: color }])
+const projectTimeConfig = computed(() => hoursConfig(timeData.value.projects_time, 'project_name', '#9966ff'))
+const userTimeConfig = computed(() => hoursConfig(timeData.value.users_time, 'user_email', '#ff9f40'))
 
-const renderBurndownChart = () => {
-  const ctx = burndownChart.value
-  if (!ctx || !burndownData.value) return
-
+const burndownConfig = computed(() => {
+  if (!burndownData.value) return null
   const dates = Object.keys(burndownData.value.actual_remaining)
-  const actualData = dates.map(d => burndownData.value.actual_remaining[d])
-  const idealData = dates.map(d => burndownData.value.ideal_remaining[d])
-
-  new ChartJS(ctx, {
-    type: 'line',
-    data: {
-      labels: dates,
-      datasets: [
-        {
-          label: 'Actual',
-          data: actualData,
-          borderColor: '#F44336',
-          backgroundColor: 'rgba(244, 67, 54, 0.1)',
-          tension: 0.1
-        },
-        {
-          label: 'Ideal',
-          data: idealData,
-          borderColor: '#4CAF50',
-          backgroundColor: 'rgba(76, 175, 80, 0.1)',
-          tension: 0.1,
-          borderDash: [5, 5]
-        }
-      ]
-    },
-    options: { responsive: true }
-  })
-}
+  return chart('line', dates, [
+    { label: 'Actual', data: dates.map(d => burndownData.value.actual_remaining[d]), borderColor: '#F44336' },
+    { label: 'Ideal', data: dates.map(d => burndownData.value.ideal_remaining[d]), borderColor: '#4CAF50', borderDash: [5, 5] }
+  ])
+})
 
 const refreshTimeReports = async () => {
   await fetchTimeReports()
