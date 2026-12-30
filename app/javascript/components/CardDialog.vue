@@ -1,0 +1,266 @@
+<template>
+  <Modal class="card-dialog" :label="card.title" @close="close">
+    <div class="body">
+      <label class="visually-hidden" for="card-title">Title</label>
+      <textarea id="card-title" v-model="title" class="title" rows="1" maxlength="500" @keydown.enter.prevent="$event.target.blur()" @blur="saveText"></textarea>
+
+      <div class="row">
+        <label>List
+          <select class="input" :value="list.id" @change="moveTo(Number($event.target.value))">
+            <option v-for="l in board.lists" :key="l.id" :value="l.id">{{ l.name }}</option>
+          </select>
+        </label>
+        <label>Due date
+          <input class="input" type="date" :value="card.due_on" @change="update({ due_on: $event.target.value || null })">
+        </label>
+        <button v-if="!list.done && doneList" class="btn primary" @click="moveTo(doneList.id, 0)"><Icon name="check" />Mark done</button>
+      </div>
+
+      <section>
+        <h3>Labels</h3>
+        <div class="labels">
+          <label v-for="label in board.labels" :key="label.id" :class="[`tint-${label.color}`, { on: card.label_ids.includes(label.id) }]">
+            <input type="checkbox" class="visually-hidden" :checked="card.label_ids.includes(label.id)" @change="toggleLabel(label.id)">
+            <Icon v-if="card.label_ids.includes(label.id)" name="check" />{{ label.name }}
+          </label>
+          <button v-if="!addingLabel" class="btn quiet" @click="addingLabel = true"><Icon name="plus" />New label</button>
+        </div>
+        <form v-if="addingLabel" class="new-label" @submit.prevent="addLabel">
+          <input v-model="labelName" class="input" maxlength="40" placeholder="Label name" aria-label="Label name" @vue:mounted="({ el }) => el.focus()">
+          <ColorPicker v-model="labelColor" />
+          <button class="btn" :disabled="!labelName.trim()">Add label</button>
+        </form>
+      </section>
+
+      <section>
+        <h3><label for="card-description">Description</label></h3>
+        <textarea id="card-description" v-model="description" class="input" rows="4" :disabled="!details" placeholder="Notes, links, measurements" @blur="saveText"></textarea>
+      </section>
+
+      <p v-if="failed" class="is-late" role="alert">{{ failed }} <button class="btn" @click="load()">Try again</button></p>
+
+      <template v-if="details">
+        <section>
+          <h3>Checklist <span v-if="details.checklist_items.length" class="muted">{{ card.checked }} of {{ card.checklist }}</span></h3>
+          <ul>
+            <li v-for="item in details.checklist_items" :key="item.id" class="item">
+              <label><input type="checkbox" :checked="item.done" @change="toggleItem(item)"><span :class="{ done: item.done }">{{ item.title }}</span></label>
+              <button class="icon-btn" :aria-label="`Remove ${item.title}`" @click="removeItem(item)"><Icon name="close" /></button>
+            </li>
+          </ul>
+          <form class="inline" @submit.prevent="addItem">
+            <input v-model="itemTitle" class="input" maxlength="300" placeholder="Add a step" aria-label="New checklist step">
+            <button class="btn" :disabled="!itemTitle.trim()">Add</button>
+          </form>
+        </section>
+
+        <section>
+          <h3>Files</h3>
+          <ul>
+            <li v-for="file in details.file_list" :key="file.id" class="item">
+              <a :href="`/files/${file.id}`">{{ file.name }}</a>
+              <span class="muted">{{ fileSize(file.size) }}</span>
+              <button class="icon-btn" :aria-label="`Delete ${file.name}`" @click="removeFile(file)"><Icon name="close" /></button>
+            </li>
+          </ul>
+          <label class="btn upload" :class="{ busy: uploading }">
+            <input type="file" class="visually-hidden" multiple :disabled="uploading" @change="upload">{{ uploading ? 'Uploading' : 'Attach files' }}
+          </label>
+        </section>
+
+        <section>
+          <h3>Comments</h3>
+          <form class="inline" @submit.prevent="addComment">
+            <textarea v-model="comment" class="input" rows="1" placeholder="Write a comment" aria-label="New comment"></textarea>
+            <button class="btn" :disabled="!comment.trim()">Post</button>
+          </form>
+          <ul>
+            <li v-for="c in details.comment_list" :key="c.id" class="comment">
+              <p class="muted">{{ c.author }}, {{ when(c.created_at) }} <button class="icon-btn" aria-label="Delete comment" @click="removeComment(c)"><Icon name="close" /></button></p>
+              <p class="text">{{ c.body }}</p>
+            </li>
+          </ul>
+        </section>
+      </template>
+
+      <button class="btn quiet archive" @click="archive">Archive card</button>
+    </div>
+  </Modal>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import api from '../lib/api'
+import { showToast } from '../lib/toast'
+import ColorPicker from './ColorPicker.vue'
+import Icon from './Icon.vue'
+import Modal from './Modal.vue'
+
+// `card` is the board's own reactive card, so its face updates as this dialog edits it
+const props = defineProps({
+  card: { type: Object, required: true },
+  list: { type: Object, required: true },
+  board: { type: Object, required: true },
+  // The card's details if the board already has them, or a promise for them
+  ready: { type: Object, default: null }
+})
+const emit = defineEmits(['move', 'archived', 'close'])
+
+const url = `/cards/${props.card.id}`
+const known = props.ready instanceof Promise ? null : props.ready
+const details = ref(known)
+const failed = ref('')
+const title = ref(props.card.title)
+const description = ref(known?.description || '')
+const addingLabel = ref(false)
+const labelName = ref('')
+const labelColor = ref('teal')
+const itemTitle = ref('')
+const comment = ref('')
+const uploading = ref(false)
+
+const doneList = computed(() => props.board.lists.find((l) => l.done))
+
+const attempt = async (action) => {
+  try {
+    await action()
+    return true
+  } catch (error) {
+    showToast(error.message)
+    return false
+  }
+}
+
+const load = async (pending) => {
+  failed.value = ''
+  try {
+    details.value = await (pending || api('GET', url))
+    description.value = details.value.description
+  } catch (error) {
+    failed.value = error.message
+  }
+}
+
+const update = (changes) => attempt(async () => { Object.assign(props.card, await api('PATCH', url, { card: changes })) })
+
+const saveText = async () => {
+  const changes = {}
+  if (!title.value.trim()) title.value = props.card.title
+  if (title.value.trim() !== props.card.title) changes.title = title.value.trim()
+  if (details.value && description.value !== details.value.description) changes.description = description.value
+  if (!Object.keys(changes).length) return
+  const previous = details.value?.description
+  if ('description' in changes) details.value.description = changes.description // so closing doesn't send it twice
+  if (!(await update(changes)) && details.value) details.value.description = previous
+}
+
+const close = () => {
+  saveText() // Escape can close the dialog before the field loses focus
+  emit('close')
+}
+
+const moveTo = (listId, index) => emit('move', props.card, listId, index ?? props.board.lists.find((l) => l.id === listId).cards.length)
+
+const toggleLabel = (id) => {
+  const ids = props.card.label_ids
+  return update({ label_ids: ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id] })
+}
+
+const addLabel = () => attempt(async () => {
+  const label = await api('POST', `/boards/${props.board.id}/labels`, { label: { name: labelName.value.trim(), color: labelColor.value } })
+  props.board.labels.push(label)
+  labelName.value = ''
+  addingLabel.value = false
+  await toggleLabel(label.id)
+})
+
+const recount = () => {
+  const { checklist_items: items, comment_list, file_list } = details.value
+  Object.assign(props.card, { checklist: items.length, checked: items.filter((i) => i.done).length, comments: comment_list.length, files: file_list.length })
+}
+
+const addItem = () => attempt(async () => {
+  details.value.checklist_items.push(await api('POST', `${url}/checklist_items`, { checklist_item: { title: itemTitle.value.trim() } }))
+  itemTitle.value = ''
+  recount()
+})
+
+const toggleItem = async (item) => {
+  item.done = !item.done
+  recount()
+  if (await attempt(() => api('PATCH', `/checklist_items/${item.id}`, { checklist_item: { done: item.done } }))) return
+  item.done = !item.done
+  recount()
+}
+
+const removeFrom = (key, path) => (record) => attempt(async () => {
+  await api('DELETE', `/${path}/${record.id}`)
+  details.value[key] = details.value[key].filter((r) => r.id !== record.id)
+  recount()
+})
+const removeItem = removeFrom('checklist_items', 'checklist_items')
+const removeFile = removeFrom('file_list', 'files')
+const removeComment = removeFrom('comment_list', 'comments')
+
+const addComment = () => attempt(async () => {
+  details.value.comment_list.unshift(await api('POST', `${url}/comments`, { comment: { body: comment.value.trim() } }))
+  comment.value = ''
+  recount()
+})
+
+const upload = async ({ target }) => {
+  uploading.value = true
+  await attempt(async () => {
+    for (const file of [...target.files]) {
+      const body = new FormData()
+      body.append('file', file)
+      details.value.file_list.push(await api('POST', `${url}/files`, body))
+      recount()
+    }
+  })
+  target.value = ''
+  uploading.value = false
+}
+
+const archive = () => attempt(async () => {
+  await saveText()
+  await api('POST', `${url}/archive`)
+  emit('archived', props.card)
+})
+
+const fileSize = (bytes) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
+const when = (time) => new Date(time).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+
+onMounted(() => { if (!known) load(props.ready) })
+</script>
+
+<style scoped>
+.body { display: grid; gap: 24px; }
+h3 { margin-bottom: 8px; }
+h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spacing: 0; }
+.title { field-sizing: content; width: calc(100% - 44px); margin: -4px 0 -8px -8px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: none; font: 700 1.375rem/1.25 var(--font-display); letter-spacing: -0.02em; resize: none; }
+.title:hover { border-color: var(--rule); }
+.row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.row label { flex: 1 1 150px; font-size: 0.9375rem; font-weight: 500; }
+.row .input { margin-top: 4px; font-size: 1rem; font-weight: 400; }
+.labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.labels label { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 8px; background: color-mix(in oklab, var(--tint) 35%, var(--surface)); font-weight: 500; cursor: pointer; }
+.labels label.on { background: var(--tint); color: var(--on-tint); }
+.labels label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.new-label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.new-label .input { flex: 1 1 160px; }
+.item { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.item label { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; cursor: pointer; }
+.item label span, .item a { overflow-wrap: anywhere; }
+.item a { flex: 1; }
+.done { color: var(--muted); text-decoration: line-through; }
+.inline { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; }
+.inline .input { field-sizing: content; min-width: 0; }
+.upload { position: relative; }
+.upload.busy { opacity: 0.6; }
+.upload:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.comment { padding-top: 12px; }
+.comment .muted { display: flex; align-items: center; font-size: 0.875rem; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.archive { justify-self: start; margin: 0 0 -8px -16px; color: var(--muted); }
+</style>

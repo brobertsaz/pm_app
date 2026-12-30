@@ -1,0 +1,14 @@
+- content_for :title, 'Search'
+.page-head
+  %h1= @query.present? ? "Cards matching “#{@query}”" : 'Search'
+- if @cards.any?
+  %ul.panel.rows.search-results
+    - @cards.each do |card|
+      %li
+        = link_to board_path(card.list.board, card: card.id) do
+          %strong= card.title
+          %span.muted= "#{card.list.board.name}, in #{card.list.name}"
+- else
+  .panel.empty
+    %h2= @query.present? ? 'No cards found' : 'Look for a card'
+    %p= @query.present? ? 'Try fewer or different words. Archived cards are not searched.' : 'Type part of a title or description in the box at the top.'

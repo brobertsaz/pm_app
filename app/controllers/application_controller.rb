@@ -1,14 +1,12 @@
 class ApplicationController < ActionController::Base
-  include Pundit::Authorization
-
   before_action :authenticate_user!
 
-  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+  rescue_from ActiveRecord::RecordInvalid do |error|
+    render json: { error: error.record.errors.full_messages.to_sentence }, status: :unprocessable_content
+  end
 
   private
 
-  def user_not_authorized
-    flash[:alert] = "You are not authorized to perform this action."
-    redirect_to(request.referrer || root_path)
-  end
+  # Everything is looked up through the signed-in user, so another user's records are simply not found
+  def find_card(id) = current_user.cards.find(id)
 end

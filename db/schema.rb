@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_11_13_050701) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,131 +42,73 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_13_050701) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "activities", force: :cascade do |t|
-    t.string "trackable_type", null: false
-    t.bigint "trackable_id", null: false
-    t.string "action", null: false
+  create_table "boards", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.bigint "project_id"
-    t.jsonb "metadata", default: {}
+    t.string "name", null: false
+    t.string "color", default: "green", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["action"], name: "index_activities_on_action"
-    t.index ["created_at"], name: "index_activities_on_created_at"
-    t.index ["project_id"], name: "index_activities_on_project_id"
-    t.index ["trackable_type", "trackable_id"], name: "index_activities_on_trackable_type_and_trackable_id"
-    t.index ["user_id"], name: "index_activities_on_user_id"
+    t.index ["user_id"], name: "index_boards_on_user_id"
+  end
+
+  create_table "card_labels", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "label_id", null: false
+    t.index ["card_id", "label_id"], name: "index_card_labels_on_card_id_and_label_id", unique: true
+    t.index ["label_id"], name: "index_card_labels_on_label_id"
+  end
+
+  create_table "cards", force: :cascade do |t|
+    t.bigint "list_id", null: false
+    t.string "title", null: false
+    t.text "description", default: "", null: false
+    t.date "due_on"
+    t.integer "position", null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["due_on"], name: "index_cards_on_due_on"
+    t.index ["list_id"], name: "index_cards_on_list_id"
+  end
+
+  create_table "checklist_items", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.string "title", null: false
+    t.boolean "done", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["card_id"], name: "index_checklist_items_on_card_id"
   end
 
   create_table "comments", force: :cascade do |t|
-    t.text "body", null: false
-    t.string "commentable_type", null: false
-    t.bigint "commentable_id", null: false
+    t.bigint "card_id", null: false
     t.bigint "user_id", null: false
+    t.text "body", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["commentable_type", "commentable_id"], name: "index_comments_on_commentable"
-    t.index ["created_at"], name: "index_comments_on_created_at"
+    t.index ["card_id"], name: "index_comments_on_card_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
-  create_table "project_members", force: :cascade do |t|
-    t.bigint "project_id", null: false
-    t.bigint "user_id", null: false
-    t.string "role", default: "member"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["project_id", "user_id"], name: "index_project_members_on_project_id_and_user_id", unique: true
-    t.index ["project_id"], name: "index_project_members_on_project_id"
-    t.index ["user_id"], name: "index_project_members_on_user_id"
-  end
-
-  create_table "project_templates", force: :cascade do |t|
+  create_table "labels", force: :cascade do |t|
+    t.bigint "board_id", null: false
     t.string "name", null: false
-    t.text "description"
-    t.boolean "is_public", default: false
-    t.bigint "user_id", null: false
+    t.string "color", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id", "is_public"], name: "index_project_templates_on_user_id_and_is_public"
-    t.index ["user_id"], name: "index_project_templates_on_user_id"
+    t.index ["board_id"], name: "index_labels_on_board_id"
   end
 
-  create_table "projects", force: :cascade do |t|
-    t.string "name"
-    t.text "description"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "status", default: "Not Started"
-    t.string "priority", default: "Medium"
-    t.date "due_date"
-    t.bigint "user_id"
-    t.index ["user_id"], name: "index_projects_on_user_id"
-  end
-
-  create_table "taggings", force: :cascade do |t|
-    t.bigint "tag_id", null: false
-    t.string "taggable_type", null: false
-    t.bigint "taggable_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["tag_id"], name: "index_taggings_on_tag_id"
-    t.index ["taggable_type", "taggable_id"], name: "index_taggings_on_taggable"
-    t.index ["taggable_type", "taggable_id"], name: "index_taggings_on_taggable_type_and_taggable_id"
-  end
-
-  create_table "tags", force: :cascade do |t|
+  create_table "lists", force: :cascade do |t|
+    t.bigint "board_id", null: false
     t.string "name", null: false
-    t.string "color", default: "#9E9E9E"
-    t.bigint "project_id", null: false
+    t.integer "position", null: false
+    t.boolean "done", default: false, null: false
+    t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["project_id", "name"], name: "index_tags_on_project_id_and_name", unique: true
-    t.index ["project_id"], name: "index_tags_on_project_id"
-  end
-
-  create_table "tasks", force: :cascade do |t|
-    t.string "title", null: false
-    t.text "description"
-    t.string "status", default: "To Do"
-    t.string "priority", default: "Medium"
-    t.date "due_date"
-    t.bigint "project_id", null: false
-    t.bigint "user_id"
-    t.integer "position", default: 0
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["priority"], name: "index_tasks_on_priority"
-    t.index ["project_id"], name: "index_tasks_on_project_id"
-    t.index ["status"], name: "index_tasks_on_status"
-    t.index ["user_id"], name: "index_tasks_on_user_id"
-  end
-
-  create_table "template_tasks", force: :cascade do |t|
-    t.string "title", null: false
-    t.text "description"
-    t.string "status", default: "To Do"
-    t.string "priority", default: "Medium"
-    t.integer "position", default: 0
-    t.bigint "project_template_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["project_template_id", "position"], name: "index_template_tasks_on_project_template_id_and_position"
-    t.index ["project_template_id"], name: "index_template_tasks_on_project_template_id"
-  end
-
-  create_table "time_entries", force: :cascade do |t|
-    t.bigint "task_id", null: false
-    t.bigint "user_id", null: false
-    t.decimal "hours", precision: 8, scale: 2, null: false
-    t.text "description"
-    t.date "logged_date", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["created_at"], name: "index_time_entries_on_created_at"
-    t.index ["logged_date"], name: "index_time_entries_on_logged_date"
-    t.index ["task_id"], name: "index_time_entries_on_task_id"
-    t.index ["user_id"], name: "index_time_entries_on_user_id"
+    t.index ["board_id"], name: "index_lists_on_board_id"
+    t.index ["board_id"], name: "index_lists_one_done_per_board", unique: true, where: "done"
   end
 
   create_table "users", force: :cascade do |t|
@@ -188,18 +130,13 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_13_050701) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "activities", "projects"
-  add_foreign_key "activities", "users"
+  add_foreign_key "boards", "users"
+  add_foreign_key "card_labels", "cards"
+  add_foreign_key "card_labels", "labels"
+  add_foreign_key "cards", "lists"
+  add_foreign_key "checklist_items", "cards"
+  add_foreign_key "comments", "cards"
   add_foreign_key "comments", "users"
-  add_foreign_key "project_members", "projects"
-  add_foreign_key "project_members", "users"
-  add_foreign_key "project_templates", "users"
-  add_foreign_key "projects", "users"
-  add_foreign_key "taggings", "tags"
-  add_foreign_key "tags", "projects"
-  add_foreign_key "tasks", "projects"
-  add_foreign_key "tasks", "users"
-  add_foreign_key "template_tasks", "project_templates"
-  add_foreign_key "time_entries", "tasks"
-  add_foreign_key "time_entries", "users"
+  add_foreign_key "labels", "boards"
+  add_foreign_key "lists", "boards"
 end

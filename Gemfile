@@ -15,10 +15,6 @@ gem 'propshaft'
 gem 'jsbundling-rails'
 # CSS bundling
 gem 'cssbundling-rails'
-# Build JSON APIs with ease
-gem 'jbuilder'
-# Action Cable adapter in production
-gem 'redis'
 # Use ActiveModel has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 
@@ -34,31 +30,13 @@ gem 'bootsnap', require: false
 # Authentication
 gem 'devise', '~> 5.0'
 
-# Forms
-gem 'simple_form'
-
-# Authorization
-gem 'pundit'
-
 # HAML templating
 gem 'haml-rails', '~> 3.1'
-
-# Pagination
-gem 'kaminari'
-
-# CSV exports
-gem 'csv', '~> 3.2'
-
-# PDF generation
-gem 'wicked_pdf'
-gem 'wkhtmltopdf-binary'
 
 group :development, :test do
   # Debugging
   gem 'debug', platforms: %i[ mri mingw x64_mingw ]
   gem 'rspec-rails', '~> 8.0'
-  gem 'factory_bot_rails'
-  gem 'faker'
 end
 
 group :development do
@@ -74,10 +52,6 @@ end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
-
-# Background jobs
-gem 'sidekiq', '~> 8.1'
-gem 'sidekiq-scheduler', '~> 6.0'
 
 # Email delivery
 gem 'letter_opener', group: :development

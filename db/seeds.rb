@@ -1,46 +1,37 @@
-# This file should contain all the record creation needed to seed the database with its default values.
-# The data can then be loaded with the rails db:seed command (or created alongside the database with db:setup).
-#
-# Examples:
-#
-#   movies = Movie.create([{ name: 'Star Wars' }, { name: 'Lord of the Rings' }])
-#   Character.create(name: 'Luke', movie: movies.first)
-
-# Demo workspace for local development: sign in as demo@example.com / demo-password.
-# Only ever adds the demo user's own records; re-running does nothing once they exist.
+# Demo boards for local development: sign in as demo@example.com / demo-password.
 if Rails.env.development? && !User.exists?(email: 'demo@example.com')
-  # letter_opener would otherwise open a browser tab per created record.
-  ActionMailer::Base.perform_deliveries = false
-
   ActiveRecord::Base.transaction do
     demo = User.create!(email: 'demo@example.com', password: 'demo-password')
     today = Date.current
 
     {
-      ['Kitchen remodel', 'New cabinets, counters and lighting before the holidays.', 'In Progress', 'High', 40] => [
-        ['Order cabinets', 'Done', 'High', -12],
-        ['Confirm counter measurements', 'In Progress', 'High', -2],
-        ['Book the electrician', 'To Do', 'High', 0],
-        ['Pick backsplash tile', 'To Do', 'Medium', 4],
-        ['Schedule final inspection', 'To Do', 'Low', 35]
-      ],
-      ['Website refresh', 'Rewrite the home page and move to the new host.', 'In Progress', 'Medium', 21] => [
-        ['Collect current page copy', 'Done', 'Medium', -6],
-        ['Draft new home page', 'In Progress', 'Medium', 2],
-        ['Move DNS to new host', 'To Do', 'High', 12],
-        ['Check forms on mobile', 'To Do', 'Low', nil]
-      ],
-      ['Family reunion', 'Plan the summer weekend at the lake.', 'Not Started', 'Low', 150] => [
-        ['Reserve the pavilion', 'To Do', 'Medium', 20],
-        ['Send save-the-dates', 'To Do', 'Low', 45]
-      ]
-    }.each do |(name, description, status, priority, due_in), tasks|
-      project = demo.projects.create!(name: name, description: description, status: status,
-                                      priority: priority, due_date: today + due_in)
-      tasks.each_with_index do |(title, task_status, task_priority, task_due), position|
-        project.tasks.create!(title: title, status: task_status, priority: task_priority, user: demo,
-                              due_date: task_due && today + task_due, position: position)
+      ['Kitchen remodel', 'orange'] => {
+        'To do' => [['Book the electrician', 0], ['Pick backsplash tile', 4], ['Schedule final inspection', 35]],
+        'Doing' => [['Confirm counter measurements', -2]],
+        'Done' => [['Order cabinets', -12]]
+      },
+      ['Website refresh', 'blue'] => {
+        'To do' => [['Move DNS to new host', 12], ['Check forms on mobile', nil]],
+        'Doing' => [['Draft new home page', 2]],
+        'Done' => [['Collect current page copy', -6]]
+      },
+      ['Family reunion', 'violet'] => {
+        'To do' => [['Reserve the pavilion', 20], ['Send save-the-dates', 45]]
+      }
+    }.each do |(name, color), lists|
+      board = demo.boards.create!(name:, color:)
+      lists.each do |list_name, cards|
+        list = board.lists.find_by!(name: list_name)
+        cards.each { |title, due_in| list.add_card!(title:, due_on: due_in && (today + due_in)) }
       end
     end
+
+    kitchen = demo.boards.find_by!(name: 'Kitchen remodel')
+    labels = [%w[Contractor teal], %w[Shopping yellow], %w[Permit rose]].map { |name, color| kitchen.labels.create!(name:, color:) }
+    kitchen.cards.find_by!(title: 'Book the electrician').card_labels.create!(label: labels[0])
+    kitchen.cards.find_by!(title: 'Schedule final inspection').card_labels.create!(label: labels[2])
+    tile = kitchen.cards.find_by!(title: 'Pick backsplash tile')
+    tile.card_labels.create!(label: labels[1])
+    [['Measure the wall', true], ['Order samples', true], ['Choose a grout colour', false]].each { |title, done| tile.checklist_items.create!(title:, done:) }
   end
 end

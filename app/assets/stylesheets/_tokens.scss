@@ -1,20 +1,34 @@
-// Dose tokens. The Vuetify palette in app/javascript/application.js mirrors these colours.
 :root {
   color-scheme: light;
   --paper: #faf7ef; --surface: #fffdf9; --sunken: #f1f3ea;
   --ink: #0c1c16; --muted: #52655c; --rule: #d3dacb;
   --accent: #007948; --accent-soft: #d5eedd; --accent-ink: #fbfffc;
-  --error: #be2323; --warn: #935a11;
+  --error: #be2323; --scrim: rgb(12 28 22 / 0.45);
+  --shadow: 0 1px 2px rgb(12 28 22 / 0.08), 0 16px 40px -16px rgb(12 28 22 / 0.35);
+
+  // Board and label colours (ApplicationRecord::COLORS). Text on them is always --on-tint.
+  --rose: oklch(85% 0.052 22); --orange: oklch(87.5% 0.058 64); --yellow: oklch(91.5% 0.064 98); --green: oklch(86.5% 0.075 160);
+  --teal: oklch(87% 0.048 210); --blue: oklch(84% 0.045 270); --violet: oklch(84% 0.048 322);
+  --on-tint: #0c1c16;
+
   --font-display: "Schibsted Grotesk", ui-sans-serif, sans-serif;
   --font-body: "Instrument Sans", ui-sans-serif, sans-serif;
   --radius: 14px; --radius-control: 10px;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur: 120ms;
+  --shadow-held: 0 2px 4px rgb(12 28 22 / 0.1), 0 28px 48px -12px rgb(12 28 22 / 0.4);
+
+  // One spring for everything that moves: stiffness 260, damping 26, a hair of overshoot
+  --spring: cubic-bezier(0.22, 1, 0.36, 1); --spring-time: 450ms;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, 0.039, 0.132, 0.251, 0.378, 0.501, 0.612, 0.708, 0.788, 0.853, 0.903, 0.94, 0.968, 0.987, 1, 1.008, 1.012, 1.014, 1.014, 1.013, 1.011, 1.01, 1.008, 1.006, 1); }
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0b110e; --surface: #121a17; --sunken: #18221e;
+  --paper: #0b110e; --surface: #16201c; --sunken: #111916;
   --ink: #e5ede9; --muted: #9db0a6; --rule: #2d3b34;
   --accent: #64c897; --accent-soft: #1c3d2d; --accent-ink: #05160d;
-  --error: #f2897e; --warn: #e4b572;
+  --error: #f2897e; --scrim: rgb(0 0 0 / 0.6);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.8);
+  --shadow-held: 0 2px 4px rgb(0 0 0 / 0.4), 0 28px 48px -12px rgb(0 0 0 / 0.9);
 }
