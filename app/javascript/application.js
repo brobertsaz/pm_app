@@ -27,7 +27,40 @@ const registry = {
 const theme = initialDarkMode() ? 'dark' : 'light'
 document.documentElement.dataset.theme = theme
 
-const vuetify = createVuetify({ components, directives, theme: { defaultTheme: theme } })
+// Mirrors app/assets/stylesheets/_tokens.scss; Vuetify needs parseable colours, not CSS variables
+const themes = {
+  light: {
+    dark: false,
+    colors: {
+      background: '#faf7ef', surface: '#fffdf9', 'on-surface': '#0c1c16', 'on-background': '#0c1c16',
+      primary: '#007948', 'on-primary': '#fbfffc', secondary: '#52655c', error: '#be2323', warning: '#935a11',
+      success: '#007948', info: '#52655c'
+    }
+  },
+  dark: {
+    dark: true,
+    colors: {
+      background: '#0b110e', surface: '#121a17', 'on-surface': '#e5ede9', 'on-background': '#e5ede9',
+      primary: '#64c897', 'on-primary': '#05160d', secondary: '#9db0a6', error: '#f2897e', warning: '#e4b572',
+      success: '#64c897', info: '#9db0a6'
+    }
+  }
+}
+
+const field = { variant: 'outlined', density: 'comfortable', color: 'primary', rounded: 'lg' }
+const vuetify = createVuetify({
+  components,
+  directives,
+  theme: { defaultTheme: theme, themes },
+  defaults: {
+    VBtn: { variant: 'flat', rounded: 'lg', class: 'text-none' },
+    VCard: { flat: true, border: true, rounded: 'xl' },
+    VTextField: field,
+    VTextarea: field,
+    VSelect: field,
+    VAutocomplete: field
+  }
+})
 
 // Mounts <div data-vue="Name" data-props='{...}'>; the shared Vuetify instance keeps themes in sync
 const mounts = [...document.querySelectorAll('[data-vue]')]

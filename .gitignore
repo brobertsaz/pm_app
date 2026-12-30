@@ -32,3 +32,6 @@ yarn-debug.log*
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# Hallmark design-lint working files
+/.hallmark

@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   # ActionCable mount
   mount ActionCable.server => '/cable'
 
-  root 'projects#index'
+  root 'dashboard#index'
 
   get 'dashboard', to: 'dashboard#index'
   get 'calendar', to: 'calendar#index'

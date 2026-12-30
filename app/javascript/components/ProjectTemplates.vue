@@ -1,392 +1,224 @@
 <template>
   <v-app>
-    <v-container>
-      <v-row>
-        <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex justify-space-between align-center">
-              <span class="text-h5">Project Templates</span>
-              <div>
-                <v-btn color="primary" @click="showCreateDialog = true" prepend-icon="mdi-plus" class="mr-2">
-                  New Template
-                </v-btn>
-                <v-btn color="secondary" @click="showPublicTemplates = !showPublicTemplates" prepend-icon="mdi-globe">
-                  {{ showPublicTemplates ? 'My Templates' : 'Browse Public' }}
-                </v-btn>
-              </div>
-            </v-card-title>
+    <p class="crumb"><a href="/projects">Projects</a></p>
+    <header class="page-head">
+      <div>
+        <h1>Templates</h1>
+        <p>A saved list of tasks for work you do more than once.</p>
+      </div>
+      <div class="page-actions">
+        <v-btn variant="outlined" height="40" @click="toggleShared">{{ shared ? 'My templates' : 'Shared templates' }}</v-btn>
+        <v-btn color="primary" height="40" prepend-icon="mdi-plus" @click="edit(null)">New template</v-btn>
+      </div>
+    </header>
 
-            <v-card-text>
-              <v-text-field
-                v-model="search"
-                prepend-inner-icon="mdi-magnify"
-                label="Search templates"
-                single-line
-                hide-details
-                clearable
-                class="mb-4"
-              ></v-text-field>
+    <v-skeleton-loader v-if="loading" type="list-item-two-line@3" color="transparent" />
 
-              <v-row v-if="filteredTemplates.length > 0">
-                <v-col v-for="template in filteredTemplates" :key="template.id" cols="12" sm="6" md="4">
-                  <v-card class="h-100">
-                    <v-card-title class="text-subtitle1">{{ template.name }}</v-card-title>
-                    <v-card-subtitle>
-                      By {{ template.user.email }}
-                      <v-chip v-if="template.is_public" size="small" color="success" class="ml-2">
-                        Public
-                      </v-chip>
-                    </v-card-subtitle>
-                    <v-card-text>
-                      <p class="text-body2 mb-3">{{ template.description }}</p>
-                      <div class="text-caption">
-                        <strong>{{ template.template_tasks.length }} Tasks</strong>
-                      </div>
-                      <v-list class="mt-2" density="compact">
-                        <v-list-item v-for="task in template.template_tasks.slice(0, 3)" :key="task.id" class="pl-0">
-                          <template v-slot:prepend>
-                            <v-chip :color="getStatusColor(task.status)" size="x-small">
-                              {{ task.status }}
-                            </v-chip>
-                          </template>
-                          <v-list-item-title class="text-caption">{{ task.title }}</v-list-item-title>
-                        </v-list-item>
-                        <v-list-item v-if="template.template_tasks.length > 3" class="text-caption text-disabled">
-                          +{{ template.template_tasks.length - 3 }} more tasks
-                        </v-list-item>
-                      </v-list>
-                    </v-card-text>
-                    <v-card-actions>
-                      <v-btn text size="small" @click="previewTemplate(template)">
-                        <v-icon>mdi-eye</v-icon>
-                        Preview
-                      </v-btn>
-                      <v-btn text size="small" @click="showInstantiateDialog(template)" color="success">
-                        <v-icon>mdi-play</v-icon>
-                        Use Template
-                      </v-btn>
-                      <v-btn v-if="template.user.id === currentUserId" text size="small" @click="editTemplate(template)">
-                        <v-icon>mdi-pencil</v-icon>
-                      </v-btn>
-                      <v-btn v-if="template.user.id === currentUserId" text size="small" color="error" @click="confirmDelete(template)">
-                        <v-icon>mdi-delete</v-icon>
-                      </v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </v-col>
-              </v-row>
+    <div v-else-if="failed" class="panel load-error" role="alert">
+      The templates didn't load. <button class="link-button" @click="load">Try again</button>
+    </div>
 
-              <v-alert v-else type="info" title="No Templates Found">
-                {{ showPublicTemplates ? 'No public templates available' : 'Create your first template to get started' }}
-              </v-alert>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
+    <section v-else-if="!templates.length" class="panel empty">
+      <h2>{{ shared ? 'Nothing shared yet' : 'No templates yet' }}</h2>
+      <p>{{ shared ? 'Templates that people choose to share show up here.' : 'Write one from scratch, or copy the tasks from a project you have already set up.' }}</p>
+      <v-btn v-if="!shared" color="primary" height="44" @click="edit(null)">Create a template</v-btn>
+    </section>
 
-      <!-- Create/Edit Template Dialog -->
-      <v-dialog v-model="showCreateDialog" max-width="600px">
-        <v-card>
-          <v-card-title>{{ editingTemplate ? 'Edit Template' : 'Create New Template' }}</v-card-title>
-          <v-card-text>
-            <v-text-field
-              v-model="formData.name"
-              label="Template Name"
-              required
-              class="mb-3"
-            ></v-text-field>
-            <v-textarea
-              v-model="formData.description"
-              label="Description"
-              rows="3"
-              class="mb-3"
-            ></v-textarea>
-            <v-checkbox
-              v-model="formData.is_public"
-              label="Make this template public"
-            ></v-checkbox>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text @click="showCreateDialog = false">Cancel</v-btn>
-            <v-btn color="primary" @click="saveTemplate">{{ editingTemplate ? 'Update' : 'Create' }}</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
+    <ul v-else class="panel">
+      <li v-for="template in templates" :key="template.id">
+        <div class="about">
+          <h2>{{ template.name }}</h2>
+          <p class="muted">{{ template.description }}</p>
+          <details v-if="template.template_tasks.length">
+            <summary>{{ count(template) }}</summary>
+            <ol><li v-for="task in ordered(template)" :key="task.id">{{ task.title }}</li></ol>
+          </details>
+          <p v-else class="muted">No tasks</p>
+        </div>
+        <div class="page-actions">
+          <template v-if="template.user.id === userId">
+            <v-btn variant="text" color="error" @click="toDelete = template">Delete</v-btn>
+            <v-btn variant="text" @click="edit(template)">Edit</v-btn>
+          </template>
+          <v-btn variant="outlined" height="40" @click="start(template)">Use template</v-btn>
+        </div>
+      </li>
+    </ul>
 
-      <!-- Instantiate Template Dialog -->
-      <v-dialog v-model="showInstantiateModal" max-width="500px">
-        <v-card>
-          <v-card-title>Create Project from Template</v-card-title>
-          <v-card-text>
-            <p class="text-body2 mb-4">
-              This will create a new project with {{ instantiateTemplate?.template_tasks.length || 0 }} tasks from the selected template.
-            </p>
-            <v-text-field
-              v-model="projectName"
-              label="Project Name"
-              :placeholder="instantiateTemplate?.name"
-              required
-            ></v-text-field>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text @click="showInstantiateModal = false">Cancel</v-btn>
-            <v-btn color="success" @click="instantiateTemplate">Create Project</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
+    <v-dialog v-model="editing" max-width="560">
+      <v-card>
+        <v-form class="dialog" @submit.prevent="save">
+          <h2>{{ form.id ? 'Edit template' : 'New template' }}</h2>
+          <v-select v-if="!form.id && projects.length" :items="projects" item-title="name" item-value="id" label="Copy from a project (optional)" hide-details @update:model-value="copyFrom" />
+          <v-text-field v-model="form.name" label="Name" hide-details />
+          <v-text-field v-model="form.description" label="What is it for?" hide-details />
+          <v-textarea v-model="form.tasks" label="Tasks, one per line" rows="6" hide-details />
+          <v-checkbox v-model="form.is_public" label="Share with everyone who uses this app" density="compact" hide-details />
+          <p v-if="error" class="is-late" role="alert">{{ error }}</p>
+          <div class="page-actions">
+            <v-btn variant="text" @click="editing = false">Cancel</v-btn>
+            <v-btn color="primary" type="submit" :loading="busy" :disabled="!form.name.trim() || !form.description.trim()">Save template</v-btn>
+          </div>
+        </v-form>
+      </v-card>
+    </v-dialog>
 
-      <!-- Preview Template Dialog -->
-      <v-dialog v-model="showPreviewModal" max-width="700px">
-        <v-card>
-          <v-card-title>{{ previewData?.name }}</v-card-title>
-          <v-card-subtitle>{{ previewData?.description }}</v-card-subtitle>
-          <v-card-text>
-            <div class="mb-4">
-              <strong>Template Information:</strong>
-              <v-list density="compact">
-                <v-list-item>
-                  <template v-slot:prepend>
-                    <v-icon>mdi-briefcase</v-icon>
-                  </template>
-                  <v-list-item-title>{{ previewData?.template_tasks.length || 0 }} Tasks</v-list-item-title>
-                </v-list-item>
-                <v-list-item>
-                  <template v-slot:prepend>
-                    <v-icon>mdi-account</v-icon>
-                  </template>
-                  <v-list-item-title>Created by {{ previewData?.user.email }}</v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </div>
+    <v-dialog :model-value="Boolean(using)" max-width="460" @update:model-value="using = null">
+      <v-card v-if="using">
+        <v-form class="dialog" @submit.prevent="createProject">
+          <h2>New project from {{ using.name }}</h2>
+          <v-text-field v-model="projectName" label="Project name" autofocus hide-details />
+          <p class="muted">It starts with {{ count(using) }}.</p>
+          <p v-if="error" class="is-late" role="alert">{{ error }}</p>
+          <div class="page-actions">
+            <v-btn variant="text" @click="using = null">Cancel</v-btn>
+            <v-btn color="primary" type="submit" :loading="busy" :disabled="!projectName.trim()">Create project</v-btn>
+          </div>
+        </v-form>
+      </v-card>
+    </v-dialog>
 
-            <v-divider class="my-4"></v-divider>
-
-            <div>
-              <strong class="text-body2">Tasks in this template:</strong>
-              <v-list v-if="previewData?.template_tasks.length > 0" class="mt-2">
-                <v-list-item v-for="task in previewData.template_tasks" :key="task.id">
-                  <template v-slot:prepend>
-                    <v-chip :color="getStatusColor(task.status)" size="small">
-                      {{ task.status }}
-                    </v-chip>
-                  </template>
-                  <v-list-item-title>{{ task.title }}</v-list-item-title>
-                  <template v-slot:append>
-                    <v-chip :color="getPriorityColor(task.priority)" size="small">
-                      {{ task.priority }}
-                    </v-chip>
-                  </template>
-                </v-list-item>
-              </v-list>
-              <v-alert v-else type="info">No tasks in this template</v-alert>
-            </div>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text @click="showPreviewModal = false">Close</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-
-      <!-- Delete Confirmation Dialog -->
-      <v-dialog v-model="deleteDialog" max-width="500px">
-        <v-card>
-          <v-card-title>Confirm Delete</v-card-title>
-          <v-card-text>
-            Are you sure you want to delete "{{ templateToDelete?.name }}"? This action cannot be undone.
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text @click="deleteDialog = false">Cancel</v-btn>
-            <v-btn color="error" @click="deleteTemplate">Delete</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-    </v-container>
+    <v-dialog :model-value="Boolean(toDelete)" max-width="440" @update:model-value="toDelete = null">
+      <v-card v-if="toDelete">
+        <div class="dialog">
+          <h2>Delete {{ toDelete.name }}?</h2>
+          <p>Projects made from it stay as they are. This can't be undone.</p>
+          <p v-if="error" class="is-late" role="alert">{{ error }}</p>
+          <div class="page-actions">
+            <v-btn variant="text" @click="toDelete = null">Keep it</v-btn>
+            <v-btn color="error" :loading="busy" @click="remove">Delete template</v-btn>
+          </div>
+        </div>
+      </v-card>
+    </v-dialog>
   </v-app>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import axios from 'axios'
+import { onMounted, ref } from 'vue'
+import api from '../lib/api'
 
 const templates = ref([])
-const search = ref('')
-const loading = ref(false)
-const showCreateDialog = ref(false)
-const showInstantiateModal = ref(false)
-const showPreviewModal = ref(false)
-const deleteDialog = ref(false)
-const showPublicTemplates = ref(false)
-const currentUserId = ref(null)
-
-const editingTemplate = ref(null)
-const instantiateTemplate = ref(null)
-const previewData = ref(null)
-const templateToDelete = ref(null)
+const projects = ref([])
+const userId = ref(null)
+const shared = ref(false)
+const loading = ref(true)
+const failed = ref(false)
+const editing = ref(false)
+const form = ref({})
+const original = ref(null)
+const using = ref(null)
 const projectName = ref('')
+const toDelete = ref(null)
+const busy = ref(false)
+const error = ref('')
 
-const formData = ref({
-  name: '',
-  description: '',
-  is_public: false
-})
+const ordered = (template) => [...template.template_tasks].sort((a, b) => a.position - b.position)
+const count = (template) => `${template.template_tasks.length} ${template.template_tasks.length === 1 ? 'task' : 'tasks'}`
 
-const filteredTemplates = computed(() => {
-  if (!search.value) return templates.value
-
-  const searchLower = search.value.toLowerCase()
-  return templates.value.filter(template =>
-    template.name?.toLowerCase().includes(searchLower) ||
-    template.description?.toLowerCase().includes(searchLower)
-  )
-})
-
-const fetchTemplates = async () => {
-  loading.value = true
+const load = async () => {
   try {
-    const url = showPublicTemplates.value
-      ? '/api/v1/project_templates/public'
-      : '/api/v1/project_templates'
-    const response = await axios.get(url)
-    templates.value = response.data
-  } catch (error) {
-    console.error('Error fetching templates:', error)
+    templates.value = (await api.get(`/api/v1/project_templates${shared.value ? '/public' : ''}`)).data
+    failed.value = false
+  } catch {
+    failed.value = true
   } finally {
     loading.value = false
   }
 }
 
-const fetchCurrentUser = async () => {
+const toggleShared = () => {
+  shared.value = !shared.value
+  return load()
+}
+
+const edit = (template) => {
+  original.value = template
+  form.value = {
+    id: template?.id,
+    name: template?.name || '',
+    description: template?.description || '',
+    is_public: template?.is_public || false,
+    tasks: template ? ordered(template).map((t) => t.title).join('\n') : ''
+  }
+  error.value = ''
+  editing.value = true
+}
+
+const copyFrom = (id) => {
+  const project = projects.value.find((p) => p.id === id)
+  Object.assign(form.value, { name: project.name, description: project.description, tasks: project.tasks.map((t) => t.title).join('\n') })
+}
+
+// Lines that still match an existing task keep it, with its notes and priority; the rest are added or removed
+const taskAttributes = () => {
+  const existing = [...(original.value?.template_tasks || [])]
+  const kept = form.value.tasks.split('\n').map((line) => line.trim()).filter(Boolean).map((title, position) => {
+    const index = existing.findIndex((t) => t.title === title)
+    return index === -1 ? { title, position } : { id: existing.splice(index, 1)[0].id, title, position }
+  })
+  return [...kept, ...existing.map(({ id }) => ({ id, _destroy: true }))]
+}
+
+const run = async (request, failure) => {
+  busy.value = true
+  error.value = ''
   try {
-    const response = await axios.get('/api/v1/current_user')
-    currentUserId.value = response.data.id
-  } catch (error) {
-    console.error('Error fetching current user:', error)
+    await request()
+  } catch (e) {
+    error.value = e.response?.data?.errors?.join(', ') || failure
+  } finally {
+    busy.value = false
   }
 }
 
-const saveTemplate = async () => {
-  if (!formData.value.name || !formData.value.description) {
-    alert('Please fill in all required fields')
-    return
-  }
+const save = () => run(async () => {
+  const { id, name, description, is_public } = form.value
+  const project_template = { name, description, is_public, template_tasks_attributes: taskAttributes() }
+  await (id ? api.put(`/api/v1/project_templates/${id}`, { project_template }) : api.post('/api/v1/project_templates', { project_template }))
+  editing.value = false
+  shared.value = false
+  await load()
+}, "The template wasn't saved. Try again.")
 
+const start = (template) => {
+  projectName.value = template.name
+  error.value = ''
+  using.value = template
+}
+
+const createProject = () => run(async () => {
+  const { data } = await api.post(`/api/v1/project_templates/${using.value.id}/instantiate`, { project_name: projectName.value.trim() })
+  window.location.href = `/projects/${data.project.id}`
+}, "The project wasn't created. Try again.")
+
+const remove = () => run(async () => {
+  await api.delete(`/api/v1/project_templates/${toDelete.value.id}`)
+  toDelete.value = null
+  await load()
+}, "The template wasn't deleted. Try again.")
+
+onMounted(async () => {
+  load()
   try {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    const url = editingTemplate.value
-      ? `/api/v1/project_templates/${editingTemplate.value.id}`
-      : '/api/v1/project_templates'
-    const method = editingTemplate.value ? 'put' : 'post'
-
-    await axios[method](url, {
-      project_template: formData.value
-    }, {
-      headers: { 'X-CSRF-Token': csrfToken }
-    })
-
-    showCreateDialog.value = false
-    editingTemplate.value = null
-    formData.value = { name: '', description: '', is_public: false }
-    await fetchTemplates()
-  } catch (error) {
-    console.error('Error saving template:', error)
-    alert('Error saving template')
+    const [user, list] = await Promise.all([api.get('/api/v1/current_user'), api.get('/api/v1/projects')])
+    userId.value = user.data.id
+    projects.value = list.data
+  } catch {
+    failed.value = true
   }
-}
-
-const editTemplate = (template) => {
-  editingTemplate.value = template
-  formData.value = {
-    name: template.name,
-    description: template.description,
-    is_public: template.is_public
-  }
-  showCreateDialog.value = true
-}
-
-const showInstantiateDialog = (template) => {
-  instantiateTemplate.value = template
-  projectName.value = ''
-  showInstantiateModal.value = true
-}
-
-const instantiateTemplateProject = async () => {
-  if (!instantiateTemplate.value) return
-
-  try {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    const response = await axios.post(
-      `/api/v1/project_templates/${instantiateTemplate.value.id}/instantiate`,
-      {
-        project_name: projectName.value || instantiateTemplate.value.name
-      },
-      {
-        headers: { 'X-CSRF-Token': csrfToken }
-      }
-    )
-
-    showInstantiateModal.value = false
-    instantiateTemplate.value = null
-    projectName.value = ''
-    alert('Project created successfully from template!')
-    window.location.href = `/projects/${response.data.project.id}`
-  } catch (error) {
-    console.error('Error instantiating template:', error)
-    alert('Error creating project from template')
-  }
-}
-
-const previewTemplate = (template) => {
-  previewData.value = template
-  showPreviewModal.value = true
-}
-
-const confirmDelete = (template) => {
-  templateToDelete.value = template
-  deleteDialog.value = true
-}
-
-const deleteTemplate = async () => {
-  if (!templateToDelete.value) return
-
-  try {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    await axios.delete(`/api/v1/project_templates/${templateToDelete.value.id}`, {
-      headers: { 'X-CSRF-Token': csrfToken }
-    })
-
-    templates.value = templates.value.filter(t => t.id !== templateToDelete.value.id)
-    deleteDialog.value = false
-    templateToDelete.value = null
-  } catch (error) {
-    console.error('Error deleting template:', error)
-    alert('Error deleting template')
-  }
-}
-
-const getStatusColor = (status) => {
-  const colors = {
-    'To Do': 'grey',
-    'In Progress': 'blue',
-    'Done': 'green'
-  }
-  return colors[status] || 'grey'
-}
-
-const getPriorityColor = (priority) => {
-  const colors = {
-    'Low': 'green',
-    'Medium': 'orange',
-    'High': 'red'
-  }
-  return colors[priority] || 'grey'
-}
-
-onMounted(() => {
-  fetchCurrentUser()
-  fetchTemplates()
 })
 </script>
+
+<style scoped>
+ul { margin: 0; padding: 0; list-style: none; }
+ul > li { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; padding: 20px; }
+ul > li + li { border-top: 1px solid var(--rule); }
+.about { flex: 1 1 320px; min-width: 0; }
+.about h2 { font-size: 1.125rem; }
+details { margin-top: 8px; }
+summary { width: fit-content; cursor: pointer; }
+ol { margin: 8px 0 0; padding-left: 24px; }
+.dialog { display: grid; gap: 16px; padding: 24px; }
+.dialog .page-actions { justify-content: flex-end; }
+</style>

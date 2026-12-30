@@ -1,90 +1,19 @@
 <template>
-  <v-card class="comment-thread">
-    <v-card-title>
-      <span class="text-h6">Comments ({{ comments.length }})</span>
-    </v-card-title>
-
-    <v-divider></v-divider>
-
-    <!-- Comments List -->
-    <v-card-text v-if="comments.length > 0" class="comments-list pa-0">
-      <div v-for="comment in comments" :key="comment.id" class="comment-item">
-        <v-list-item>
-          <template #prepend>
-            <v-avatar color="primary" :size="40">
-              {{ getInitials(comment.user.email) }}
-            </v-avatar>
-          </template>
-
-          <v-list-item-title>{{ comment.user.email }}</v-list-item-title>
-          <v-list-item-subtitle>{{ formatDate(comment.created_at) }}</v-list-item-subtitle>
-
-          <template #append v-if="isCommentOwner(comment)">
-            <v-btn
-              icon
-              size="small"
-              variant="text"
-              @click="deleteComment(comment.id)"
-              :loading="deletingCommentId === comment.id"
-            >
-              <v-icon>mdi-delete</v-icon>
-            </v-btn>
-          </template>
-        </v-list-item>
-
-        <div class="comment-body px-4 pb-4">
-          {{ comment.body }}
-        </div>
-        <v-divider></v-divider>
-      </div>
-    </v-card-text>
-
-    <!-- No Comments Message -->
-    <v-card-text v-else class="text-center py-8">
-      <v-icon size="48" class="mb-2 opacity-50">mdi-comment-outline</v-icon>
-      <p class="text-subtitle-2 opacity-75">No comments yet. Be the first to comment!</p>
-    </v-card-text>
-
-    <!-- Add Comment Form -->
-    <v-divider></v-divider>
-
-    <v-card-text class="add-comment pa-4">
-      <v-textarea
-        v-model="newComment"
-        label="Add a comment..."
-        placeholder="Share your thoughts..."
-        rows="3"
-        outlined
-        :disabled="submitting"
-        @keydown.ctrl.enter="submitComment"
-        @keydown.meta.enter="submitComment"
-      ></v-textarea>
-
-      <div class="d-flex justify-end gap-2 mt-2">
-        <v-btn
-          variant="text"
-          @click="newComment = ''"
-          :disabled="submitting"
-        >
-          Cancel
-        </v-btn>
-        <v-btn
-          color="primary"
-          @click="submitComment"
-          :loading="submitting"
-          :disabled="!newComment.trim()"
-        >
-          <v-icon start>mdi-send</v-icon>
-          Comment
-        </v-btn>
-      </div>
-    </v-card-text>
-
-    <!-- Loading State -->
-    <v-overlay v-if="loading" absolute>
-      <v-progress-circular indeterminate></v-progress-circular>
-    </v-overlay>
-  </v-card>
+  <section>
+    <h2>Comments</h2>
+    <ul v-if="comments.length" class="comments-list">
+      <li v-for="comment in comments" :key="comment.id">
+        <p class="muted byline">
+          <span>{{ comment.user.email }}, {{ formatDate(comment.created_at) }}</span>
+          <v-btn v-if="isCommentOwner(comment)" icon="mdi-delete-outline" size="32" variant="text" aria-label="Delete comment" :loading="deletingCommentId === comment.id" @click="deleteComment(comment.id)" />
+        </p>
+        <p class="body">{{ comment.body }}</p>
+      </li>
+    </ul>
+    <v-textarea v-model="newComment" label="Add a comment" rows="2" auto-grow hide-details :disabled="submitting" @keydown.ctrl.enter="submitComment" @keydown.meta.enter="submitComment" />
+    <p v-if="error" class="is-late" role="alert">{{ error }}</p>
+    <v-btn v-if="newComment.trim()" color="primary" height="40" class="mt-3" :loading="submitting" @click="submitComment">Comment</v-btn>
+  </section>
 </template>
 
 <script setup>
@@ -105,10 +34,13 @@ const props = defineProps({
 
 const comments = reactive([])
 const newComment = ref('')
+const error = ref('')
 const loading = ref(false)
 const submitting = ref(false)
 const deletingCommentId = ref(null)
 const currentUserId = ref(null)
+
+const showError = (message) => { error.value = message }
 
 const getApiPath = () => {
   const typeMap = {
@@ -116,10 +48,6 @@ const getApiPath = () => {
     'Task': 'tasks'
   }
   return `/api/v1/${typeMap[props.commentableType]}/${props.commentableId}/comments`
-}
-
-const getInitials = (email) => {
-  return email.split('@')[0].substring(0, 2).toUpperCase()
 }
 
 const formatDate = (dateString) => {
@@ -152,8 +80,8 @@ const fetchComments = async () => {
     const response = await axios.get(getApiPath())
     comments.length = 0
     comments.push(...response.data)
-  } catch (error) {
-    console.error('Error fetching comments:', error)
+  } catch {
+    showError("The comments didn't load. Reload the page to try again.")
   } finally {
     loading.value = false
   }
@@ -163,6 +91,7 @@ const submitComment = async () => {
   if (!newComment.value.trim()) return
 
   submitting.value = true
+  error.value = ''
   try {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
     const config = {
@@ -187,8 +116,8 @@ const submitComment = async () => {
         container.scrollTop = container.scrollHeight
       }
     }, 0)
-  } catch (error) {
-    console.error('Error posting comment:', error)
+  } catch {
+    showError("Your comment wasn't posted. Try again.")
   } finally {
     submitting.value = false
   }
@@ -215,8 +144,8 @@ const deleteComment = async (commentId) => {
     if (index > -1) {
       comments.splice(index, 1)
     }
-  } catch (error) {
-    console.error('Error deleting comment:', error)
+  } catch {
+    showError("The comment wasn't deleted. Try again.")
   } finally {
     deletingCommentId.value = null
   }
@@ -238,43 +167,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.comment-thread {
-  margin-bottom: 24px;
-}
-
-.comments-list {
-  max-height: 400px;
-  overflow-y: auto;
-  background-color: rgba(0, 0, 0, 0.02);
-}
-
-.comment-item {
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.04);
-  }
-}
-
-.comment-body {
-  color: rgba(0, 0, 0, 0.87);
-  line-height: 1.6;
-  word-break: break-word;
-}
-
-.add-comment {
-  background-color: rgba(0, 0, 0, 0.02);
-}
-
-.gap-2 {
-  gap: 8px;
-}
-
-.opacity-50 {
-  opacity: 0.5;
-}
-
-.opacity-75 {
-  opacity: 0.75;
-}
+h2 { margin-bottom: 12px; }
+ul { max-height: 400px; margin: 0 0 16px; padding: 0; overflow-y: auto; list-style: none; }
+li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.byline { display: flex; align-items: center; justify-content: space-between; font-size: 0.875rem; }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

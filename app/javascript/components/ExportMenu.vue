@@ -4,8 +4,8 @@
       <template #activator="{ props }">
         <v-btn
           v-bind="props"
-          :color="color"
-          :icon="icon"
+          :icon="icon || undefined"
+          height="40"
           variant="outlined"
           :prepend-icon="prependIcon"
           :size="size"
@@ -113,7 +113,7 @@ const props = defineProps({
   },
   size: {
     type: String,
-    default: 'medium'
+    default: 'default'
   },
   projectId: {
     type: [String, Number],

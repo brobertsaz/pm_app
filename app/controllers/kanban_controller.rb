@@ -1,8 +1,6 @@
 class KanbanController < ApplicationController
+  # The board across every project. A single project's board lives on the project page.
   def index
-    return unless params[:project_id]
-
-    @project = Project.find(params[:project_id])
-    authorize @project, :show?
+    redirect_to project_path(params[:project_id]) if params[:project_id]
   end
 end

@@ -1,232 +1,82 @@
 <template>
   <v-app>
-    <v-container>
-      <v-row>
-        <v-col cols="12">
-          <v-card>
-            <v-card-title class="text-h5">Analytics Dashboard</v-card-title>
-            <v-card-subtitle>Project and team performance insights</v-card-subtitle>
+    <header class="page-head">
+      <h1>Reports</h1>
+      <div class="page-actions"><ExportMenu v-if="projectPerformance.length" :show-time-entry-options="hasTime" /></div>
+    </header>
 
-            <v-card-text>
-              <v-row class="mb-6">
-                <v-col cols="12" sm="6" md="3">
-                  <v-card variant="tonal" prepend-icon="mdi-briefcase" :title="String(stats.projectCount)" subtitle="Total Projects" />
-                </v-col>
-                <v-col cols="12" sm="6" md="3">
-                  <v-card variant="tonal" prepend-icon="mdi-checkbox-marked-circle" :title="String(stats.taskCount)" subtitle="Total Tasks" />
-                </v-col>
-                <v-col cols="12" sm="6" md="3">
-                  <v-card variant="tonal" prepend-icon="mdi-check-circle" :title="String(stats.completedProjects)" subtitle="Completed Projects" />
-                </v-col>
-                <v-col cols="12" sm="6" md="3">
-                  <v-card variant="tonal" prepend-icon="mdi-check" :title="String(stats.completedTasks)" subtitle="Completed Tasks" />
-                </v-col>
-              </v-row>
+    <section v-if="loaded && !projectPerformance.length" class="panel empty">
+      <h2>Nothing to report yet</h2>
+      <p>Progress shows up here once you have a project with some tasks.</p>
+      <v-btn color="primary" height="44" href="/projects/new">Create a project</v-btn>
+    </section>
 
-              <v-divider class="my-6"></v-divider>
+    <template v-else>
+      <dl class="stats">
+        <div><dd>{{ stats.completedTasks }} of {{ stats.taskCount }}</dd><dt>tasks done</dt></div>
+        <div><dd>{{ stats.completedProjects }} of {{ stats.projectCount }}</dd><dt>projects completed</dt></div>
+      </dl>
 
-              <!-- Date Range Selector -->
-              <v-row class="mb-6">
-                <v-col cols="12" sm="6">
-                  <v-text-field
-                    v-model="startDate"
-                    label="Start Date"
-                    type="date"
-                    @change="refreshTimeReports"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" sm="6">
-                  <v-text-field
-                    v-model="endDate"
-                    label="End Date"
-                    type="date"
-                    @change="refreshTimeReports"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
+      <v-tabs v-if="hasTime || hasTeam" v-model="activeTab" color="primary" class="mb-6">
+        <v-tab value="projects">Progress</v-tab>
+        <v-tab v-if="hasTime" value="time">Time</v-tab>
+        <v-tab v-if="hasTeam" value="team">Team</v-tab>
+      </v-tabs>
 
-              <!-- Tabs for different analytics views -->
-              <v-tabs v-model="activeTab">
-                <v-tab value="projects">Project Performance</v-tab>
-                <v-tab value="time">Time Tracking</v-tab>
-                <v-tab value="team">Team Productivity</v-tab>
-                <v-tab value="burndown">Burndown</v-tab>
-              </v-tabs>
+      <div v-show="activeTab === 'projects'" class="progress-view">
+        <section>
+          <h2>By project</h2>
+          <table>
+            <thead><tr><th>Project</th><th>Done</th><th>In progress</th><th>To do</th></tr></thead>
+            <tbody>
+              <tr v-for="project in projectPerformance" :key="project.id">
+                <td>
+                  <a :href="`/projects/${project.id}`">{{ project.name }}</a>
+                  <div class="progress"><span :style="{ width: `${project.completion_percentage}%` }"></span></div>
+                </td>
+                <td>{{ project.completed_tasks }}</td><td>{{ project.in_progress_tasks }}</td><td>{{ project.to_do_tasks }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
 
-              <v-window v-model="activeTab">
-                <!-- Project Performance Tab -->
-                <v-window-item value="projects">
-                  <v-card flat>
-                    <v-card-text>
-                      <div v-if="projectPerformance.length > 0">
-                        <v-row>
-                          <v-col cols="12" md="6">
-                            <canvas v-chart="completionConfig"></canvas>
-                          </v-col>
-                          <v-col cols="12" md="6">
-                            <canvas v-chart="statusConfig"></canvas>
-                          </v-col>
-                        </v-row>
+        <section>
+          <div class="page-head">
+            <h2>Tasks left over time</h2>
+            <v-select v-model="selectedProject" :items="projectPerformance" item-title="name" item-value="id" label="Project" density="compact" max-width="240" hide-details @update:model-value="loadBurndownChart" />
+          </div>
+          <div class="range">
+            <v-text-field v-model="startDate" label="From" type="date" density="compact" hide-details @change="loadBurndownChart" />
+            <v-text-field v-model="endDate" label="To" type="date" density="compact" hide-details @change="loadBurndownChart" />
+          </div>
+          <canvas v-if="burndownConfig" v-chart="burndownConfig" role="img" aria-label="Tasks left each day compared with an even pace"></canvas>
+        </section>
 
-                        <v-divider class="my-6"></v-divider>
+        <section>
+          <h2>Recent activity</h2>
+          <ActivityTimeline :activities="activities" />
+        </section>
+      </div>
 
-                        <v-data-table
-                          :headers="projectHeaders"
-                          :items="projectPerformance"
-                          class="elevation-1"
-                        >
-                          <template v-slot:item.completion_percentage="{ item }">
-                            <v-progress-linear
-                              :model-value="item.completion_percentage"
-                              :color="getProgressColor(item.completion_percentage)"
-                              class="ma-2"
-                            ></v-progress-linear>
-                          </template>
-                          <template v-slot:item.status="{ item }">
-                            <v-chip :color="getStatusColor(item.status)" size="small">
-                              {{ item.status }}
-                            </v-chip>
-                          </template>
-                        </v-data-table>
-                      </div>
-                      <v-alert v-else type="info">No project data available</v-alert>
-                    </v-card-text>
-                  </v-card>
-                </v-window-item>
+      <section v-if="hasTime" v-show="activeTab === 'time'">
+        <div class="range">
+          <v-text-field v-model="startDate" label="From" type="date" density="compact" hide-details @change="fetchTimeReports" />
+          <v-text-field v-model="endDate" label="To" type="date" density="compact" hide-details @change="fetchTimeReports" />
+          <v-btn variant="outlined" height="40" @click="exportTimeData">Export</v-btn>
+        </div>
+        <p class="mb-4">{{ timeData.total_hours }} hours logged</p>
+        <v-data-table :headers="timeHeaders" :items="timeData.projects_time" class="mb-6" />
+        <v-data-table :headers="userTimeHeaders" :items="timeData.users_time" />
+      </section>
 
-                <!-- Time Tracking Tab -->
-                <v-window-item value="time">
-                  <v-card flat>
-                    <v-card-text>
-                      <v-row>
-                        <v-col cols="12" md="6">
-                          <h3 class="text-subtitle1 mb-4">Time by Project</h3>
-                          <canvas v-chart="projectTimeConfig"></canvas>
-                        </v-col>
-                        <v-col cols="12" md="6">
-                          <h3 class="text-subtitle1 mb-4">Time by User</h3>
-                          <canvas v-chart="userTimeConfig"></canvas>
-                        </v-col>
-                      </v-row>
-
-                      <v-divider class="my-6"></v-divider>
-
-                      <v-row>
-                        <v-col cols="12">
-                          <div class="text-h6 mb-4">Total Time Logged: {{ timeData.total_hours }} hours</div>
-                          <v-data-table
-                            :headers="timeHeaders"
-                            :items="timeData.projects_time"
-                            class="elevation-1 mb-6"
-                          >
-                            <template v-slot:top>
-                              <v-toolbar flat>
-                                <v-toolbar-title>Time by Project</v-toolbar-title>
-                              </v-toolbar>
-                            </template>
-                          </v-data-table>
-
-                          <v-data-table
-                            :headers="userTimeHeaders"
-                            :items="timeData.users_time"
-                            class="elevation-1"
-                          >
-                            <template v-slot:top>
-                              <v-toolbar flat>
-                                <v-toolbar-title>Time by User</v-toolbar-title>
-                              </v-toolbar>
-                            </template>
-                          </v-data-table>
-                        </v-col>
-                      </v-row>
-
-                      <v-btn
-                        color="primary"
-                        @click="exportTimeData"
-                        prepend-icon="mdi-download"
-                        class="mt-4"
-                      >
-                        Export Time Data
-                      </v-btn>
-                    </v-card-text>
-                  </v-card>
-                </v-window-item>
-
-                <!-- Team Productivity Tab -->
-                <v-window-item value="team">
-                  <v-card flat>
-                    <v-card-text>
-                      <div v-if="teamProductivity.length > 0">
-                        <v-row v-for="project in teamProductivity" :key="project.project_id" class="mb-6">
-                          <v-col cols="12">
-                            <v-card>
-                              <v-card-title>{{ project.project_name }}</v-card-title>
-                              <v-card-text>
-                                <v-data-table
-                                  :headers="teamHeaders"
-                                  :items="project.team_members"
-                                  class="elevation-1"
-                                >
-                                  <template v-slot:item.completion_rate="{ item }">
-                                    <v-progress-linear
-                                      :value="item.completion_rate"
-                                      :color="getProgressColor(item.completion_rate)"
-                                      class="ma-2"
-                                    ></v-progress-linear>
-                                  </template>
-                                </v-data-table>
-                              </v-card-text>
-                            </v-card>
-                          </v-col>
-                        </v-row>
-
-                        <v-btn
-                          color="primary"
-                          @click="exportTeamData"
-                          prepend-icon="mdi-download"
-                          class="mt-4"
-                        >
-                          Export Team Data
-                        </v-btn>
-                      </div>
-                      <v-alert v-else type="info">No team data available</v-alert>
-                    </v-card-text>
-                  </v-card>
-                </v-window-item>
-
-                <!-- Burndown Tab -->
-                <v-window-item value="burndown">
-                  <v-card flat>
-                    <v-card-text>
-                      <v-select
-                        v-model="selectedProject"
-                        :items="projectPerformance"
-                        item-title="name"
-                        item-value="id"
-                        label="Select Project"
-                        class="mb-4"
-                        @update:model-value="loadBurndownChart"
-                      ></v-select>
-
-                      <div v-if="burndownData">
-                        <canvas v-chart="burndownConfig"></canvas>
-                        <v-divider class="my-4"></v-divider>
-                        <v-alert type="info" class="mt-4">
-                          <strong>{{ burndownData.project_name }}</strong><br>
-                          Period: {{ burndownData.start_date }} to {{ burndownData.end_date }}<br>
-                          Total Tasks: {{ burndownData.total_tasks }}
-                        </v-alert>
-                      </div>
-                      <v-alert v-else type="warning">Select a project to view burndown chart</v-alert>
-                    </v-card-text>
-                  </v-card>
-                </v-window-item>
-              </v-window>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
+      <section v-if="hasTeam" v-show="activeTab === 'team'">
+        <v-btn variant="outlined" height="40" class="mb-4" @click="exportTeamData">Export</v-btn>
+        <div v-for="project in teamProductivity.filter((p) => p.team_members.length)" :key="project.project_id" class="mb-6">
+          <h2>{{ project.project_name }}</h2>
+          <v-data-table :headers="teamHeaders" :items="project.team_members" />
+        </div>
+      </section>
+    </template>
   </v-app>
 </template>
 
@@ -234,6 +84,10 @@
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import ChartJS from 'chart.js/auto'
+import { useDarkMode } from '../composables/useDarkMode'
+import { formatDay, toDay } from '../lib/tasks'
+import ActivityTimeline from './ActivityTimeline.vue'
+import ExportMenu from './ExportMenu.vue'
 
 // Refs
 
@@ -253,18 +107,19 @@ const timeData = ref({
 const teamProductivity = ref([])
 const burndownData = ref(null)
 
-const activeTab = ref('projects')
-const startDate = ref(new Date(new Date().setMonth(new Date().getMonth() - 1)).toISOString().split('T')[0])
-const endDate = ref(new Date().toISOString().split('T')[0])
-const selectedProject = ref(null)
+const activities = ref([])
+const loaded = ref(false)
 
-const projectHeaders = [
-  { title: 'Project', key: 'name', sortable: true },
-  { title: 'Status', key: 'status', sortable: true },
-  { title: 'Completion', key: 'completion_percentage', sortable: true },
-  { title: 'Completed', key: 'completed_tasks', sortable: true },
-  { title: 'Total Tasks', key: 'total_tasks', sortable: true }
-]
+// Nothing in the app logs time or adds members yet, so these tabs appear only once such data exists
+const hasTime = ref(false)
+const hasTeam = computed(() => teamProductivity.value.some((p) => p.team_members.length))
+
+const activeTab = ref('projects')
+const monthAgo = new Date()
+monthAgo.setMonth(monthAgo.getMonth() - 1)
+const startDate = ref(toDay(monthAgo))
+const endDate = ref(toDay(new Date()))
+const selectedProject = ref(null)
 
 const timeHeaders = [
   { title: 'Project', key: 'project_name', sortable: true },
@@ -313,6 +168,16 @@ const fetchProjectPerformance = async () => {
     }
   } catch (error) {
     console.error('Error fetching project performance:', error)
+  } finally {
+    loaded.value = true
+  }
+}
+
+const fetchActivities = async () => {
+  try {
+    activities.value = (await axios.get('/dashboard.json')).data.recent_activities
+  } catch (error) {
+    console.error('Error fetching activity:', error)
   }
 }
 
@@ -325,6 +190,8 @@ const fetchTimeReports = async () => {
       }
     })
     timeData.value = response.data
+    // Stays on once seen, so an empty date range doesn't remove its own controls
+    hasTime.value ||= response.data.users_time.length > 0
   } catch (error) {
     console.error('Error fetching time reports:', error)
   }
@@ -368,33 +235,26 @@ const vChart = {
 
 const chart = (type, labels, datasets, options = {}) => ({ type, data: { labels, datasets }, options: { responsive: true, ...options } })
 
-const completionConfig = computed(() => chart('bar',
-  projectPerformance.value.map(p => p.name),
-  [{ label: 'Completion %', data: projectPerformance.value.map(p => p.completion_percentage), backgroundColor: '#4bc0c0' }],
-  { scales: { y: { beginAtZero: true, max: 100 } } }))
-
-const statusConfig = computed(() => chart('doughnut', ['To Do', 'In Progress', 'Done'], [{
-  data: ['to_do_tasks', 'in_progress_tasks', 'completed_tasks'].map(key => projectPerformance.value.reduce((sum, p) => sum + p[key], 0)),
-  backgroundColor: ['#9E9E9E', '#2196F3', '#4CAF50']
-}]))
-
-const hoursConfig = (rows, labelKey, color) => chart('bar', rows.map(r => r[labelKey]),
-  [{ label: 'Hours', data: rows.map(r => Number(r.total_hours)), backgroundColor: color }])
-const projectTimeConfig = computed(() => hoursConfig(timeData.value.projects_time, 'project_name', '#9966ff'))
-const userTimeConfig = computed(() => hoursConfig(timeData.value.users_time, 'user_email', '#ff9f40'))
+const { isDark } = useDarkMode()
 
 const burndownConfig = computed(() => {
   if (!burndownData.value) return null
-  const dates = Object.keys(burndownData.value.actual_remaining)
-  return chart('line', dates, [
-    { label: 'Actual', data: dates.map(d => burndownData.value.actual_remaining[d]), borderColor: '#F44336' },
-    { label: 'Ideal', data: dates.map(d => burndownData.value.ideal_remaining[d]), borderColor: '#4CAF50', borderDash: [5, 5] }
-  ])
-})
+  void isDark.value // the colours below come from CSS, so redraw when the theme flips
+  const css = getComputedStyle(document.documentElement)
+  const [accent, muted, rule] = ['--accent', '--muted', '--rule'].map((name) => css.getPropertyValue(name).trim())
+  const { actual_remaining: actual, ideal_remaining: ideal } = burndownData.value
+  const dates = Object.keys(actual)
+  const axis = { ticks: { color: muted, maxTicksLimit: 8, precision: 0 }, grid: { color: rule } }
 
-const refreshTimeReports = async () => {
-  await fetchTimeReports()
-}
+  return chart('line', dates.map(formatDay), [
+    { label: 'Tasks left', data: dates.map((d) => actual[d]), borderColor: accent, backgroundColor: accent, pointRadius: 0, stepped: true },
+    { label: 'Even pace', data: dates.map((d) => ideal[d]), borderColor: muted, backgroundColor: muted, pointRadius: 0, borderDash: [5, 5] }
+  ], {
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: muted, boxHeight: 1 } } },
+    scales: { x: { ...axis, grid: { display: false } }, y: { ...axis, beginAtZero: true } }
+  })
+})
 
 const exportTimeData = () => {
   const csv = generateCSV(timeData.value.projects_time, ['project_name', 'total_hours', 'entry_count', 'average_hours'])
@@ -434,33 +294,32 @@ const downloadCSV = (csv, filename) => {
   link.click()
 }
 
-const getStatusColor = (status) => {
-  const colors = {
-    'Not Started': 'grey',
-    'In Progress': 'blue',
-    'Completed': 'green',
-    'On Hold': 'orange'
-  }
-  return colors[status] || 'grey'
-}
-
-const getProgressColor = (value) => {
-  if (value >= 75) return 'success'
-  if (value >= 50) return 'warning'
-  if (value >= 25) return 'info'
-  return 'error'
-}
-
 onMounted(() => {
   fetchStats()
   fetchProjectPerformance()
   fetchTimeReports()
   fetchTeamProductivity()
+  fetchActivities()
 })
 </script>
 
 <style scoped>
-.stat-card {
-  margin-bottom: 20px;
-}
+.stats { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 0 0 32px; }
+.stats dd { margin: 0; font: 700 1.75rem/1.2 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stats dt { color: var(--muted); }
+.stats div { display: flex; flex-direction: column; }
+.progress-view { display: grid; gap: 48px; }
+h2 { margin-bottom: 12px; }
+section .page-head { margin-bottom: 12px; }
+section .page-head h2 { margin: 0; }
+.range { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.range .v-text-field { flex: 0 1 180px; }
+canvas { max-height: 320px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 8px 0 8px 16px; color: var(--muted); font-size: 0.875rem; font-weight: 500; text-align: right; }
+td { padding: 12px 0 12px 16px; border-top: 1px solid var(--rule); text-align: right; }
+th:first-child, td:first-child { width: 55%; padding-left: 0; text-align: left; }
+td a { font-weight: 500; text-decoration: none; }
+td a:hover { text-decoration: underline; }
+.progress { max-width: 320px; margin-top: 6px; }
 </style>

@@ -1,40 +1,124 @@
-body { margin: 0; font-family: Roboto, sans-serif; background: #f5f5f5; color: #212121; }
-html[data-theme="dark"] body { background: #121212; color: #eee; }
-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 24px; border-bottom: 1px solid #8884; }
-nav form { margin-left: auto; }
-main { max-width: 1200px; margin: 0 auto; padding: 16px; }
-a { color: #1976d2; }
-.notice { color: #2e7d32; }
-.alert { color: #c62828; }
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 1/3, seed project-task-tracker-app-e0d8·911f55e0·2026-12-30·r0) · redesign: full
+ * nav: top bar, four places and search · signature: the Today list, ticked off in place · states: loading, empty, error, full · dose: paper, green and type only; no plastic or window light on a working screen
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · modes: light+dark · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: E, checked in the browser in both modes and at phone width */
+@use 'tokens';
 
-// Devise's plain forms need their controls restored after Vuetify's CSS reset
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--muted) var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: inherit; text-underline-offset: 0.16em; text-decoration-thickness: 1px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: 1.875rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; letter-spacing: -0.01em; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px; }
+.notice, .alert { margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius-control); background: var(--accent-soft); }
+.alert { background: color-mix(in oklab, var(--error) 14%, var(--surface)); }
+
+// Top bar
+.topbar { border-bottom: 1px solid var(--rule); background: var(--surface); }
+.topbar-inner { display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; min-height: 60px; margin: 0 auto; padding: 8px 24px; }
+.brand { font: 700 1.125rem var(--font-display); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.places { display: flex; gap: 4px; }
+.places a {
+  padding: 8px 12px; border-radius: var(--radius-control); color: var(--muted); font-weight: 500; text-decoration: none;
+  &:hover { color: var(--ink); background: var(--sunken); }
+  &[aria-current] { color: var(--ink); background: var(--accent-soft); }
+}
+.topbar-search {
+  flex: 1; max-width: 260px; margin-left: auto;
+  input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.9375rem; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+}
+.topbar-account {
+  display: flex; align-items: center; gap: 4px;
+  form button { padding: 8px 10px; border: 0; border-radius: var(--radius-control); background: none; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  form button:hover { color: var(--ink); background: var(--sunken); }
+}
+@media (max-width: 860px) {
+  .topbar-inner { flex-wrap: wrap; padding-inline: 16px; }
+  .topbar-account { margin-left: auto; }
+  .places { order: 3; width: 100%; overflow-x: auto; }
+  .topbar-search { order: 4; flex-basis: 100%; max-width: none; margin: 0; }
+  main { padding: 24px 16px 72px; }
+}
+
+// Page furniture shared by the Vue screens and the plain views
+.page-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px;
+  p { color: var(--muted); margin-top: 4px; }
+}
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.panel { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.muted { color: var(--muted); }
+.is-late { color: var(--error); font-weight: 500; }
+.empty {
+  padding: 40px 24px; text-align: center;
+  h2 { margin-bottom: 6px; }
+  p { max-width: 46ch; margin: 0 auto 20px; color: var(--muted); }
+}
+.load-error { padding: 16px; color: var(--error); }
+.link-button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; &:hover { text-decoration: underline; } &:active { color: var(--accent); } &:disabled { color: var(--muted); cursor: default; } }
+.progress { height: 6px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+.progress > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+
+// Project page
+.crumb { margin-bottom: 8px; color: var(--muted); font-size: 0.9375rem; }
+.project-description { max-width: 65ch; }
+.facts {
+  display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 32px;
+  dt { color: var(--muted); font-size: 0.875rem; }
+  dd { margin: 0; font-weight: 500; }
+}
+.project-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; gap: 24px; margin-top: 40px; }
+
+.button-link {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid var(--rule); border-radius: var(--radius-control);
+  background: var(--surface); font-weight: 500; text-decoration: none;
+  &:hover { background: var(--sunken); }
+  &:active { background: var(--rule); }
+}
+
+// Vuetify: every mounted component carries its own v-app, so drop the full-page behaviour
+.v-application { background: transparent; color: inherit; font-family: var(--font-body); }
+.v-application__wrap { min-height: 0; }
+.v-btn { letter-spacing: 0; font-weight: 500; }
+.v-card-title, .text-h4, .text-h5, .text-h6 { font-family: var(--font-display) !important; font-weight: 700; letter-spacing: -0.02em !important; }
+.v-application .v-main, .v-application .v-container { padding-inline: 0; }
+
+// Sign-in and account pages
 main.guest {
-  max-width: 360px;
-  margin-top: 48px;
+  max-width: 408px; padding-top: 72px;
 
-  h2 { margin: 0 0 16px; }
+  .guest-brand { margin-bottom: 24px; font: 700 1.25rem var(--font-display); letter-spacing: -0.02em; }
+  .guest-brand span { display: block; margin-top: 4px; color: var(--muted); font: 400 1rem var(--font-body); letter-spacing: 0; }
+}
+main:has(.field) {
+  h2 { margin-bottom: 20px; font-size: 1.5rem; }
   .field, .actions { margin-bottom: 16px; }
-  label { display: inline-block; margin-bottom: 4px; }
+  .field:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; br { display: none; } }
+  label { display: inline-block; margin-bottom: 4px; font-weight: 500; }
 
   input[type="email"], input[type="password"], input[type="text"] {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #8888;
-    border-radius: 4px;
-    background: #fff;
-    color: #212121;
+    display: block; width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--muted); border-radius: var(--radius-control);
+    background: var(--surface); color: var(--ink); font: inherit;
   }
-
-  input[type="checkbox"] { margin-right: 8px; }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+  .field:has(input[type="checkbox"]) label { margin: 0; font-weight: 400; }
 
   input[type="submit"] {
-    width: 100%;
-    padding: 10px;
-    border-radius: 4px;
-    background: #1976d2;
-    color: #fff;
-    cursor: pointer;
+    width: 100%; height: 44px; border: 0; border-radius: var(--radius-control); background: var(--accent); color: var(--accent-ink);
+    font: 500 1rem var(--font-body); cursor: pointer;
+    &:hover { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

@@ -1,14 +1,24 @@
-%h1= @project.name
-%p= @project.description
-%p
-  Status: #{@project.status} · Priority: #{@project.priority}
+- content_for :title, @project.name
+%p.crumb= link_to 'Projects', projects_path
+.page-head
+  %div
+    %h1= @project.name
+    %p.project-description= @project.description
+  .page-actions
+    %div{ data: { vue: "ExportMenu", props: { projectId: @project.id }.to_json } }
+    = link_to 'Edit project', edit_project_path(@project), class: 'button-link'
+%dl.facts
+  %div
+    %dt Status
+    %dd= @project.status
+  %div
+    %dt Priority
+    %dd= @project.priority
   - if @project.due_date
-    · Due: #{l @project.due_date}
-%p
-  = link_to 'Task board', project_kanban_path(@project)
-  |
-  = link_to 'Edit', edit_project_path(@project)
-  |
-  = link_to 'Back', projects_path
-%div{ data: { vue: "FileUploader", props: { attachableType: 'Project', attachableId: @project.id }.to_json } }
-%div{ data: { vue: "CommentThread", props: { commentableType: 'Project', commentableId: @project.id }.to_json } }
+    %div
+      %dt Due
+      %dd= @project.due_date.strftime('%b %-d, %Y')
+%div{ data: { vue: "KanbanBoard", props: { projectId: @project.id }.to_json } }
+.project-extras
+  %div{ data: { vue: "CommentThread", props: { commentableType: 'Project', commentableId: @project.id }.to_json } }
+  %div{ data: { vue: "FileUploader", props: { attachableType: 'Project', attachableId: @project.id }.to_json } }

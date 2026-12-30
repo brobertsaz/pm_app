@@ -1,412 +1,178 @@
 <template>
   <v-app>
-    <v-container fluid class="py-6">
-      <!-- Header -->
-      <v-row>
-        <v-col cols="12">
-          <div class="d-flex justify-space-between align-center mb-6">
-            <h1 class="text-h4 font-weight-bold">Dashboard</h1>
-            <div class="d-flex gap-3">
-              <v-btn
-                color="primary"
-                prepend-icon="mdi-plus"
-                @click="navigateToNewProject"
-              >
-                New Project
-              </v-btn>
-              <v-btn
-                color="accent"
-                prepend-icon="mdi-plus"
-                @click="navigateToNewTask"
-              >
-                New Task
-              </v-btn>
-            </div>
-          </div>
-        </v-col>
-      </v-row>
+    <header class="page-head">
+      <div>
+        <h1>Today</h1>
+        <p>{{ dateLine }}</p>
+      </div>
+      <div v-if="projects.length" class="page-actions">
+        <a class="button-link" href="/kanban">See as board</a>
+        <v-btn color="primary" height="40" prepend-icon="mdi-plus" @click="openTask({})">New task</v-btn>
+      </div>
+    </header>
 
-      <!-- Statistics Cards -->
-      <v-row class="mb-6">
-        <v-col cols="12" sm="6" md="3">
-          <v-card class="h-100 gradient-card-1" elevation="2">
-            <v-card-text class="pt-6">
-              <div class="text-h2 font-weight-bold text-white mb-2">
-                {{ dashboardData.total_projects }}
-              </div>
-              <div class="text-subtitle-1 font-weight-medium text-white">
-                Total Projects
-              </div>
-              <div class="text-caption mt-2 text-white-70">
-                All your projects
-              </div>
-            </v-card-text>
-            <v-card-actions>
-              <v-icon icon="mdi-folder-multiple" class="text-white" size="large"></v-icon>
-            </v-card-actions>
-          </v-card>
-        </v-col>
+    <v-skeleton-loader v-if="loading" type="list-item-two-line@5" color="transparent" />
 
-        <v-col cols="12" sm="6" md="3">
-          <v-card class="h-100 gradient-card-2" elevation="2">
-            <v-card-text class="pt-6">
-              <div class="text-h2 font-weight-bold text-white mb-2">
-                {{ dashboardData.active_projects }}
-              </div>
-              <div class="text-subtitle-1 font-weight-medium text-white">
-                Active Projects
-              </div>
-              <div class="text-caption mt-2 text-white-70">
-                In Progress
-              </div>
-            </v-card-text>
-            <v-card-actions>
-              <v-icon icon="mdi-lightning-bolt" class="text-white" size="large"></v-icon>
-            </v-card-actions>
-          </v-card>
-        </v-col>
+    <div v-else-if="failed" class="panel load-error" role="alert">
+      Your tasks didn't load. <button class="link-button" @click="load">Try again</button>
+    </div>
 
-        <v-col cols="12" sm="6" md="3">
-          <v-card class="h-100 gradient-card-3" elevation="2">
-            <v-card-text class="pt-6">
-              <div class="text-h2 font-weight-bold text-white mb-2">
-                {{ dashboardData.completed_projects }}
-              </div>
-              <div class="text-subtitle-1 font-weight-medium text-white">
-                Completed
-              </div>
-              <div class="text-caption mt-2 text-white-70">
-                Projects completed
-              </div>
-            </v-card-text>
-            <v-card-actions>
-              <v-icon icon="mdi-check-circle" class="text-white" size="large"></v-icon>
-            </v-card-actions>
-          </v-card>
-        </v-col>
+    <section v-else-if="!projects.length" class="panel empty">
+      <h2>Start with a project</h2>
+      <p>A project is anything with more than one step. Add its tasks and due dates, and this page shows what to do next.</p>
+      <v-btn color="primary" height="44" href="/projects/new">Create your first project</v-btn>
+    </section>
 
-        <v-col cols="12" sm="6" md="3">
-          <v-card class="h-100 gradient-card-4" elevation="2">
-            <v-card-text class="pt-6">
-              <div class="text-h2 font-weight-bold text-white mb-2">
-                {{ dashboardData.overdue_tasks }}
-              </div>
-              <div class="text-subtitle-1 font-weight-medium text-white">
-                Overdue Tasks
-              </div>
-              <div class="text-caption mt-2 text-white-70">
-                Need attention
-              </div>
-            </v-card-text>
-            <v-card-actions>
-              <v-icon icon="mdi-alert-circle" class="text-white" size="large"></v-icon>
-            </v-card-actions>
-          </v-card>
-        </v-col>
-      </v-row>
+    <div v-else class="layout">
+      <div>
+        <section v-if="!openTasks.length" class="panel empty">
+          <h2>{{ tasks.length ? 'All done' : 'No tasks yet' }}</h2>
+          <p>{{ tasks.length ? 'Every task is finished. Add the next one when it comes up.' : 'Add the first thing that needs doing. Tasks with a due date sort themselves into this list.' }}</p>
+          <v-btn color="primary" height="44" @click="openTask({})">Add a task</v-btn>
+        </section>
 
-      <!-- Tasks Statistics -->
-      <v-row class="mb-6">
-        <v-col cols="12" sm="6" md="4">
-          <v-card elevation="1" class="pa-6">
-            <v-card-title class="pa-0 mb-4">Total Tasks</v-card-title>
-            <div class="d-flex align-center">
-              <div class="flex-grow-1">
-                <div class="text-h3 font-weight-bold text-primary">
-                  {{ dashboardData.total_tasks }}
-                </div>
-                <v-progress-linear
-                  :model-value="tasksCompletionPercentage"
-                  color="primary"
-                  height="8"
-                  class="mt-4"
-                ></v-progress-linear>
-                <div class="text-caption text-grey mt-2">
-                  {{ tasksCompletionPercentage }}% complete
-                </div>
+        <section v-for="group in groups" :key="group.name" class="group">
+          <h2>{{ group.name }} <span class="muted count">{{ group.tasks.length }}</span></h2>
+          <ul class="panel">
+            <li v-for="task in group.tasks" :key="task.id">
+              <label class="tick">
+                <input type="checkbox" :checked="task.status === 'Done'" @change="setStatus(task, 'Done')">
+                <span class="visually-hidden">Mark "{{ task.title }}" done</span>
+              </label>
+              <div class="what">
+                <button class="link-button title" @click="openTask(task)">{{ task.title }}</button>
+                <a :href="`/projects/${task.project_id}`" class="muted">{{ task.project.name }}</a>
               </div>
-            </div>
-          </v-card>
-        </v-col>
-
-        <v-col cols="12" sm="6" md="4">
-          <v-card elevation="1" class="pa-6">
-            <v-card-title class="pa-0 mb-4">Completed Tasks</v-card-title>
-            <div class="d-flex align-center">
-              <div class="flex-grow-1">
-                <div class="text-h3 font-weight-bold text-success">
-                  {{ dashboardData.completed_tasks }}
-                </div>
-                <v-progress-linear
-                  value="100"
-                  color="success"
-                  height="8"
-                  class="mt-4"
-                ></v-progress-linear>
-                <div class="text-caption text-grey mt-2">
-                  All finished
-                </div>
+              <div class="meta">
+                <span v-if="task.status === 'In Progress'" class="tag">In progress</span>
+                <span v-if="task.priority === 'High'" class="tag high">High priority</span>
+                <span :class="isLate(task) ? 'is-late' : 'muted'">{{ dueLabel(task) }}</span>
               </div>
-            </div>
-          </v-card>
-        </v-col>
+            </li>
+          </ul>
+        </section>
+      </div>
 
-        <v-col cols="12" sm="6" md="4">
-          <v-card elevation="1" class="pa-6">
-            <v-card-title class="pa-0 mb-4">This Week</v-card-title>
-            <div class="d-flex align-center">
-              <div class="flex-grow-1">
-                <div class="text-h3 font-weight-bold text-info">
-                  {{ dashboardData.time_logged_this_week }}
-                </div>
-                <v-progress-linear
-                  :model-value="weekPercentage"
-                  color="info"
-                  height="8"
-                  class="mt-4"
-                ></v-progress-linear>
-                <div class="text-caption text-grey mt-2">
-                  Tasks this week
-                </div>
-              </div>
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
+      <aside>
+        <h2><a href="/projects">Projects</a></h2>
+        <ul class="project-list">
+          <li v-for="project in activeProjects" :key="project.id">
+            <a :href="`/projects/${project.id}`">{{ project.name }}</a>
+            <span class="muted">{{ progress(project) }}</span>
+          </li>
+        </ul>
+        <a href="/projects/new">New project</a>
+      </aside>
+    </div>
 
-      <!-- Charts Section -->
-      <v-row class="mb-6">
-        <v-col cols="12" md="6">
-          <v-card elevation="1" class="pa-6">
-            <v-card-title class="pa-0 mb-6">Projects by Status</v-card-title>
-            <div class="space-y-4">
-              <div v-for="(count, status) in dashboardData.projects_by_status" :key="status">
-                <div class="d-flex justify-space-between align-center mb-2">
-                  <span class="font-weight-medium">{{ status }}</span>
-                  <span class="text-caption font-weight-bold">{{ count }}</span>
-                </div>
-                <v-progress-linear
-                  :model-value="getPercentage(count, totalProjectsForChart)"
-                  :color="getStatusChartColor(status)"
-                  height="12"
-                  rounded
-                ></v-progress-linear>
-              </div>
-            </div>
-          </v-card>
-        </v-col>
+    <TaskDialog v-model="dialog" :task="selected" :projects="projects" @changed="load" />
 
-        <v-col cols="12" md="6">
-          <v-card elevation="1" class="pa-6">
-            <v-card-title class="pa-0 mb-6">Tasks by Priority</v-card-title>
-            <div class="space-y-4">
-              <div v-for="(count, priority) in dashboardData.tasks_by_priority" :key="priority">
-                <div class="d-flex justify-space-between align-center mb-2">
-                  <span class="font-weight-medium">{{ priority }} Priority</span>
-                  <span class="text-caption font-weight-bold">{{ count }}</span>
-                </div>
-                <v-progress-linear
-                  :model-value="getPercentage(count, totalTasksForChart)"
-                  :color="getPriorityChartColor(priority)"
-                  height="12"
-                  rounded
-                ></v-progress-linear>
-              </div>
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Recent Activity Timeline -->
-      <v-row>
-        <v-col cols="12">
-          <v-card elevation="1" class="pa-6">
-            <v-card-title class="pa-0 mb-6">Recent Activity</v-card-title>
-            <ActivityTimeline :activities="dashboardData.recent_activities" />
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
-
+    <v-snackbar v-model="notice.show" :timeout="6000">
+      {{ notice.text }}
+      <template v-if="notice.undo" #actions><v-btn variant="text" @click="notice.undo">Undo</v-btn></template>
+    </v-snackbar>
   </v-app>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import axios from 'axios'
-import ActivityTimeline from './ActivityTimeline.vue'
-import { useWebSocket } from '../composables/useWebSocket'
+import { computed, onMounted, ref } from 'vue'
+import api from '../lib/api'
+import { daysUntil, dueLabel, isLate } from '../lib/tasks'
+import TaskDialog from './TaskDialog.vue'
 
-const dashboardData = ref({
-  total_projects: 0,
-  active_projects: 0,
-  completed_projects: 0,
-  total_tasks: 0,
-  completed_tasks: 0,
-  overdue_tasks: 0,
-  recent_activities: [],
-  projects_by_status: {},
-  tasks_by_priority: {},
-  time_logged_this_week: 0
+const tasks = ref([])
+const projects = ref([])
+const loading = ref(true)
+const failed = ref(false)
+const dialog = ref(false)
+const selected = ref({})
+const notice = ref({ show: false })
+
+const dateLine = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+
+const openTasks = computed(() => tasks.value.filter((t) => t.status !== 'Done'))
+const activeProjects = computed(() => projects.value.filter((p) => p.status !== 'Completed'))
+
+const groupFor = (task) => {
+  if (!task.due_date) return 'No due date'
+  const days = daysUntil(task.due_date)
+  if (days < 0) return 'Overdue'
+  if (days === 0) return 'Due today'
+  return days <= 7 ? 'Next 7 days' : 'Later'
+}
+
+const groups = computed(() => {
+  const sorted = [...openTasks.value].sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'))
+  return ['Overdue', 'Due today', 'Next 7 days', 'Later', 'No due date']
+    .map((name) => ({ name, tasks: sorted.filter((t) => groupFor(t) === name) }))
+    .filter((group) => group.tasks.length)
 })
 
-const loading = ref(false)
-const ws = useWebSocket()
-const connectionInfo = ref({
-  status: 'disconnected',
-  message: 'Not connected'
-})
+const progress = (project) => {
+  const mine = tasks.value.filter((t) => t.project_id === project.id)
+  return mine.length ? `${mine.filter((t) => t.status === 'Done').length} of ${mine.length} done` : 'No tasks'
+}
 
-// Track activity updates from WebSocket
-const activityUpdatesReceived = ref(0)
+const openTask = (task) => {
+  selected.value = task
+  dialog.value = true
+}
 
-const tasksCompletionPercentage = computed(() => {
-  if (dashboardData.value.total_tasks === 0) return 0
-  return Math.round(
-    (dashboardData.value.completed_tasks / dashboardData.value.total_tasks) * 100
-  )
-})
-
-const weekPercentage = computed(() => {
-  return Math.min(dashboardData.value.time_logged_this_week * 10, 100)
-})
-
-const totalProjectsForChart = computed(() => {
-  return Object.values(dashboardData.value.projects_by_status).reduce((a, b) => a + b, 0)
-})
-
-const totalTasksForChart = computed(() => {
-  return Object.values(dashboardData.value.tasks_by_priority).reduce((a, b) => a + b, 0)
-})
-
-const fetchDashboardData = async () => {
-  loading.value = true
+const setStatus = async (task, status) => {
+  const previous = task.status
+  task.status = status
   try {
-    const response = await axios.get('/dashboard.json')
-    dashboardData.value = response.data.dashboard_data
-  } catch (error) {
-    console.error('Error fetching dashboard data:', error)
+    await api.put(`/api/v1/projects/${task.project_id}/tasks/${task.id}`, { task: { status } })
+    notice.value = status === 'Done'
+      ? { show: true, text: `Done: ${task.title}`, undo: () => setStatus(task, previous) }
+      : { show: false }
+  } catch {
+    task.status = previous
+    notice.value = { show: true, text: `"${task.title}" wasn't updated. Try again.` }
+  }
+}
+
+const load = async () => {
+  try {
+    const [taskResponse, projectResponse] = await Promise.all([api.get('/api/v1/tasks'), api.get('/api/v1/projects')])
+    tasks.value = taskResponse.data
+    projects.value = projectResponse.data
+    failed.value = false
+  } catch {
+    failed.value = true
   } finally {
     loading.value = false
   }
 }
 
-const initializeWebSocket = () => {
-  // Connect to WebSocket
-  ws.connect()
-
-  // Monitor connection status
-  const statusCheckInterval = setInterval(() => {
-    connectionInfo.value.status = ws.connectionStatus.value
-    connectionInfo.value.message = ws.isHealthy()
-      ? 'Real-time connection active'
-      : 'Connection recovering'
-  }, 1000)
-
-  // Subscribe to activity updates for all projects
-  // This would require fetching the user's projects first
-  const subscribeToProjectActivities = () => {
-    const projects = dashboardData.value.recent_activities
-      .map((a) => a.project_id)
-      .filter((id, i, arr) => arr.indexOf(id) === i) // Get unique project IDs
-
-    projects.forEach((projectId) => {
-      if (projectId) {
-        ws.subscribe('ActivityChannel', { project_id: projectId })
-
-        // Handle activity messages
-        ws.onMessage('ActivityChannel', (data) => {
-          if (data.type === 'activity_created' && data.activity) {
-            // Add new activity to the top of the list
-            dashboardData.value.recent_activities.unshift(data.activity)
-            // Keep only last 50 activities
-            if (dashboardData.value.recent_activities.length > 50) {
-              dashboardData.value.recent_activities.pop()
-            }
-            activityUpdatesReceived.value++
-          }
-        })
-      }
-    })
-  }
-
-  // Subscribe after initial data is loaded
-  const dataCheckInterval = setInterval(() => {
-    if (dashboardData.value.recent_activities.length > 0) {
-      subscribeToProjectActivities()
-      clearInterval(dataCheckInterval)
-    }
-  }, 500)
-
-  // Cleanup
-  onUnmounted(() => {
-    clearInterval(statusCheckInterval)
-    clearInterval(dataCheckInterval)
-    ws.disconnect()
-  })
-}
-
-const getPercentage = (value, total) => {
-  if (total === 0) return 0
-  return Math.round((value / total) * 100)
-}
-
-const getStatusChartColor = (status) => {
-  const colors = {
-    'Not Started': 'grey',
-    'In Progress': 'blue',
-    'Completed': 'green',
-    'On Hold': 'orange'
-  }
-  return colors[status] || 'grey'
-}
-
-const getPriorityChartColor = (priority) => {
-  const colors = {
-    'Low': 'green',
-    'Medium': 'orange',
-    'High': 'red'
-  }
-  return colors[priority] || 'grey'
-}
-
-const navigateToNewProject = () => {
-  window.location.href = '/projects/new'
-}
-
-const navigateToNewTask = () => {
-  // Navigate to new task page - adjust the path as needed for your app structure
-  alert('Navigate to create new task - customize this route based on your app structure')
-}
-
-onMounted(() => {
-  fetchDashboardData()
-  initializeWebSocket()
-})
+onMounted(load)
 </script>
 
 <style scoped>
-      .gradient-card-1 {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      }
-
-      .gradient-card-2 {
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-      }
-
-      .gradient-card-3 {
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-      }
-
-      .gradient-card-4 {
-        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-      }
-
-      .text-white-70 {
-        color: rgba(255, 255, 255, 0.7);
-      }
-
-      .space-y-4 > div + div {
-        margin-top: 1.5rem;
-      }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 48px; align-items: start; }
+.group { margin-bottom: 32px; }
+.group h2 { margin-bottom: 10px; font-size: 1.125rem; }
+.count { margin-left: 4px; font-family: var(--font-body); font-weight: 400; font-size: 1rem; letter-spacing: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+.group li { display: flex; align-items: center; gap: 4px; padding: 8px 16px 8px 6px; }
+.group li + li { border-top: 1px solid var(--rule); }
+.tick { display: grid; place-items: center; flex: none; width: 44px; height: 44px; cursor: pointer; }
+.tick input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+.what { flex: 1; min-width: 0; display: grid; justify-items: start; }
+.what a { font-size: 0.875rem; text-decoration: none; }
+.what a:hover { text-decoration: underline; }
+.title { font-weight: 500; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 12px; font-size: 0.9375rem; }
+.tag { padding: 1px 8px; border-radius: 999px; background: var(--sunken); font-size: 0.875rem; }
+.tag.high { background: none; padding: 0; color: var(--warn); font-weight: 500; }
+aside h2 { margin-bottom: 8px; font-size: 1.125rem; }
+aside h2 a { text-decoration: none; }
+.project-list { margin-bottom: 16px; }
+.project-list li { display: grid; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.project-list a { font-weight: 500; text-decoration: none; }
+.project-list a:hover { text-decoration: underline; }
+.project-list span { font-size: 0.875rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 520px) { .meta { flex-direction: column; align-items: flex-end; flex: none; } }
 </style>

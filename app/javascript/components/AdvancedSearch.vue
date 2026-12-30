@@ -1,6 +1,6 @@
 <template>
-  <v-card class="advanced-search-container">
-    <v-container fluid>
+  <v-app>
+    <header class="page-head"><h1>Search</h1></header>
       <v-row align="center" class="mb-4">
         <v-col cols="12" md="8">
           <v-text-field
@@ -151,7 +151,7 @@
       <!-- Recent Searches -->
       <v-row v-if="recentSearches.length > 0 && !loading" class="mb-4">
         <v-col cols="12">
-          <div class="text-subtitle-2 mb-2">Recent Searches:</div>
+          <div class="text-subtitle-2 mb-2">Recent searches</div>
           <div class="d-flex flex-wrap gap-2">
             <v-chip
               v-for="search in recentSearches"
@@ -171,7 +171,7 @@
       <!-- Quick Filters -->
       <v-row v-if="!loading && results.length === 0 && searchQuery === ''" class="mb-4">
         <v-col cols="12">
-          <div class="text-subtitle-2 mb-2">Quick Filters:</div>
+          <div class="text-subtitle-2 mb-2">Show me</div>
           <v-btn-group class="d-flex flex-wrap">
             <v-btn
               @click="quickFilterMyTasks"
@@ -179,7 +179,7 @@
               variant="outlined"
               prepend-icon="mdi-check-circle"
             >
-              My Tasks
+              Open tasks
             </v-btn>
             <v-btn
               @click="quickFilterHighPriority"
@@ -187,7 +187,7 @@
               variant="outlined"
               prepend-icon="mdi-alert-circle"
             >
-              High Priority
+              High priority
             </v-btn>
             <v-btn
               @click="quickFilterOverdue"
@@ -203,7 +203,7 @@
               variant="outlined"
               prepend-icon="mdi-progress-check"
             >
-              In Progress
+              In progress
             </v-btn>
           </v-btn-group>
         </v-col>
@@ -220,124 +220,28 @@
       </v-row>
 
       <!-- Search Results -->
-      <v-row v-if="!loading && results.length > 0">
-        <v-col cols="12">
-          <div class="text-subtitle-2 mb-3">
-            {{ results.length }} results found
-          </div>
-
-          <!-- Projects Results -->
-          <div v-if="projectResults.length > 0" class="mb-6">
-            <v-divider class="mb-3">
-              <v-chip label size="small">Projects ({{ projectResults.length }})</v-chip>
-            </v-divider>
-
-            <v-card
-              v-for="project in projectResults"
-              :key="`project-${project.id}`"
-              class="mb-3 search-result-card"
-            >
-              <v-card-title>
-                <v-row align="center">
-                  <v-col>
-                    <a :href="`/projects/${project.id}`" class="text-decoration-none">
-                      <Highlight :text="project.name" />
-                    </a>
-                  </v-col>
-                  <v-col auto>
-                    <v-chip
-                      :text="project.status"
-                      :color="getStatusColor(project.status)"
-                      size="small"
-                    />
-                  </v-col>
-                </v-row>
-              </v-card-title>
-              <v-card-text>
-                <p><Highlight :text="project.description" /></p>
-                <v-row>
-                  <v-col>
-                    <small class="text-muted">
-                      Created: {{ formatDate(project.created_at) }}
-                    </small>
-                  </v-col>
-                  <v-col>
-                    <small class="text-muted">
-                      Priority: {{ project.priority }}
-                    </small>
-                  </v-col>
-                </v-row>
-              </v-card-text>
-            </v-card>
-          </div>
-
-          <!-- Tasks Results -->
-          <div v-if="taskResults.length > 0">
-            <v-divider class="mb-3">
-              <v-chip label size="small">Tasks ({{ taskResults.length }})</v-chip>
-            </v-divider>
-
-            <v-card
-              v-for="task in taskResults"
-              :key="`task-${task.id}`"
-              class="mb-3 search-result-card"
-            >
-              <v-card-title>
-                <v-row align="center">
-                  <v-col>
-                    <a :href="`/projects/${task.project_id}/kanban`" class="text-decoration-none">
-                      <Highlight :text="task.title" />
-                    </a>
-                    <div class="text-caption text-muted">
-                      in {{ task.project_name }}
-                    </div>
-                  </v-col>
-                  <v-col auto>
-                    <v-chip
-                      :text="task.status"
-                      :color="getStatusColor(task.status)"
-                      size="small"
-                      class="mr-2"
-                    />
-                    <v-chip
-                      :text="task.priority"
-                      :color="getPriorityColor(task.priority)"
-                      size="small"
-                    />
-                  </v-col>
-                </v-row>
-              </v-card-title>
-              <v-card-text>
-                <p v-if="task.description"><Highlight :text="task.description" /></p>
-                <v-row class="mt-2">
-                  <v-col v-if="task.assigned_to" sm="6">
-                    <small>
-                      <strong>Assigned to:</strong> {{ task.assigned_to }}
-                    </small>
-                  </v-col>
-                  <v-col sm="6">
-                    <small v-if="task.due_date">
-                      <strong>Due:</strong> {{ formatDate(task.due_date) }}
-                    </small>
-                  </v-col>
-                </v-row>
-                <v-row v-if="task.tags && task.tags.length > 0" class="mt-2">
-                  <v-col>
-                    <v-chip
-                      v-for="tag in task.tags"
-                      :key="tag.id"
-                      :text="tag.name"
-                      size="x-small"
-                      variant="outlined"
-                      class="mr-1"
-                    />
-                  </v-col>
-                </v-row>
-              </v-card-text>
-            </v-card>
-          </div>
-        </v-col>
-      </v-row>
+      <template v-if="!loading && results.length > 0">
+        <section v-if="projectResults.length" class="results">
+          <h2>Projects</h2>
+          <ul class="panel">
+            <li v-for="project in projectResults" :key="project.id">
+              <a :href="`/projects/${project.id}`"><Highlight :text="project.name" /></a>
+              <span class="muted"><Highlight :text="project.description" /></span>
+              <span class="state muted">{{ project.status }}</span>
+            </li>
+          </ul>
+        </section>
+        <section v-if="taskResults.length" class="results">
+          <h2>Tasks</h2>
+          <ul class="panel">
+            <li v-for="task in taskResults" :key="task.id">
+              <a :href="`/projects/${task.project_id}`"><Highlight :text="task.title" /></a>
+              <span class="muted">{{ task.project_name }}</span>
+              <span class="state" :class="isLate(task) ? 'is-late' : 'muted'">{{ task.status === 'Done' ? 'Done' : dueLabel(task) || task.status }}</span>
+            </li>
+          </ul>
+        </section>
+      </template>
 
       <!-- No Results Message -->
       <v-row v-if="!loading && searchQuery && results.length === 0">
@@ -349,13 +253,13 @@
           <p class="text-body-2 text-disabled">Try adjusting your search or filters</p>
         </v-col>
       </v-row>
-    </v-container>
-  </v-card>
+  </v-app>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, h } from 'vue'
 import axios from 'axios'
+import { dueLabel, isLate, toDay } from '../lib/tasks'
 
 // State
 const searchQuery = ref('')
@@ -422,7 +326,13 @@ const performSearch = async () => {
     const response = await axios.get('/api/v1/search', {
       params: {
         q: searchQuery.value,
-        ...filters.value
+        status: filters.value.status,
+        priority: filters.value.priority,
+        tags: filters.value.tags,
+        assigned_user: filters.value.assignedUser,
+        start_date: filters.value.startDate,
+        end_date: filters.value.endDate,
+        search_type: filters.value.searchType
       }
     })
 
@@ -479,7 +389,11 @@ const quickFilterHighPriority = () => {
 }
 
 const quickFilterOverdue = () => {
-  filters.value.endDate = new Date(Date.now() - 86400000).toISOString().split('T')[0]
+  const yesterday = new Date()
+  yesterday.setDate(yesterday.getDate() - 1)
+  filters.value.endDate = toDay(yesterday)
+  filters.value.status = ['To Do', 'In Progress']
+  filters.value.searchType = 'tasks'
   showAdvancedFilters.value = true
   performSearch()
 }
@@ -495,36 +409,6 @@ const Highlight = ({ text }) => {
   if (!text || !searchQuery.value) return text
   const escaped = searchQuery.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return text.split(new RegExp(`(${escaped})`, 'gi')).map((part, i) => (i % 2 ? h('mark', part) : part))
-}
-
-const getStatusColor = (status) => {
-  const colorMap = {
-    'To Do': 'default',
-    'In Progress': 'warning',
-    'Done': 'success',
-    'Not Started': 'default',
-    'Completed': 'success',
-    'On Hold': 'info'
-  }
-  return colorMap[status] || 'default'
-}
-
-const getPriorityColor = (priority) => {
-  const colorMap = {
-    'Low': 'info',
-    'Medium': 'warning',
-    'High': 'error'
-  }
-  return colorMap[priority] || 'default'
-}
-
-const formatDate = (dateString) => {
-  if (!dateString) return ''
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  })
 }
 
 const loadRecentSearches = () => {
@@ -558,6 +442,12 @@ const loadTags = async () => {
 
 // Initialize
 onMounted(() => {
+  // The top bar's search box lands here with ?q=
+  const query = new URLSearchParams(window.location.search).get('q')
+  if (query) {
+    searchQuery.value = query
+    performSearch()
+  }
   loadRecentSearches()
   loadUsers()
   loadTags()
@@ -565,57 +455,14 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.advanced-search-container {
-  margin: 20px 0;
-}
-
-.search-result-card {
-  transition: all 0.3s ease;
-}
-
-.search-result-card:hover {
-  transform: translateX(4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.search-result-card a {
-  color: inherit;
-  font-weight: 500;
-}
-
-.search-result-card a:hover {
-  text-decoration: underline;
-}
-
-.gap-2 {
-  gap: 8px;
-}
-
-:deep(mark) {
-  background-color: yellow;
-  padding: 0 4px;
-  border-radius: 2px;
-  font-weight: 500;
-}
-
-:deep(.dark-mode) mark {
-  background-color: #ffd54f;
-  color: #000;
-}
-
-.text-muted {
-  color: rgba(0, 0, 0, 0.54);
-}
-
-:deep(.dark) .text-muted {
-  color: rgba(255, 255, 255, 0.54);
-}
-
-.text-disabled {
-  color: rgba(0, 0, 0, 0.38);
-}
-
-:deep(.dark) .text-disabled {
-  color: rgba(255, 255, 255, 0.38);
-}
+.results { margin-top: 24px; }
+.results h2 { margin-bottom: 10px; font-size: 1.125rem; }
+.results ul { margin: 0; padding: 0; list-style: none; }
+.results li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 12px 16px; }
+.results li + li { border-top: 1px solid var(--rule); }
+.results a { font-weight: 500; text-decoration: none; }
+.results a:hover { text-decoration: underline; }
+.results .muted { grid-column: 1; font-size: 0.9375rem; }
+.results .state { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 0.9375rem; }
+:deep(mark), :deep(.highlight) { background: var(--accent-soft); color: inherit; }
 </style>

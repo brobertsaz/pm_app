@@ -1,9 +1,11 @@
 !!!
-%html
+%html{ lang: 'en' }
   %head
     %meta{ charset: "utf-8" }
     %meta{ name: "viewport", content: "width=device-width, initial-scale=1" }
-    %title PmApp
+    %title= content_for(:title) ? "#{content_for(:title)} | PM App" : 'PM App'
+    %meta{ name: 'description', content: 'Keep track of your projects and what is due next.' }
+    %link{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&display=swap' }
     = csrf_meta_tags
     = csp_meta_tag
     = stylesheet_link_tag 'application'
@@ -11,17 +13,24 @@
     = javascript_include_tag 'application', type: 'module'
   %body
     - if user_signed_in?
-      %nav
-        = link_to 'Projects', root_path
-        = link_to 'Dashboard', dashboard_path
-        = link_to 'Board', kanban_path
-        = link_to 'Calendar', calendar_path
-        = link_to 'Search', search_path
-        = link_to 'Templates', templates_path
-        = link_to 'Analytics', analytics_path
-        %div{ data: { vue: "ThemeToggle" } }
-        = button_to 'Sign out', destroy_user_session_path, method: :delete
+      %header.topbar
+        .topbar-inner
+          = link_to 'PM App', root_path, class: 'brand'
+          %nav.places{ aria: { label: 'Main' } }
+            = link_to 'Today', root_path, aria: { current: ('page' if %w[dashboard kanban].include?(controller_name)) }
+            = link_to 'Projects', projects_path, aria: { current: ('page' if %w[projects templates].include?(controller_name)) }
+            = link_to 'Calendar', calendar_path, aria: { current: ('page' if controller_name == 'calendar') }
+            = link_to 'Reports', analytics_path, aria: { current: ('page' if controller_name == 'analytics') }
+          = form_with url: search_path, method: :get, class: 'topbar-search', role: 'search' do |f|
+            = f.search_field :q, value: params[:q], placeholder: 'Search', aria: { label: 'Search projects and tasks' }
+          .topbar-account
+            %div{ data: { vue: "ThemeToggle" } }
+            = button_to 'Sign out', destroy_user_session_path, method: :delete
     %main{ class: ("guest" unless user_signed_in?) }
+      - unless user_signed_in?
+        .guest-brand
+          PM App
+          %span Your projects, and what is due next.
       - if notice
         %p.notice= notice
       - if alert

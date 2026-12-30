@@ -1,48 +1,11 @@
 <template>
-  <div v-if="activities.length > 0" class="activity-timeline">
-    <div v-for="(activity, index) in activities" :key="activity.id" class="timeline-item">
-      <!-- Timeline connector line -->
-      <div v-if="index < activities.length - 1" class="timeline-connector"></div>
-
-      <!-- Timeline dot and content -->
-      <div class="d-flex gap-4">
-        <!-- Icon dot -->
-        <div class="timeline-icon-wrapper">
-          <v-avatar
-            :color="activity.color"
-            size="40"
-            class="d-flex align-center justify-center"
-          >
-            <v-icon :icon="activity.icon" color="white" size="24"></v-icon>
-          </v-avatar>
-        </div>
-
-        <!-- Activity content -->
-        <div class="flex-grow-1 timeline-content">
-          <div class="d-flex justify-space-between align-start mb-2">
-            <div>
-              <h4 class="text-subtitle-1 font-weight-medium mb-1">
-                {{ activity.description }}
-              </h4>
-              <div class="d-flex align-center gap-2">
-                <v-chip size="small" :color="`${activity.color}20`" text-color="black">
-                  {{ activity.trackable_type }}
-                </v-chip>
-                <span class="text-caption text-grey">
-                  {{ formatDate(activity.created_at) }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div v-else class="text-center py-8">
-    <v-icon size="48" color="grey" class="mb-4">mdi-history</v-icon>
-    <p class="text-subtitle-1 text-grey">No activities yet</p>
-  </div>
+  <ul v-if="activities.length">
+    <li v-for="activity in activities" :key="activity.id">
+      <span>{{ activity.description }}</span>
+      <time class="muted" :datetime="activity.created_at">{{ formatDate(activity.created_at) }}</time>
+    </li>
+  </ul>
+  <p v-else class="muted">Nothing has changed yet.</p>
 </template>
 
 <script setup>
@@ -85,44 +48,7 @@ const formatDate = (dateString) => {
 </script>
 
 <style scoped>
-.activity-timeline {
-  position: relative;
-  padding-left: 12px;
-}
-
-.timeline-item {
-  position: relative;
-  padding-bottom: 24px;
-}
-
-.timeline-item:last-child {
-  padding-bottom: 0;
-}
-
-.timeline-connector {
-  position: absolute;
-  left: 19px;
-  top: 48px;
-  bottom: 0;
-  width: 2px;
-  background: linear-gradient(
-    to bottom,
-    rgba(103, 58, 183, 0.3),
-    rgba(103, 58, 183, 0)
-  );
-}
-
-.timeline-icon-wrapper {
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-}
-
-.timeline-content {
-  padding-top: 4px;
-}
-
-.activity-timeline :deep(.v-chip) {
-  font-size: 0.75rem;
-}
+ul { margin: 0; padding: 0; list-style: none; }
+li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--rule); }
+time { flex: none; font-size: 0.9375rem; }
 </style>

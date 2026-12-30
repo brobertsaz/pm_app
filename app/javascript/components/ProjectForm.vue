@@ -1,78 +1,30 @@
 <template>
   <v-app>
-    <v-container>
-      <v-row>
-        <v-col cols="12" md="8" offset-md="2">
-          <v-card>
-            <v-card-title>
-              <span class="text-h5">{{ isEditMode ? 'Edit Project' : 'New Project' }}</span>
-            </v-card-title>
+    <p class="crumb"><a href="/projects">Projects</a></p>
+    <div class="form">
+      <h1>{{ isEditMode ? 'Edit project' : 'New project' }}</h1>
+      <p v-if="!isEditMode" class="muted">Name it now and add its tasks on the next page. <a href="/templates">Start from a template</a> instead.</p>
 
-            <v-card-text>
-              <v-form ref="formRef" v-model="valid">
-                <v-text-field
-                  v-model="project.name"
-                  label="Project Name"
-                  :rules="[rules.required]"
-                  required
-                  prepend-icon="mdi-folder"
-                ></v-text-field>
+      <v-form ref="formRef" @submit.prevent="submitForm">
+        <v-text-field v-model="project.name" label="Name" :rules="[rules.required]" autofocus />
+        <v-textarea v-model="project.description" label="What does finished look like?" :rules="[rules.required]" rows="3" />
+        <v-text-field v-model="project.due_date" label="Due date (optional)" type="date" />
+        <v-select v-model="project.status" :items="statusOptions" label="Status" />
+        <v-select v-model="project.priority" :items="priorityOptions" label="Priority" />
 
-                <v-textarea
-                  v-model="project.description"
-                  label="Description"
-                  :rules="[rules.required]"
-                  rows="4"
-                  prepend-icon="mdi-text"
-                ></v-textarea>
-
-                <v-select
-                  v-model="project.status"
-                  :items="statusOptions"
-                  label="Status"
-                  :rules="[rules.required]"
-                  prepend-icon="mdi-flag"
-                ></v-select>
-
-                <v-select
-                  v-model="project.priority"
-                  :items="priorityOptions"
-                  label="Priority"
-                  :rules="[rules.required]"
-                  prepend-icon="mdi-priority-high"
-                ></v-select>
-
-                <v-text-field
-                  v-model="project.due_date"
-                  label="Due Date"
-                  type="date"
-                  prepend-icon="mdi-calendar"
-                ></v-text-field>
-              </v-form>
-            </v-card-text>
-
-            <v-card-actions>
-              <v-btn text @click="goBack">Cancel</v-btn>
-              <v-spacer></v-spacer>
-              <v-btn
-                color="primary"
-                :loading="loading"
-                :disabled="!valid"
-                @click="submitForm"
-              >
-                {{ isEditMode ? 'Update' : 'Create' }}
-              </v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
+        <p v-if="error" class="is-late" role="alert">{{ error }}</p>
+        <div class="page-actions">
+          <v-btn color="primary" height="44" type="submit" :loading="loading">{{ isEditMode ? 'Save changes' : 'Create project' }}</v-btn>
+          <v-btn variant="text" height="44" :href="projectId ? `/projects/${projectId}` : '/projects'">Cancel</v-btn>
+        </div>
+      </v-form>
+    </div>
   </v-app>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
-import axios from 'axios'
+import api from '../lib/api'
 
 const props = defineProps({
   projectId: {
@@ -82,7 +34,7 @@ const props = defineProps({
 })
 
 const formRef = ref(null)
-const valid = ref(false)
+const error = ref('')
 const loading = ref(false)
 const isEditMode = ref(false)
 
@@ -106,45 +58,33 @@ const fetchProject = async () => {
 
   loading.value = true
   try {
-    const response = await axios.get(`/api/v1/projects/${props.projectId}`)
+    const response = await api.get(`/api/v1/projects/${props.projectId}`)
     Object.assign(project, response.data)
     isEditMode.value = true
-  } catch (error) {
-    console.error('Error fetching project:', error)
+  } catch {
+    error.value = "The project didn't load. Reload the page to try again."
   } finally {
     loading.value = false
   }
 }
 
 const submitForm = async () => {
-  const { valid: isValid } = await formRef.value.validate()
-  if (!isValid) return
+  const { valid } = await formRef.value.validate()
+  if (!valid || loading.value) return
 
   loading.value = true
+  error.value = ''
   try {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    const config = {
-      headers: {
-        'X-CSRF-Token': csrfToken
-      }
-    }
-
-    if (isEditMode.value) {
-      await axios.put(`/api/v1/projects/${props.projectId}`, { project }, config)
-    } else {
-      await axios.post('/api/v1/projects', { project }, config)
-    }
-
-    window.location.href = '/projects'
-  } catch (error) {
-    console.error('Error saving project:', error)
-  } finally {
+    const { name, description, status, priority, due_date } = project
+    const payload = { project: { name, description, status, priority, due_date: due_date || null } }
+    const { data } = isEditMode.value
+      ? await api.put(`/api/v1/projects/${props.projectId}`, payload)
+      : await api.post('/api/v1/projects', payload)
+    window.location.href = `/projects/${data.id}`
+  } catch (e) {
+    error.value = e.response?.data?.errors?.join(', ') || "The project wasn't saved. Try again."
     loading.value = false
   }
-}
-
-const goBack = () => {
-  window.location.href = '/projects'
 }
 
 onMounted(() => {
@@ -153,3 +93,9 @@ onMounted(() => {
   }
 })
 </script>
+
+<style scoped>
+.form { max-width: 560px; }
+h1 { margin-bottom: 8px; }
+.v-form { display: grid; gap: 4px; margin-top: 24px; }
+</style>

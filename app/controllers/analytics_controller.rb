@@ -114,19 +114,12 @@ class AnalyticsController < ApplicationController
     # Get daily snapshot of remaining tasks
     daily_remaining = {}
     (start_date..end_date).each do |date|
-      # Count tasks that were not completed by this date
-      remaining = Task.where(project: project)
-                      .where("created_at <= ?", date)
-                      .where("(status != 'Done' OR updated_at > ?)", date)
-                      .count
-
-      # Subtract tasks that were completed on or before this date
-      completed = Task.where(project: project)
-                      .where("updated_at <= ?", date)
-                      .where(status: 'Done')
-                      .count
-
-      daily_remaining[date.to_s] = [remaining - completed, 0].max
+      # Tasks that existed by the end of this day and weren't finished yet
+      # shortcut: updated_at stands in for the finish date, so editing a finished task moves it; add completed_at if that matters
+      daily_remaining[date.to_s] = Task.where(project: project)
+                                       .where("created_at <= ?", date.end_of_day)
+                                       .where("status != 'Done' OR updated_at > ?", date.end_of_day)
+                                       .count
     end
 
     total_tasks = project.tasks.count
