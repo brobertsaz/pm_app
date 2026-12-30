@@ -7,7 +7,10 @@ class Board < ApplicationRecord
   validates :name, presence: true, length: { maximum: 80 }
   validates :color, inclusion: { in: COLORS }
 
-  after_create :add_starting_lists
+  # Set by an import, which brings its own lists
+  attr_accessor :without_lists
+
+  after_create :add_starting_lists, unless: :without_lists
 
   def done_list = lists.detect(&:done)
 
@@ -29,7 +32,7 @@ class Board < ApplicationRecord
   def as_props
     active = lists.active.order(:position).includes(cards: Card::FRONT)
     {
-      id:, name:, color:,
+      id:, name:, color:, trello: TrelloDownload.progress(self),
       labels: labels.order(:id).map(&:as_props),
       lists: active.map { |list| list.as_props.merge(cards: list.cards.reject(&:archived?).sort_by(&:position).map(&:as_front)) }
     }

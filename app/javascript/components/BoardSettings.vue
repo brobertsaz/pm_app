@@ -17,6 +17,12 @@
         </ul>
       </div>
 
+      <div>
+        <h3>Keep a copy</h3>
+        <p class="muted">Every card, comment and file, archived ones too, in one zip. A board with many files takes a moment to start.</p>
+        <a class="btn" :href="`${url}/export`" download>Download board</a>
+      </div>
+
       <div class="delete">
         <button v-if="!confirming" class="btn quiet" @click="confirming = true">Delete board</button>
         <template v-else>

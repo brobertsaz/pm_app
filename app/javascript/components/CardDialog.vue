@@ -4,8 +4,13 @@
       <label class="visually-hidden" for="card-title">Title</label>
       <textarea id="card-title" v-model="title" class="title" rows="1" maxlength="500" @keydown.enter.prevent="$event.target.blur()" @blur="saveText"></textarea>
 
+      <div v-if="card.archived" class="notice away">
+        <span>This card is in the archive.</span>
+        <button class="btn" @click="restore">Put back on the board</button>
+      </div>
+
       <div class="row">
-        <label>List
+        <label v-if="!card.archived">List
           <select class="input" :value="list.id" @change="moveTo(Number($event.target.value))">
             <option v-for="l in board.lists" :key="l.id" :value="l.id">{{ l.name }}</option>
           </select>
@@ -13,7 +18,18 @@
         <label>Due date
           <input class="input" type="date" :value="card.due_on" @change="update({ due_on: $event.target.value || null })">
         </label>
-        <button v-if="!list.done && doneList" class="btn primary" @click="moveTo(doneList.id, 0)"><Icon name="check" />Mark done</button>
+        <label v-if="card.due_on">Repeats
+          <select class="input" :value="card.repeats || ''" @change="update({ repeats: $event.target.value || null })">
+            <option value="">Never</option>
+            <option value="daily">Every day</option>
+            <option value="weekdays">Every weekday</option>
+            <option value="weekly">Every week</option>
+            <option value="fortnightly">Every 2 weeks</option>
+            <option value="monthly">Every month</option>
+            <option value="yearly">Every year</option>
+          </select>
+        </label>
+        <button v-if="!card.archived && !list.done && doneList" class="btn primary" @click="moveTo(doneList.id, 0)"><Icon name="check" />Mark done</button>
       </div>
 
       <section>
@@ -45,6 +61,8 @@
           <ul>
             <li v-for="item in details.checklist_items" :key="item.id" class="item">
               <label><input type="checkbox" :checked="item.done" @change="toggleItem(item)"><span :class="{ done: item.done }">{{ item.title }}</span></label>
+              <input v-if="item.due_on || dating === item.id" class="input step-date" type="date" :value="item.due_on" :aria-label="`Due date of ${item.title}`" @change="dateItem(item, $event.target.value || null)">
+              <button v-else class="icon-btn" :aria-label="`Set a due date for ${item.title}`" @click="dating = item.id"><Icon name="calendar" /></button>
               <button class="icon-btn" :aria-label="`Remove ${item.title}`" @click="removeItem(item)"><Icon name="close" /></button>
             </li>
           </ul>
@@ -54,13 +72,36 @@
           </form>
         </section>
 
+        <section v-if="!card.archived">
+          <h3>Waiting on</h3>
+          <ul>
+            <li v-for="b in details.blockers" :key="b.id" class="item">
+              <a :href="`?card=${b.id}`" :class="{ done: !isUnfinished(b.id) }">{{ b.title }}</a>
+              <span v-if="!isUnfinished(b.id)" class="muted">Finished</span>
+              <button class="icon-btn" :aria-label="`Stop waiting on ${b.title}`" @click="removeBlocker(b)"><Icon name="close" /></button>
+            </li>
+          </ul>
+          <select class="input" aria-label="Add a card that has to finish first" @change="addBlocker">
+            <option value="">Choose a card that has to finish first</option>
+            <optgroup v-for="l in board.lists.filter((l) => !l.done)" :key="l.id" :label="l.name">
+              <option v-for="c in l.cards.filter((c) => c.id !== card.id && !card.blocker_ids.includes(c.id))" :key="c.id" :value="c.id">{{ c.title }}</option>
+            </optgroup>
+          </select>
+        </section>
+
         <section>
           <h3>Files</h3>
+          <ul v-if="pictures.length" class="pictures">
+            <li v-for="file in pictures" :key="file.id">
+              <a :href="`/files/${file.id}?inline=1`" target="_blank" rel="noopener"><img :src="`/files/${file.id}?inline=1`" :alt="file.name" loading="lazy"></a>
+            </li>
+          </ul>
           <ul>
             <li v-for="file in details.file_list" :key="file.id" class="item">
               <a :href="`/files/${file.id}`">{{ file.name }}</a>
               <span class="muted">{{ fileSize(file.size) }}</span>
-              <button class="icon-btn" :aria-label="`Delete ${file.name}`" @click="removeFile(file)"><Icon name="close" /></button>
+              <template v-if="confirming === file"><button class="btn" @click="confirming = null">Keep</button><button class="btn danger" @click="removeFile(file)">Delete for good</button></template>
+              <button v-else class="icon-btn" :aria-label="`Delete ${file.name}`" @click="confirming = file"><Icon name="close" /></button>
             </li>
           </ul>
           <label class="btn upload" :class="{ busy: uploading }">
@@ -76,14 +117,15 @@
           </form>
           <ul>
             <li v-for="c in details.comment_list" :key="c.id" class="comment">
-              <p class="muted">{{ c.author }}, {{ when(c.created_at) }} <button class="icon-btn" aria-label="Delete comment" @click="removeComment(c)"><Icon name="close" /></button></p>
+              <p class="muted">{{ c.author }}, {{ when(c.created_at) }} <button v-if="confirming !== c" class="icon-btn" aria-label="Delete comment" @click="confirming = c"><Icon name="close" /></button></p>
+              <p v-if="confirming === c" class="sure"><button class="btn" @click="confirming = null">Keep</button><button class="btn danger" @click="removeComment(c)">Delete for good</button></p>
               <p class="text">{{ c.body }}</p>
             </li>
           </ul>
         </section>
       </template>
 
-      <button class="btn quiet archive" @click="archive">Archive card</button>
+      <button v-if="!card.archived" class="btn quiet archive" @click="archive">Archive card</button>
     </div>
   </Modal>
 </template>
@@ -104,7 +146,7 @@ const props = defineProps({
   // The card's details if the board already has them, or a promise for them
   ready: { type: Object, default: null }
 })
-const emit = defineEmits(['move', 'archived', 'close'])
+const emit = defineEmits(['move', 'archived', 'restored', 'close'])
 
 const url = `/cards/${props.card.id}`
 const known = props.ready instanceof Promise ? null : props.ready
@@ -118,7 +160,10 @@ const labelColor = ref('teal')
 const itemTitle = ref('')
 const comment = ref('')
 const uploading = ref(false)
+const dating = ref(null)
+const confirming = ref(null)
 
+const pictures = computed(() => details.value.file_list.filter((file) => file.image))
 const doneList = computed(() => props.board.lists.find((l) => l.done))
 
 const attempt = async (action) => {
@@ -198,7 +243,32 @@ const removeFrom = (key, path) => (record) => attempt(async () => {
   details.value[key] = details.value[key].filter((r) => r.id !== record.id)
   recount()
 })
-const removeItem = removeFrom('checklist_items', 'checklist_items')
+const removeItem = async (item) => {
+  if (!(await removeFrom('checklist_items', 'checklist_items')(item))) return
+  showToast('Step removed', () => attempt(async () => {
+    const { title, done, due_on } = item
+    details.value.checklist_items.push(await api('POST', `${url}/checklist_items`, { checklist_item: { title, done, due_on } }))
+    recount()
+  }))
+}
+const dateItem = (item, due_on) => attempt(async () => {
+  await api('PATCH', `/checklist_items/${item.id}`, { checklist_item: { due_on } })
+  item.due_on = due_on
+  dating.value = null
+})
+
+const isUnfinished = (id) => props.board.lists.some((l) => !l.done && l.cards.some((c) => c.id === id))
+const changeBlockers = (method, path, body) => attempt(async () => {
+  const { blockers, blocker_ids } = await api(method, `${url}/blocks${path}`, body)
+  details.value.blockers = blockers
+  props.card.blocker_ids = blocker_ids
+})
+const addBlocker = ({ target }) => {
+  const blocker_id = Number(target.value)
+  target.value = ''
+  if (blocker_id) changeBlockers('POST', '', { blocker_id })
+}
+const removeBlocker = (blocker) => changeBlockers('DELETE', `/${blocker.id}`)
 const removeFile = removeFrom('file_list', 'files')
 const removeComment = removeFrom('comment_list', 'comments')
 
@@ -221,6 +291,12 @@ const upload = async ({ target }) => {
   target.value = ''
   uploading.value = false
 }
+
+const restore = () => attempt(async () => {
+  await saveText()
+  await api('POST', `${url}/restore`)
+  emit('restored')
+})
 
 const archive = () => attempt(async () => {
   await saveText()
@@ -249,10 +325,16 @@ h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spaci
 .labels label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .new-label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .new-label .input { flex: 1 1 160px; }
+.away { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
+.step-date { flex: none; width: 150px; min-height: 36px; padding: 4px 8px; }
+.sure { display: flex; gap: 8px; margin: 4px 0 8px; }
 .item { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .item label { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; cursor: pointer; }
 .item label span, .item a { overflow-wrap: anywhere; }
 .item a { flex: 1; }
+.pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.pictures a { display: block; border-radius: 8px; }
+.pictures img { display: block; width: 100%; height: 110px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); object-fit: cover; }
 .done { color: var(--muted); text-decoration: line-through; }
 .inline { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; }
 .inline .input { field-sizing: content; min-width: 0; }

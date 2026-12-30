@@ -69,9 +69,10 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
   .topbar-inner { flex-wrap: wrap; padding-inline: 16px; }
   .topbar-inner { column-gap: 8px; }
   .brand { display: none; } // Today is the same link
+  .places { flex-basis: 100%; }
   .places a { padding-inline: 8px; }
   .topbar-account { margin-left: auto; gap: 0; .btn { padding-inline: 6px; font-size: 0.9375rem; } }
-  .topbar-search { order: 1; flex-basis: 100%; max-width: none; }
+  .topbar-search { flex: 1 1 120px; max-width: none; margin: 0; }
   main { padding: 24px 16px 72px; }
 }
 

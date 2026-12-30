@@ -29,15 +29,16 @@
       <section v-for="group in groups" :key="group.name" class="group" data-slide>
         <h2>{{ group.name }}</h2>
         <ul class="panel rows">
-          <li v-for="card in group.cards" :key="card.id" class="due-card" data-slide :data-card="card.id">
+          <li v-for="card in group.cards" :key="card.key" class="due-card" data-slide :data-card="card.key">
             <label class="tick">
               <input type="checkbox" :checked="false" @change="finish(card)">
               <span class="visually-hidden">Mark “{{ card.title }}” done</span>
             </label>
-            <a :href="`/boards/${card.board_id}?card=${card.id}`" @click="$event.currentTarget.closest('li').style.viewTransitionName = 'card'">
+            <a :href="`/boards/${card.board_id}?card=${card.card_id}`" @click="$event.currentTarget.closest('li').style.viewTransitionName = 'card'">
               <strong>{{ card.title }}</strong>
-              <span class="where"><i :class="`tint-${boardOf(card).color}`"></i>{{ boardOf(card).name }}, in {{ card.list }}</span>
+              <span class="where"><i :class="`tint-${boardOf(card).color}`"></i>{{ card.card ? `Step in ${card.card}` : `${boardOf(card).name}, in ${card.list}` }}{{ card.waiting ? `, waiting on ${card.waiting}` : '' }}</span>
             </a>
+            <Icon v-if="card.repeats" name="repeat" class="muted" aria-label="Repeats" />
             <span class="due" :class="daysUntil(card.due_on) < 0 ? 'is-late' : 'muted'">{{ dueLabel(card.due_on) }}</span>
           </li>
         </ul>
@@ -61,12 +62,15 @@ import api from '../lib/api'
 import { daysUntil, dueLabel, toDay } from '../lib/dates'
 import { fall, slide } from '../lib/motion'
 import { showToast } from '../lib/toast'
+import Icon from './Icon.vue'
 import NewBoard from './NewBoard.vue'
 import Toast from './Toast.vue'
 
-const props = defineProps({ cards: { type: Array, required: true }, boards: { type: Array, required: true } })
+const props = defineProps({ cards: { type: Array, required: true }, steps: { type: Array, required: true }, boards: { type: Array, required: true } })
 
-const cards = ref(props.cards)
+// Checklist steps with their own due date are listed like cards
+const asCard = (card) => ({ ...card, key: `card-${card.id}`, card_id: card.id })
+const cards = ref([...props.cards.map(asCard), ...props.steps.map((step) => ({ ...step, key: `step-${step.id}` }))])
 const page = ref(null)
 const rearrange = (change) => slide(page.value, '[data-slide]', change)
 const busy = ref(false)
@@ -95,7 +99,7 @@ const add = async () => {
   busy.value = true
   try {
     const card = await api('POST', `/lists/${board.first_list.id}/cards`, { card: { title: draft.title.trim(), due_on } })
-    rearrange(() => cards.value.push({ ...card, board_id: board.id, list: board.first_list.name }))
+    rearrange(() => cards.value.push(asCard({ ...card, board_id: board.id, list: board.first_list.name })))
     draft.title = ''
   } catch (error) {
     showToast(error.message)
@@ -107,15 +111,19 @@ const add = async () => {
 const move = (card, list_id, position) => api('POST', `/cards/${card.id}/move`, { list_id, position })
 
 const finish = async (card) => {
-  fall(page.value.querySelector(`[data-card="${card.id}"]`))
-  rearrange(() => { cards.value = cards.value.filter((c) => c.id !== card.id) })
-  const restore = () => rearrange(() => cards.value.push(card))
+  fall(page.value.querySelector(`[data-card="${card.key}"]`))
+  // A finished card takes its steps with it
+  const gone = cards.value.filter((c) => c === card || (!card.card && c.card_id === card.id))
+  rearrange(() => { cards.value = cards.value.filter((c) => !gone.includes(c)) })
+  const restore = (removed) => rearrange(() => { cards.value = [...cards.value.filter((c) => c.card_id !== removed), ...gone] })
+  const check = (done) => api('PATCH', `/checklist_items/${card.id}`, { checklist_item: { done } })
   try {
-    await move(card, boardOf(card).done_list_id, 0)
-    showToast(`Done: ${card.title}`, async () => {
+    const added = card.card ? await check(true) : (await move(card, boardOf(card).done_list_id, 0)).added
+    if (added) rearrange(() => cards.value.push(asCard({ ...added, board_id: card.board_id, list: card.list })))
+    showToast(added ? `Done. Next one is due ${dueLabel(added.due_on)}` : `Done: ${card.title}`, async () => {
       try {
-        await move(card, card.list_id, card.position)
-        restore()
+        const change = card.card ? await check(false) : await move(card, card.list_id, card.position)
+        restore(change?.removed)
       } catch (error) {
         showToast(error.message)
       }

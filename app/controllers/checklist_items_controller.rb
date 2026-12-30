@@ -18,5 +18,5 @@ class ChecklistItemsController < ApplicationController
 
   def find_item = ChecklistItem.where(card: current_user.cards).find(params[:id])
 
-  def item_params = params.expect(checklist_item: %i[title done])
+  def item_params = params.expect(checklist_item: %i[title done due_on])
 end

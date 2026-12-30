@@ -3,15 +3,22 @@ Rails.application.routes.draw do
   root 'today#show'
 
   resource :search, only: :show, controller: 'search'
+  resource :calendar, only: :show, controller: 'calendar'
 
   resources :boards, only: %i[index show create update destroy] do
     get :archive, on: :member
+    get :export, on: :member
     resources :lists, only: :create
     resources :labels, only: :create
+    resource :trello_download, only: %i[show create]
   end
+
+  resources :trello_imports, only: :create
 
   resources :lists, only: %i[update destroy] do
     member do
+      post :arrange
+      post :archive_cards
       post :archive
       post :restore
     end
@@ -27,6 +34,7 @@ Rails.application.routes.draw do
     resources :checklist_items, only: :create
     resources :comments, only: :create
     resources :files, only: :create
+    resources :blocks, only: %i[create destroy], controller: 'card_blocks'
   end
 
   resources :labels, :checklist_items, only: %i[update destroy]

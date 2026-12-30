@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_260000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,7 +48,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.string "color", default: "green", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "trello_download"
     t.index ["user_id"], name: "index_boards_on_user_id"
+  end
+
+  create_table "card_blocks", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "blocker_id", null: false
+    t.index ["blocker_id"], name: "index_card_blocks_on_blocker_id"
+    t.index ["card_id", "blocker_id"], name: "index_card_blocks_on_card_id_and_blocker_id", unique: true
   end
 
   create_table "card_labels", force: :cascade do |t|
@@ -67,8 +75,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "trello_link"
+    t.string "repeats"
+    t.bigint "repeated_from_id"
     t.index ["due_on"], name: "index_cards_on_due_on"
     t.index ["list_id"], name: "index_cards_on_list_id"
+    t.index ["repeated_from_id"], name: "index_cards_on_repeated_from_id"
   end
 
   create_table "checklist_items", force: :cascade do |t|
@@ -77,7 +89,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.boolean "done", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "due_on"
     t.index ["card_id"], name: "index_checklist_items_on_card_id"
+    t.index ["due_on"], name: "index_checklist_items_on_due_on"
   end
 
   create_table "comments", force: :cascade do |t|
@@ -86,6 +100,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.text "body", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "author_name"
     t.index ["card_id"], name: "index_comments_on_card_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
   end
@@ -107,6 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "collapsed", default: false, null: false
     t.index ["board_id"], name: "index_lists_on_board_id"
     t.index ["board_id"], name: "index_lists_one_done_per_board", unique: true, where: "done"
   end
@@ -131,8 +147,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "boards", "users"
+  add_foreign_key "card_blocks", "cards", column: "blocker_id", on_delete: :cascade
+  add_foreign_key "card_blocks", "cards", on_delete: :cascade
   add_foreign_key "card_labels", "cards"
   add_foreign_key "card_labels", "labels"
+  add_foreign_key "cards", "cards", column: "repeated_from_id", on_delete: :nullify
   add_foreign_key "cards", "lists"
   add_foreign_key "checklist_items", "cards"
   add_foreign_key "comments", "cards"

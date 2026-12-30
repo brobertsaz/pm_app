@@ -11,6 +11,8 @@ gem 'pg', '~> 1.5'
 gem 'puma', '~> 8.0'
 # Asset pipeline
 gem 'propshaft'
+# Board downloads
+gem 'rubyzip', '~> 3.1', require: 'zip'
 # Modern JavaScript bundling with esbuild
 gem 'jsbundling-rails'
 # CSS bundling

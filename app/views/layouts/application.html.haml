@@ -8,6 +8,9 @@
     -# Set before the first paint so a dark page never flashes light
     :javascript
       document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    -# So the server's "today" is the reader's
+    :javascript
+      document.cookie = `time_zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`
     %link{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&display=swap' }
     = csrf_meta_tags
     = csp_meta_tag
@@ -21,6 +24,7 @@
           = link_to 'PM App', root_path, class: 'brand'
           %nav.places{ aria: { label: 'Main' } }
             = link_to 'Today', root_path, aria: { current: ('page' if controller_name == 'today') }
+            = link_to 'Calendar', calendar_path, aria: { current: ('page' if controller_name == 'calendar') }
             = link_to 'Boards', boards_path, aria: { current: ('page' if controller_name == 'boards') }
           = form_with url: search_path, method: :get, class: 'topbar-search', role: 'search' do |f|
             = f.search_field :q, value: params[:q], placeholder: 'Search cards', class: 'input', aria: { label: 'Search cards' }

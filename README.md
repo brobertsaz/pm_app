@@ -3,10 +3,14 @@
 Trello-style boards, plus a Today page that gathers due cards from every board.
 Ruby on Rails 8.1 (Ruby 4.0.6), Vue 3.5, PostgreSQL.
 
-- **Today** (`/`): unfinished cards with a due date. Ticking one moves it to its board's list for finished cards.
-- **Boards**: lists you can add, rename, reorder and archive. Each board has one list marked for finished cards.
-- **Cards**: description, due date, labels, checklist, files and comments. Drag to reorder or move between lists.
+- **Today** (`/`): unfinished cards and checklist steps with a due date. Ticking one moves it to its board's list for finished cards.
+- **Calendar**: the same across a month, finished ones included. Drag to change a date.
+- **Boards**: filter, sort, fold, or move a whole list of cards at once. Lists can be added, renamed, reordered and archived. Each board has one list marked for finished cards.
+- **Cards**: description, due date, repeats, labels, checklist, files, comments, and the cards it is waiting on. Drag to reorder or move between lists.
 - **Archive**: cards and lists are archived first, and can only be deleted for good from there.
+- **Search**: titles, descriptions, comments, checklists and file names, archive included.
+- **Trello import** (Boards, Import from Trello): a board's JSON export, then its files and older comments with a Trello key.
+- **Download** (Board settings): everything on a board as a zip.
 
 Each board belongs to one user. There is no sharing yet.
 

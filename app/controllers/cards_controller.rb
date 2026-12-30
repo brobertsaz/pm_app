@@ -11,7 +11,7 @@ class CardsController < ApplicationController
   end
 
   def update
-    attributes = params.expect(card: [:title, :description, :due_on, { label_ids: [] }])
+    attributes = params.expect(card: [:title, :description, :due_on, :repeats, { label_ids: [] }])
     if attributes.key?(:label_ids)
       attributes[:label_ids] = @card.board.labels.where(id: attributes[:label_ids]).ids
     end
@@ -21,8 +21,8 @@ class CardsController < ApplicationController
 
   def move
     target = @card.board.lists.active.find(params.expect(:list_id))
-    @card.move_to(target, params.expect(:position).to_i)
-    head :no_content
+    change = @card.move_to(target, params.expect(:position).to_i)
+    render json: { card: @card.reload.as_front, added: change[:added]&.as_front, removed: change[:removed] }
   end
 
   def archive
