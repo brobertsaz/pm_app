@@ -21,7 +21,7 @@
         = link_to 'Analytics', analytics_path
         %div{ data: { vue: "ThemeToggle" } }
         = button_to 'Sign out', destroy_user_session_path, method: :delete
-    %main
+    %main{ class: ("guest" unless user_signed_in?) }
       - if notice
         %p.notice= notice
       - if alert

@@ -6,3 +6,35 @@ main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 a { color: #1976d2; }
 .notice { color: #2e7d32; }
 .alert { color: #c62828; }
+
+// Devise's plain forms need their controls restored after Vuetify's CSS reset
+main.guest {
+  max-width: 360px;
+  margin-top: 48px;
+
+  h2 { margin: 0 0 16px; }
+  .field, .actions { margin-bottom: 16px; }
+  label { display: inline-block; margin-bottom: 4px; }
+
+  input[type="email"], input[type="password"], input[type="text"] {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #8888;
+    border-radius: 4px;
+    background: #fff;
+    color: #212121;
+  }
+
+  input[type="checkbox"] { margin-right: 8px; }
+
+  input[type="submit"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 4px;
+    background: #1976d2;
+    color: #fff;
+    cursor: pointer;
+  }
+}
