@@ -21,14 +21,86 @@ class Spring {
   }
 }
 
-const MAX_TILT = 11 // degrees
+const within = (value, limit) => Math.max(-limit, Math.min(limit, value))
 
-// A copy of `el` hangs from the pointer at the spot it was picked up, swinging as it is carried.
-// let go with drop(el) and it keeps its momentum until it lands on that element.
+// A soft body: it leans against the way it is pulled, stretches along it, and jiggles a few times before it is still.
+// Tall things are firmer, or the far end of a long list would swing right across the board.
+class Jelly {
+  constructor(height) {
+    this.firmness = Math.min(1, 170 / height)
+    this.lean = new Spring(0, 480, 8) // degrees, sideways
+    this.slant = new Spring(0, 480, 8) // degrees, up and down
+    this.stretch = new Spring(0, 480, 8) // share of its width gained, and of its height lost
+  }
+
+  get springs() { return [this.lean, this.slant, this.stretch] }
+
+  // side: -1 to 1, how much more of it is on the right of the pointer than on the left
+  pull(vx, vy, side) {
+    this.lean.target = within(vx * -0.013, 14) * this.firmness
+    this.slant.target = within(vy * -0.005 * side, 4) * this.firmness
+    this.stretch.target = within((Math.abs(vx) - Math.abs(vy)) * 0.0001, 0.12) * this.firmness
+  }
+
+  // Flattens it, and the springs do the rest
+  bump(strength) {
+    this.stretch.velocity += 2.6 * strength * this.firmness
+    this.lean.velocity += (this.lean.velocity < 0 ? -90 : 90) * strength * this.firmness
+  }
+
+  step(seconds) { this.springs.forEach((spring) => spring.step(seconds)) }
+
+  get resting() { return this.lean.resting(0.12) && this.slant.resting(0.12) && this.stretch.resting(0.002) }
+
+  transform(size = 1) {
+    return `skew(${this.lean.value}deg, ${this.slant.value}deg) scale(${size * (1 + this.stretch.value)}, ${size * (1 - this.stretch.value)})`
+  }
+}
+
+// Plays out the rest of a wobble on the element itself. It is worked out ahead, so the browser can run it on its own,
+// and added to whatever else is moving the element.
+const wobbling = new WeakSet()
+function wobble(el, jelly, lift = null, transformOrigin = '50% 50%') {
+  const frames = []
+  const add = () => frames.push({ transform: jelly.transform(lift?.value), transformOrigin })
+  add()
+  while (!(jelly.resting && (!lift || lift.resting(0.004))) && frames.length < 120) {
+    for (let i = 0; i < 4; i++) {
+      jelly.step(1 / 240)
+      lift?.step(1 / 240)
+    }
+    add()
+  }
+  frames.push({ transform: 'skew(0deg, 0deg) scale(1, 1)', transformOrigin })
+  wobbling.add(el)
+  el.animate(frames, { duration: (frames.length - 1) * (1000 / 60), composite: 'add' }).finished.catch(() => {}).finally(() => wobbling.delete(el))
+}
+
+export function jiggle(el, strength = 1) {
+  if (!el || still() || wobbling.has(el)) return
+  const jelly = new Jelly(el.offsetHeight)
+  jelly.bump(strength)
+  wobble(el, jelly)
+}
+
+// The bump travels outwards, weaker each time
+export function jiggleAround(el, strength = 0.5) {
+  let [before, after] = [el.previousElementSibling, el.nextElementSibling]
+  for (let i = 0; i < 3; i++, strength *= 0.55) {
+    const [a, b, power] = [before, after, strength]
+    setTimeout(() => { jiggle(a, power); jiggle(b, power) }, i * 45)
+    before = before?.previousElementSibling
+    after = after?.nextElementSibling
+  }
+}
+
+// A copy of `el` is held at the spot it was picked up, and wobbles like jelly as it is carried.
+// Let go with drop(el) and it keeps its momentum until it lands on that element.
 export function carry(el, pointer) {
   const box = el.getBoundingClientRect()
   const grab = { x: pointer.clientX - box.left, y: pointer.clientY - box.top }
   const copy = el.cloneNode(true)
+  copy.style.setProperty('--tint', getComputedStyle(el).getPropertyValue('--tint')) // it leaves the list it gets its colour from
   copy.classList.remove('drag-ghost')
   copy.classList.add('carried')
   copy.setAttribute('aria-hidden', 'true')
@@ -38,11 +110,13 @@ export function carry(el, pointer) {
   const calm = still()
   const x = new Spring(box.left, 320, 30)
   const y = new Spring(box.top, 320, 30)
-  const tilt = new Spring(0, 170, 11)
+  const jelly = new Jelly(box.height)
+  const side = 1 - (2 * grab.x) / box.width
   const lift = new Spring(1, 300, 20)
   lift.target = calm ? 1 : 1.04
 
   let landing = null
+  let landed = false
   let last = performance.now()
   let frame
 
@@ -69,25 +143,34 @@ export function carry(el, pointer) {
       const home = landing.getBoundingClientRect() // read every frame, since the list may still be moving
       x.target = home.left
       y.target = home.top
+      if (!landed && Math.hypot(x.target - x.value, y.target - y.value) < 10) {
+        landed = true
+        jelly.bump(0.6 + Math.min(Math.hypot(x.velocity, y.velocity) / 2500, 0.6))
+        jiggleAround(landing)
+      }
     } else if (left > 0) {
-      // In the hand it tracks the pointer exactly; only the swing lags behind
+      // In the hand it tracks the pointer exactly; only its shape lags behind
       const speed = (x.target - x.value) / left
       x.velocity += (speed - x.velocity) * 0.3
       y.velocity += ((y.target - y.value) / left - y.velocity) * 0.3
       x.value = x.target
       y.value = y.target
-      tilt.target = calm ? 0 : Math.max(-MAX_TILT, Math.min(MAX_TILT, x.velocity * 0.012))
+      if (!calm) jelly.pull(x.velocity, y.velocity, side)
     }
 
     for (; left > 0; left -= 0.004) {
       const step = Math.min(left, 0.004)
       if (landing) { x.step(step); y.step(step) }
-      tilt.step(step)
+      jelly.step(step)
       lift.step(step)
     }
 
-    copy.style.transform = `translate3d(${x.value}px, ${y.value}px, 0) rotate(${tilt.value}deg) scale(${lift.value})`
-    if (landing && x.resting(0.5) && y.resting(0.5) && tilt.resting(0.2) && lift.resting(0.004)) return finish()
+    copy.style.transform = `translate3d(${x.value}px, ${y.value}px, 0) ${jelly.transform(lift.value)}`
+    if (landed && x.resting(0.5) && y.resting(0.5)) {
+      // Home. The real one takes over mid-wobble, so it can be picked up again straight away.
+      finish()
+      return wobble(landing, jelly, lift, copy.style.transformOrigin)
+    }
     frame = requestAnimationFrame(tick)
   }
   tick(last)
@@ -99,7 +182,7 @@ export function carry(el, pointer) {
       landing = target
       landing.style.opacity = '0'
       copy.classList.add('landing')
-      tilt.target = 0
+      jelly.pull(0, 0, 0)
       lift.target = 1
       x.velocity = Math.max(-2500, Math.min(2500, x.velocity))
       y.velocity = Math.max(-2500, Math.min(2500, y.velocity))
@@ -130,7 +213,9 @@ export async function slide(root, selector, change) {
 }
 
 export function arrive(el) {
-  if (el && !still()) el.animate({ transform: ['translateY(-10px) scale(0.96)', 'none'], opacity: [0.4, 1] }, settle())
+  if (!el || still()) return
+  el.animate({ transform: ['translateY(-10px) scale(0.96)', 'none'], opacity: [0.4, 1] }, settle())
+  jiggle(el, 0.6)
 }
 
 // Comes loose at the left, swings on that corner, then falls off the page
@@ -138,6 +223,7 @@ export function fall(el) {
   if (still()) return
   const box = el.getBoundingClientRect()
   const copy = el.cloneNode(true)
+  copy.style.setProperty('--tint', getComputedStyle(el).getPropertyValue('--tint')) // it leaves the list it gets its colour from
   copy.classList.add('carried')
   copy.setAttribute('aria-hidden', 'true')
   Object.assign(copy.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, transformOrigin: '28px 50%' })

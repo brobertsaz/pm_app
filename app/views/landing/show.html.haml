@@ -1,0 +1,96 @@
+:ruby
+  flavours = [%w[lime Lime], %w[orange Orange], %w[berry Strawberry], %w[grape Grape], %w[blue Blueberry]]
+  lists = [
+    ['To do', 'blue', [['Book the van', 'Today', 'soon', ['Do first', 'rose']], ['Measure the sofa. Again.', 'Friday'], ['Send everyone the new address']]],
+    ['Doing', 'violet', [['Pack the kitchen', '2 days late', 'late', ['Fragile', 'yellow']], ['Find the cat']]],
+    ['Done', 'green', [['Sign the lease', 'Dec 18', 'finished'], ['Leave Trello', 'Today', 'finished']]]
+  ]
+  extras = [
+    ['Repeats', 'teal', 'Finish the weekly bins and next week’s card is already waiting.'],
+    ['Waiting on', 'orange', 'Say which card has to finish first, and see at a glance what’s stuck.'],
+    ['Search', 'yellow', 'One box looks through every board, down to comments and file names.'],
+    ['Calendar', 'violet', 'The whole month, each card in its board’s colour.']
+  ]
+
+%header.hero#top{ data: { hero: true, flavour: 'lime' } }
+  %canvas{ aria: { hidden: true } }
+  .bar
+    %a.name{ href: '#top' }= product_name
+    = link_to 'Sign in', new_user_session_path
+  %h1
+    %span Leave Trello.
+    %span Bring your cards.
+  .pitch
+    %p Boards, lists and cards that wobble when you move them, and one page for what’s due today.
+    = render 'join', at: 'top'
+  .spot{ aria: { hidden: true } }
+    .still-card
+      %b Do first
+      %strong Book the van
+      %span Today
+  %fieldset.flavours{ hidden: true }
+    %legend.visually-hidden Jelly flavour
+    - flavours.each do |value, label|
+      %label{ class: "flavour-#{value}" }
+        %input{ type: 'radio', name: 'flavour', value:, checked: value == 'lime' }
+        %span= label
+
+%main
+  %section.play
+    .words
+      %h2 Every card moves like that
+      %p Drag one somewhere. The ones around it feel it too.
+    .demo{ role: 'group', aria: { label: 'A board to play with. Nothing here is saved.' } }
+      - lists.each do |name, color, cards|
+        %section.demo-list{ class: "tint-#{color}" }
+          %h3
+            = name
+            %span{ data: { count: true } }= cards.size
+          %ul
+            - cards.each do |title, due, tone, label|
+              %li.demo-card
+                - if label
+                  %b{ class: "tint-#{label[1]}" }= label[0]
+                %span= title
+                - if due
+                  %small.due-chip{ class: tone }= due
+
+  %section.bring
+    .words
+      %h2 Bring one file. Keep your board.
+      %p Trello lets you export any board as a file. Drop it in here and this is what turns up.
+    %ul.comes
+      %li Every list, in order, in its own colour
+      %li Every card, even the ones you archived
+      %li Labels, due dates and checklists
+      %li Comments, with the name of who wrote them
+      %li Pictures, files and older comments, once you connect your Trello key
+    .changes
+      %h3 What changes on the way
+      %p People turn into names on the card. Due times become due days. Power-Ups and automations stay behind.
+
+  %section.today
+    .words
+      %h2 Start with today, not with twelve boards
+      %p Everything due, from every board, on one page. Late things come first. Tick one off and it moves to Done on its own board.
+    %picture
+      %source{ media: '(max-width: 860px)', srcset: image_path('landing-today-phone.webp'), width: 860, height: 1300 }
+      = image_tag 'landing-today.webp', alt: 'The Today page: one card two days late, two due today and more later in the week, each marked with the colour of its board', width: 2400, height: 1500, loading: 'lazy'
+
+  %section.extras
+    %h2 Small things you’ll use every week
+    %dl
+      - extras.each do |name, color, text|
+        %div
+          %dt{ class: "tint-#{color}" }= name
+          %dd= text
+
+  %section.close
+    .words
+      %h2 You can leave us, too
+      %p Any board downloads as one zip: a spreadsheet of your cards, all your files, and the raw data. No asking, no waiting.
+    = render 'join', at: 'end'
+
+%footer
+  %p #{product_name} isn’t made by, or connected with, Trello or Atlassian. Trello is their trademark.
+  = link_to 'Sign in', new_user_session_path

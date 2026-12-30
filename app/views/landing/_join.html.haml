@@ -1,0 +1,14 @@
+- if notice == 'joined'
+  %p.joined{ role: 'status' }
+    %strong You're on the list.
+    We'll email you when #{product_name} opens.
+- else
+  = form_with url: waitlist_path, class: 'join' do |f|
+    = f.label :email, 'Your email', for: "email-#{at}"
+    .join-row
+      = f.email_field :email, id: "email-#{at}", value: params[:email], required: true, autocomplete: 'email', placeholder: 'name@example.com', maxlength: 254, aria: { describedby: "note-#{at}", invalid: (true if @error) }
+      %button{ type: 'submit' } Join the waitlist
+    .trap{ aria: { hidden: true } }
+      = f.label :website, 'Leave this empty', for: "website-#{at}"
+      = f.text_field :website, id: "website-#{at}", tabindex: -1, autocomplete: 'off'
+    %p{ id: "note-#{at}", class: ('problem' if @error), role: ('alert' if @error && at == 'top') }= @error || "Only used to tell you when #{product_name} opens."

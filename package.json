@@ -4,12 +4,13 @@
   "type": "module",
   "scripts": {
     "build": "node esbuild.config.mjs",
-    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css --no-source-map"
+    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css ./app/assets/stylesheets/landing.scss:./app/assets/builds/landing-styles.css --no-source-map"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
     "sass": "^2.3.0",
     "sortablejs": "^1.15.7",
+    "three": "^0.188.0",
     "vue": "^3.5.48"
   },
   "devDependencies": {

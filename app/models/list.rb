@@ -4,7 +4,13 @@ class List < ApplicationRecord
   belongs_to :board
   has_many :cards, dependent: :destroy
 
+  # Given out in turn, so neighbours differ. Green is kept for finished cards.
+  CYCLE = %w[blue violet orange teal rose yellow].freeze
+
   validates :name, presence: true, length: { maximum: 80 }
+  validates :color, inclusion: { in: COLORS }
+
+  before_validation(on: :create) { self.color ||= done ? 'green' : CYCLE[position.to_i % CYCLE.size] }
 
   def add_card!(attributes)
     board.with_lock { cards.create!(attributes.to_h.merge(position: cards.active.count)) }
@@ -48,5 +54,5 @@ class List < ApplicationRecord
     board.with_lock { update!(archived_at: nil, position: board.lists.active.count) }
   end
 
-  def as_props = { id:, name:, done:, collapsed: }
+  def as_props = { id:, name:, done:, collapsed:, color: }
 end

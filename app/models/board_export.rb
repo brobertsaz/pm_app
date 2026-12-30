@@ -38,7 +38,7 @@ class BoardExport
     {
       name: @board.name, color: @board.color,
       labels: @board.labels.map { |label| { name: label.name, color: label.color } },
-      lists: @board.lists.order(:position).map { |l| { id: l.id, name: l.name, done: l.done, archived_at: l.archived_at } },
+      lists: @board.lists.order(:position).map { |l| { id: l.id, name: l.name, color: l.color, done: l.done, archived_at: l.archived_at } },
       cards: @cards.map do |card|
         {
           id: card.id, list_id: card.list_id, position: card.position, title: card.title, description: card.description,

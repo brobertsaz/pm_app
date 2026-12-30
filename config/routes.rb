@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   devise_for :users
-  root 'today#show'
+  authenticated(:user) { root 'today#show', as: :today }
+  root 'landing#show'
+  post 'waitlist', to: 'landing#join'
 
   resource :search, only: :show, controller: 'search'
   resource :calendar, only: :show, controller: 'calendar'

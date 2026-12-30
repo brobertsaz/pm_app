@@ -1,0 +1,16 @@
+!!!
+%html{ lang: 'en', data: { theme: 'light' } }
+  %head
+    %meta{ charset: 'utf-8' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1' }
+    %title= "#{product_name}: leave Trello, bring your cards"
+    %meta{ name: 'description', content: 'Boards, lists and cards that move like jelly, and one page for what is due today. Bring your Trello board with you.' }
+    %meta{ name: 'theme-color', content: '#dc9be2' }
+    %link{ rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true }
+    %link{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;900&family=Instrument+Sans:wght@400;500&display=swap' }
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag 'styles'
+    = stylesheet_link_tag 'landing-styles'
+    = javascript_include_tag 'landing', type: 'module'
+  %body.landing= yield

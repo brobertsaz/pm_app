@@ -21,6 +21,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px; }
 .muted { color: var(--muted); }
 .is-late { color: var(--error); font-weight: 500; }
+.due-chip {
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  &.late, &.soon, &.finished { padding: 1px 8px; border-radius: 6px; font-weight: 500; }
+  &.late { background: var(--late-soft); color: var(--late); }
+  &.soon { background: var(--soon-soft); color: var(--soon); }
+  &.finished { background: var(--finished-soft); color: var(--finished); }
+}
+::selection { background: color-mix(in oklab, var(--accent) 35%, transparent); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @each $name in rose, orange, yellow, green, teal, blue, violet { .tint-#{$name} { --tint: var(--#{$name}); } }
 
@@ -55,6 +63,13 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 // Top bar
 .topbar { flex: none; border-bottom: 1px solid var(--rule); background: var(--surface); }
 .topbar-inner { display: flex; align-items: center; gap: 8px 20px; min-height: 60px; padding: 8px 24px; }
+// On a board, the bar takes the board's colour (Board.vue sets --board)
+body:has(.board-page) {
+  .topbar { border-color: transparent; background: color-mix(in oklab, var(--board, var(--surface)) 75%, var(--paper)); }
+  .places a { color: var(--ink); &:hover, &[aria-current] { background: color-mix(in oklab, var(--ink) 13%, transparent); } }
+  .topbar-search .input { border-color: transparent; background: color-mix(in oklab, var(--surface) 80%, transparent); }
+}
+html[data-theme="dark"] body:has(.board-page) .topbar { background: color-mix(in oklab, var(--board, var(--surface)) 22%, var(--paper)); background: oklch(from var(--board, var(--surface)) 27% calc(c * 0.65) h); }
 .brand { font: 700 1.125rem var(--font-display); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
 .places { display: flex; gap: 4px; }
 .places a {
@@ -91,6 +106,11 @@ dialog {
   &::backdrop { background: var(--scrim); }
 }
 
+.card-dialog > .close {
+  color: var(--on-tint);
+  &:hover { background: color-mix(in oklab, var(--on-tint) 12%, transparent); color: var(--on-tint); }
+  &:focus-visible { outline-color: var(--on-tint); }
+}
 .toast {
   position: fixed; inset: auto 16px 24px; width: fit-content; max-width: 480px; margin: 0 auto; padding: 8px 8px 8px 16px; border: 0; align-items: center; gap: 12px; min-height: 48px;
   &:popover-open { display: flex; }

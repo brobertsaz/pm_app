@@ -123,6 +123,14 @@ RSpec.describe 'Planning' do
     expect(response.body).not_to include 'Paint door'
   end
 
+  it 'gives each list its own colour, which can be changed' do
+    expect(board.lists.order(:position).pluck(:color)).to eq %w[blue violet green]
+    patch "/lists/#{todo.id}", params: { list: { color: 'rose' } }, as: :json
+    expect(todo.reload.color).to eq 'rose'
+    patch "/lists/#{todo.id}", params: { list: { color: 'url(x)' } }, as: :json
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
   it 'exports everything, files included' do
     card = todo.add_card!(title: '=SUM(A1)', due_on: '2026-02-10')
     card.comments.create!(user:, body: 'Said "yes"')

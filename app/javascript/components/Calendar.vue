@@ -99,7 +99,7 @@ onUnmounted(() => sortables.forEach((sortable) => sortable.destroy()))
 .entry a { display: -webkit-box; padding: 4px 7px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; text-decoration: none; overflow-wrap: anywhere; }
 .entry a:hover { text-decoration: underline; }
 .entry svg { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
-.entry.finished { background: color-mix(in oklab, var(--tint) 35%, var(--surface)); color: var(--muted); }
+.entry.finished { background: color-mix(in oklab, var(--tint) 24%, var(--surface)); color: color-mix(in oklab, var(--ink) 80%, var(--surface)); }
 .entry.finished a { text-decoration: line-through; }
 .drag-slot { opacity: 0.45; }
 @media (max-width: 760px) {

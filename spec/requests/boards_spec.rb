@@ -21,7 +21,7 @@ RSpec.describe 'Boards' do
 
   it 'sends signed-out visitors to sign in' do
     sign_out user
-    get '/'
+    get '/boards'
     expect(response).to redirect_to '/users/sign_in'
   end
 

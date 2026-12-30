@@ -1,0 +1,134 @@
+// The signed-out home page. Colours, type and labels come from the app (_tokens.scss); each region is one of its board colours.
+:root {
+  --black: 900 1rem/0.94 var(--font-display);
+  --edge: clamp(20px, 4.5vw, 72px);
+  --field: #dc9be2; --jelly: #3fd21f;
+  --night: oklch(31% 0.075 272);
+}
+[data-flavour="lime"], .flavour-lime { --field: #dc9be2; --jelly: #3fd21f; --print: var(--on-tint); }
+[data-flavour="orange"], .flavour-orange { --field: #a5b7fb; --jelly: #ff7a0a; --print: var(--on-tint); }
+[data-flavour="berry"], .flavour-berry { --field: #f3dd72; --jelly: #ff2f4f; --print: var(--on-tint); }
+[data-flavour="grape"], .flavour-grape { --field: #ffbd78; --jelly: #a32bdc; --print: var(--surface); }
+[data-flavour="blue"], .flavour-blue { --field: #ffa59e; --jelly: #2f5cff; --print: var(--surface); }
+
+.landing {
+  display: block; color: var(--on-tint); font-size: 1.125rem;
+  :focus-visible { outline: 3px solid var(--on-tint); outline-offset: 3px; }
+  ::selection { background: var(--on-tint); color: var(--surface); }
+  h1, h2 { font: var(--black); letter-spacing: -0.035em; text-wrap: balance; }
+  h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
+  main { max-width: none; padding: 0; }
+  main > section { padding: clamp(72px, 10vw, 144px) max(var(--edge), (100vw - 1360px) / 2); }
+  .words p { max-width: 44ch; margin-top: 20px; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
+}
+
+// First screen
+.hero {
+  position: relative; display: grid; grid-template: auto auto 1fr auto / minmax(0, 0.8fr) minmax(0, 1fr); gap: 0 32px;
+  min-height: max(100svh, 620px); max-height: 1100px; padding: 0 max(var(--edge), (100vw - 1360px) / 2) 36px; background: var(--field); overflow: clip;
+  > * { position: relative; }
+  > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
+  h1, .bar, .pitch { pointer-events: none; }
+  a, form, .joined { pointer-events: auto; }
+  h1 { grid-column: 1 / -1; margin-top: clamp(16px, 4vh, 48px); font-size: clamp(2.75rem, min(8.4vw, 15vh), 7.5rem); span { display: block; } }
+}
+.hero.live {
+  > canvas { opacity: 1; }
+  h1 { color: transparent; user-select: none; } // the scene draws the same words in the same place
+  .still-card { visibility: hidden; }
+}
+.bar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 76px; a { font-weight: 500; } .name { font: 900 1.5rem var(--font-display); letter-spacing: -0.03em; text-decoration: none; } }
+.pitch { grid-row: 3 / 5; align-self: end; max-width: 460px; > p { margin-bottom: 24px; font-size: 1.25rem; line-height: 1.4; text-wrap: pretty; } }
+.spot { grid-area: 3 / 2; display: grid; place-items: center; min-height: 240px; pointer-events: none; }
+.flavours { grid-area: 4 / 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; padding: 0; border: 0; }
+.flavours label {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 12px; font-size: 1rem; font-weight: 500; cursor: pointer;
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  &::before { content: ''; width: 24px; height: 18px; border-radius: 6px; background: var(--jelly); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--on-tint) 35%, transparent); }
+  &:hover { background: color-mix(in oklab, var(--on-tint) 9%, transparent); }
+  &:has(:checked) { background: color-mix(in oklab, var(--on-tint) 16%, transparent); }
+  &:has(:focus-visible) { outline: 3px solid var(--on-tint); }
+}
+// What stands in for the jelly until it has loaded, and where there is no 3D
+.still-card {
+  display: grid; gap: 10px; justify-items: start; width: min(100%, 440px); aspect-ratio: 1.62; padding: 9%; border-radius: 40px; background: color-mix(in oklab, var(--jelly) 72%, var(--field)); rotate: -4deg;
+  b { padding: 3px 12px; border-radius: 8px; background: var(--surface); font-size: 1rem; font-weight: 500; }
+  strong { max-width: 7ch; font: 900 clamp(2rem, 4vw, 3.25rem)/0.92 var(--font-display); letter-spacing: -0.03em; }
+  span { font-weight: 500; }
+}
+
+// Waitlist
+.join label { display: block; margin-bottom: 6px; font-size: 1rem; font-weight: 500; }
+.join-row {
+  display: flex; gap: 8px;
+  input { flex: 1; min-width: 0; height: 54px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--surface); &::placeholder { color: var(--muted); opacity: 1; } }
+  button { flex: none; height: 54px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--on-tint); color: var(--surface); font-weight: 500; &:hover { background: color-mix(in oklab, var(--on-tint) 85%, var(--surface)); } &:active { scale: 0.97; } }
+}
+.join > p { margin-top: 10px; font-size: 1rem; }
+.join .problem, .joined { padding: 12px 16px; border-radius: 12px; background: var(--surface); font-weight: 500; }
+.joined { width: fit-content; font-weight: 400; strong { display: block; font: 900 1.375rem var(--font-display); letter-spacing: -0.02em; } }
+.trap { position: absolute; left: -9999px; }
+
+// A board to play with
+.play { background: var(--night); color: var(--surface); :focus-visible { outline-color: currentColor; } }
+.demo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 20px; margin-top: clamp(40px, 5vw, 72px); }
+.demo-list {
+  border-radius: 20px; background: color-mix(in oklab, var(--tint) 24%, var(--sunken)); color: var(--on-tint);
+  h3 { display: flex; justify-content: space-between; padding: 14px 20px; border-radius: 20px 20px 0 0; background: var(--tint); font-size: 1.25rem; span { font: 400 1.125rem var(--font-body); } }
+  ul { display: grid; align-content: start; gap: 10px; min-height: 280px; padding: 12px; }
+}
+.demo-card {
+  display: grid; justify-items: start; gap: 8px; padding: 16px 18px; border-radius: 14px; background: var(--surface); color: var(--on-tint); font-size: 1.1875rem; font-weight: 500; line-height: 1.3; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  b { padding: 2px 10px; border-radius: 7px; background: var(--tint); font-size: 0.9375rem; font-weight: 500; }
+  small { font-size: 1rem; }
+  small:not(.late, .soon, .finished) { color: var(--muted); font-weight: 400; }
+}
+.demo-card.drag-ghost { background: color-mix(in oklab, var(--on-tint) 10%, transparent); > * { visibility: hidden; } }
+.drag-hidden { visibility: hidden; }
+body:has(.carried:not(.landing)) { cursor: grabbing; }
+
+// What comes over from Trello
+.bring {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px clamp(40px, 7vw, 120px); background: var(--yellow);
+  .words { position: sticky; top: 72px; align-self: start; grid-row: 1 / 3; }
+}
+.comes li {
+  padding: 20px 0; border-bottom: 2px solid var(--on-tint); font: 700 clamp(1.375rem, 2.3vw, 2rem)/1.15 var(--font-display); letter-spacing: -0.02em; text-wrap: balance;
+  &:first-child { padding-top: 6px; }
+}
+.changes { max-width: 52ch; h3 { font-size: 1.25rem; } p { margin-top: 6px; } }
+
+// Today
+.today {
+  display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); align-items: center; gap: clamp(32px, 5vw, 80px); padding-right: 0 !important; background: var(--orange); overflow: clip;
+  img { display: block; width: 100%; height: auto; border-radius: 20px 0 0 20px; box-shadow: 0 40px 70px -30px color-mix(in oklab, var(--on-tint) 45%, var(--orange)); }
+}
+
+.extras { background: var(--surface); }
+.extras dl {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(40px, 8vw, 128px); margin: clamp(40px, 5vw, 72px) 0 0;
+  dt { width: fit-content; padding: 4px 20px 8px; border-radius: 18px; background: var(--tint); font: 900 clamp(2rem, 3.6vw, 3.25rem)/1.2 var(--font-display); letter-spacing: -0.02em; }
+  dd { max-width: 32ch; margin: 16px 0 0; font-size: 1.25rem; line-height: 1.4; }
+}
+
+.close { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 48px clamp(40px, 7vw, 120px); background: var(--green); }
+.landing > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 28px max(var(--edge), (100vw - 1360px) / 2); background: var(--on-tint); color: var(--surface); font-size: 1rem; :focus-visible { outline-color: currentColor; } }
+
+@media (max-width: 1180px) { .flavours { gap: 0; label { gap: 6px; padding: 0 6px; font-size: 0.9375rem; } } }
+@media (max-width: 860px) {
+  .hero { grid-template: auto auto minmax(210px, 1fr) auto auto / minmax(0, 1fr); max-height: none; padding-bottom: 24px; h1 { margin-top: 8px; font-size: clamp(2.5rem, 12.6vw, 6rem); } }
+  .spot { grid-area: 3 / 1; min-height: 210px; }
+  .flavours { grid-area: 4 / 1; margin-bottom: 16px; }
+  .today { padding-right: max(var(--edge), (100vw - 1360px) / 2) !important; img { max-width: 430px; margin: 0 auto; border-radius: 20px; } }
+  .pitch { grid-area: 5 / 1; max-width: 560px; > p { margin-bottom: 16px; font-size: 1.125rem; } }
+  .bar { min-height: 60px; }
+  .bring, .today, .close { grid-template-columns: minmax(0, 1fr); }
+  .bring .words { position: static; grid-row: auto; }
+  .demo { grid-template-columns: repeat(3, 250px); margin-inline: calc(var(--edge) * -1); padding: 0 var(--edge) 20px; overflow-x: auto; gap: 12px; }
+}
+@media (max-width: 520px) {
+  // Only the chosen flavour has room for its name
+  .flavours { gap: 2px; label { padding: 0 8px; &::before { width: 30px; height: 22px; } } label:not(:has(:checked)) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  .extras dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .join-row { flex-wrap: wrap; input, button { flex: 1 1 100%; } }
+}

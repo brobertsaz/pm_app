@@ -25,7 +25,7 @@
     </form>
 
     <div ref="listsEl" class="lists">
-      <section v-for="(list, index) in board.lists" :key="list.id" class="list" :class="{ folded: list.collapsed }" :data-list="list.id">
+      <section v-for="(list, index) in board.lists" :key="list.id" class="list" :class="[`tint-${list.color}`, { folded: list.collapsed }]" :data-list="list.id">
         <button v-if="list.collapsed" class="unfold" :aria-label="`Unfold ${list.name}, ${list.cards.length} cards`" @click="fold(list, false)">
           <span class="muted">{{ shown(list).length }}</span><strong>{{ list.name }}</strong>
         </button>
@@ -45,6 +45,7 @@
             <button :disabled="!shown(list).length" @click="archiveCards(list)">Archive {{ count(shown(list)) }}</button>
             <button :disabled="list.done" @click="finishIn(list)">{{ list.done ? 'Finished cards go here' : 'Use for finished cards' }}</button>
             <button :disabled="list.done" @click="archiveList(list)">Archive list</button>
+            <ColorPicker class="list-color" :model-value="list.color" @click.stop @update:model-value="recolor(list, $event)" />
           </Menu>
         </div>
 
@@ -55,7 +56,7 @@
             </div>
             <a :href="`?card=${card.id}`" draggable="false" @click.prevent="openCard(card.id)">{{ card.title }}</a>
             <p v-if="card.due_on || waitingOn(card) || card.described || card.checklist || card.comments || card.files" class="facts">
-              <span v-if="card.due_on" :class="{ 'is-late': !list.done && daysUntil(card.due_on) < 0 }">{{ dueLabel(card.due_on, list.done) }}</span>
+              <span v-if="card.due_on" class="due-chip" :class="dueTone(card.due_on, list.done)"><Icon v-if="list.done" name="check" />{{ dueLabel(card.due_on, list.done) }}</span>
               <span v-if="card.repeats" title="Repeats"><Icon name="repeat" /><span class="visually-hidden">Repeats</span></span>
               <span v-if="waitingOn(card) && !list.done"><Icon name="wait" />Waiting on {{ waitingOn(card) }}</span>
               <span v-if="card.described" title="Has a description"><Icon name="text" /><span class="visually-hidden">Has a description</span></span>
@@ -97,15 +98,16 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, onUpdated, reactive, ref, shallowRef } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, onUpdated, reactive, ref, shallowRef, watchEffect } from 'vue'
 import Sortable from 'sortablejs'
 import api from '../lib/api'
-import { daysUntil, dueLabel } from '../lib/dates'
-import { arrive, carry, morph, slide, still } from '../lib/motion'
+import { daysUntil, dueLabel, dueTone } from '../lib/dates'
+import { arrive, carry, jiggleAround, morph, slide, still } from '../lib/motion'
 import { showToast } from '../lib/toast'
 import ArchiveDialog from './ArchiveDialog.vue'
 import BoardSettings from './BoardSettings.vue'
 import CardDialog from './CardDialog.vue'
+import ColorPicker from './ColorPicker.vue'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
 import Modal from './Modal.vue'
@@ -115,6 +117,7 @@ import TrelloDialog from './TrelloDialog.vue'
 const props = defineProps({ board: { type: Object, required: true }, linked: { type: Object, default: null } })
 
 const board = ref(props.board)
+watchEffect(() => document.body.style.setProperty('--board', `var(--${board.value.color})`))
 const listsEl = ref(null)
 const adding = ref(null)
 const title = ref('')
@@ -332,6 +335,11 @@ const addList = async () => {
 
 const updateList = (list, changes) => save(api('PATCH', `/lists/${list.id}`, { list: changes }))
 
+const recolor = (list, color) => {
+  list.color = color
+  updateList(list, { color })
+}
+
 const renameList = (list, value) => {
   if (renaming.value !== list.id) return // Escape already closed it
   renaming.value = null
@@ -391,7 +399,8 @@ const dragging = {
   delayOnTouchOnly: true,
   ghostClass: 'drag-ghost',
   fallbackClass: 'drag-hidden',
-  onStart: pickUp
+  onStart: pickUp,
+  onChange: ({ item }) => jiggleAround(item, 0.35) // those that just made room
 }
 const sortables = new Map()
 
@@ -460,7 +469,7 @@ body:has(.carried:not(.landing)) { cursor: grabbing; user-select: none; }
 
 <style scoped>
 .page { view-transition-class: board board-page; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: color-mix(in oklab, var(--tint) 45%, var(--paper)); }
-:global(html[data-theme="dark"] .board-page > .page) { background: color-mix(in oklab, var(--tint) 14%, var(--paper)); }
+:global(html[data-theme="dark"] .board-page > .page) { background: oklch(from var(--tint) 34% calc(c * 0.75) h); }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 24px 12px; }
 h1 { flex: 1; font-size: 1.5rem; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 24px 12px; }
@@ -471,26 +480,35 @@ h1 { flex: 1; font-size: 1.5rem; }
 .gather .input { margin-top: 4px; font-weight: 400; }
 .lists { flex: 1; display: flex; align-items: flex-start; gap: 12px; min-height: 0; padding: 4px 24px 24px; overflow-x: auto; }
 .list, .new-list { flex: none; width: 288px; }
-.list { display: flex; flex-direction: column; max-height: 100%; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sunken); }
+.list { display: flex; flex-direction: column; max-height: 100%; border: 1px solid color-mix(in oklab, var(--tint) 45%, var(--sunken)); border-radius: var(--radius); background: color-mix(in oklab, var(--tint) 16%, var(--sunken)); }
 .list.folded { width: 48px; }
-.unfold { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; padding: 12px 0 16px; border: 0; border-radius: inherit; background: none; }
-.unfold:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.unfold { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; padding: 12px 0 16px; border: 0; border-radius: calc(var(--radius) - 1px); }
+.unfold:hover { filter: brightness(1.06); }
 .unfold strong { overflow: hidden; writing-mode: vertical-rl; font-family: var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
 .list-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 4px 14px; }
+.list-head, .unfold { background: var(--tint); color: var(--on-tint); }
+.list-head { border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; }
+.list-head > .muted, .unfold .muted, .list-head :deep(summary) { color: inherit; }
+.list-head :deep(.items) { color: var(--ink); }
+.list-head :deep(summary svg) { stroke-width: 3; }
+.list-color { padding: 8px; }
 .list-head h2 { flex: 1; font-size: 1rem; cursor: grab; }
-.cards { display: flex; flex-direction: column; gap: 8px; min-height: 12px; padding: 4px 8px; overflow-y: auto; }
+.cards { display: flex; flex-direction: column; gap: 8px; min-height: 12px; padding: 8px 8px 4px; overflow: hidden auto; }
 .card { position: relative; flex: none; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--surface); }
-.card:hover { border-color: var(--muted); }
+:global(html[data-theme="dark"] .list[data-list]) { background: oklch(from var(--tint) 21% calc(c * 0.3) h); }
+:global(html[data-theme="dark"] .card[data-card]) { border-color: transparent; background: oklch(from var(--tint) 31% calc(c * 0.38) h); }
+.list-head :focus-visible, .unfold:focus-visible { outline-color: var(--on-tint); outline-offset: -3px; }
+.cards { scrollbar-color: color-mix(in oklab, var(--tint) 60%, var(--sunken)) transparent; scrollbar-width: thin; }
+.card:hover { border-color: var(--tint); }
 .card a { font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
 .card a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .card a:focus-visible { outline: none; }
 .card:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .labels { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .labels span { padding: 1px 8px; border-radius: 6px; background: var(--tint); color: var(--on-tint); font-size: 0.8125rem; font-weight: 500; }
-.facts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; color: var(--muted); font-size: 0.875rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; color: var(--muted); font-size: 0.875rem; }
 .facts > span { display: inline-flex; align-items: center; gap: 3px; }
 .facts svg { width: 15px; height: 15px; }
-.facts .is-late { color: var(--error); }
 .add { justify-content: flex-start; margin: 4px 8px 8px; padding: 0 8px; color: var(--muted); }
 .composer { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 8px 8px; }
 .new-list { display: grid; gap: 8px; }

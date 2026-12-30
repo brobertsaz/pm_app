@@ -4,11 +4,13 @@
   --ink: #0c1c16; --muted: #52655c; --rule: #d3dacb;
   --accent: #007948; --accent-soft: #d5eedd; --accent-ink: #fbfffc;
   --error: #be2323; --scrim: rgb(12 28 22 / 0.45);
+  // Due dates: late, today or tomorrow, finished
+  --late: #a01717; --late-soft: #fcdcd6; --soon: #6d4300; --soon-soft: #fbe3ab; --finished: #00603a; --finished-soft: #cdeed9;
   --shadow: 0 1px 2px rgb(12 28 22 / 0.08), 0 16px 40px -16px rgb(12 28 22 / 0.35);
 
   // Board and label colours (ApplicationRecord::COLORS). Text on them is always --on-tint.
-  --rose: oklch(85% 0.052 22); --orange: oklch(87.5% 0.058 64); --yellow: oklch(91.5% 0.064 98); --green: oklch(86.5% 0.075 160);
-  --teal: oklch(87% 0.048 210); --blue: oklch(84% 0.045 270); --violet: oklch(84% 0.048 322);
+  --rose: oklch(80% 0.105 22); --orange: oklch(84% 0.11 64); --yellow: oklch(90% 0.12 98); --green: oklch(83% 0.125 160);
+  --teal: oklch(83% 0.085 210); --blue: oklch(78% 0.095 270); --violet: oklch(78% 0.11 322);
   --on-tint: #0c1c16;
 
   --font-display: "Schibsted Grotesk", ui-sans-serif, sans-serif;
@@ -25,9 +27,11 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0b110e; --surface: #16201c; --sunken: #111916;
-  --ink: #e5ede9; --muted: #9db0a6; --rule: #2d3b34;
+  // Higher surfaces are lighter: page, then panel, then what sits on it
+  --paper: #121816; --surface: #222b28; --sunken: #1a211f;
+  --ink: #e5ede9; --muted: #a9bab2; --rule: #3a4742;
   --accent: #64c897; --accent-soft: #1c3d2d; --accent-ink: #05160d;
+  --late: #ffc4bb; --late-soft: #6b2a25; --soon: #ffdc93; --soon-soft: #574113; --finished: #a5ecc6; --finished-soft: #1d4d35;
   --error: #f2897e; --scrim: rgb(0 0 0 / 0.6);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.8);
   --shadow-held: 0 2px 4px rgb(0 0 0 / 0.4), 0 28px 48px -12px rgb(0 0 0 / 0.9);

@@ -54,7 +54,7 @@ class TrelloImport
     done = open.find { |list| list['name'].to_s.match?(FINISHED) }
     @lists = (open.each_with_index.to_a + closed.map { |list| [list, 0] }).to_h do |list, position|
       archived_at = Time.current if list['closed']
-      [list['id'], @board.lists.create!(name: clip(list['name'], 80, 'List'), position:, archived_at:, done: list.equal?(done))]
+      [list['id'], @board.lists.create!(name: clip(list['name'], 80, 'List'), position:, archived_at:, done: list.equal?(done), color: COLORS[list['color'].to_s.split('_').first])]
     end
     # Ticking a card off in Today needs somewhere to put it
     @done = done ? @lists[done['id']] : @board.lists.create!(name: 'Done', position: open.size, done: true)

@@ -1,8 +1,10 @@
 <template>
-  <Modal class="card-dialog" :label="card.title" @close="close">
+  <Modal class="card-dialog" :class="`tint-${list.color}`" :label="card.title" @close="close">
     <div class="body">
+      <div class="head">
       <label class="visually-hidden" for="card-title">Title</label>
       <textarea id="card-title" v-model="title" class="title" rows="1" maxlength="500" @keydown.enter.prevent="$event.target.blur()" @blur="saveText"></textarea>
+      </div>
 
       <div v-if="card.archived" class="notice away">
         <span>This card is in the archive.</span>
@@ -314,8 +316,10 @@ onMounted(() => { if (!known) load(props.ready) })
 .body { display: grid; gap: 24px; }
 h3 { margin-bottom: 8px; }
 h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spacing: 0; }
-.title { field-sizing: content; width: calc(100% - 44px); margin: -4px 0 -8px -8px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: none; font: 700 1.375rem/1.25 var(--font-display); letter-spacing: -0.02em; resize: none; }
-.title:hover { border-color: var(--rule); }
+.head { margin: -24px -24px 0; padding: 20px 24px 22px; background: var(--tint); color: var(--on-tint); }
+.head :focus-visible { outline-color: var(--on-tint); }
+.title { field-sizing: content; width: calc(100% - 44px); margin: -4px 0 -8px -8px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font: 700 1.375rem/1.25 var(--font-display); letter-spacing: -0.02em; resize: none; }
+.title:hover { border-color: color-mix(in oklab, var(--on-tint) 40%, transparent); }
 .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .row label { flex: 1 1 150px; font-size: 0.9375rem; font-weight: 500; }
 .row .input { margin-top: 4px; font-size: 1rem; font-weight: 400; }

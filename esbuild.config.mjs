@@ -2,12 +2,15 @@ import * as esbuild from 'esbuild'
 import Vue from 'unplugin-vue/esbuild'
 
 const options = {
-  entryPoints: ['app/javascript/application.js'],
+  entryPoints: ['app/javascript/application.js', 'app/javascript/landing.js'],
   bundle: true,
+  minify: true,
+  splitting: true, // the 3D library only loads on the landing page, after the words
   sourcemap: true,
   format: 'esm',
   outdir: 'app/assets/builds',
   publicPath: '/assets',
+  chunkNames: '[name]-[hash].digested',
   assetNames: '[name]-[hash].digested',
   loader: { '.woff': 'file', '.woff2': 'file', '.ttf': 'file', '.eot': 'file' },
   define: {

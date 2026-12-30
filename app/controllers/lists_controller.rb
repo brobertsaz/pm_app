@@ -11,7 +11,7 @@ class ListsController < ApplicationController
     @list.update!(name: list_params[:name]) if list_params.key?(:name)
     @list.board.move_list(@list, list_params[:position].to_i) if list_params.key?(:position)
     @list.board.finish_in(@list) if list_params[:done]
-    @list.update!(collapsed: list_params[:collapsed]) if list_params.key?(:collapsed)
+    @list.update!(list_params.slice(:collapsed, :color))
     head :no_content
   end
 
@@ -48,5 +48,5 @@ class ListsController < ApplicationController
 
   def set_list = @list = current_user.lists.find(params[:id])
 
-  def list_params = params.expect(list: %i[name position done collapsed])
+  def list_params = params.expect(list: %i[name position done collapsed color])
 end

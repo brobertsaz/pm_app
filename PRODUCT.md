@@ -1,0 +1,43 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+Primary: small teams and individuals who use Trello and are fed up with its redesign, limits and prices. They have years of cards they do not want to lose, and want to move without starting over.
+
+## Product Purpose
+Boards, lists and cards for running projects, plus one page that shows what is due today across every board. Success is someone moving off Trello with their history intact and opening Today each morning.
+
+## Positioning
+Brings a whole Trello board across, including comments and files, and the cards move like jelly.
+
+## Operating Context
+Used daily on a computer, sometimes on a phone. People arrive with a Trello board export and, for files and older comments, their own Trello API key.
+
+## Capabilities and Constraints
+- Works today: boards, coloured lists, cards, labels, checklists with due dates, comments, files, repeating cards, cards that wait on other cards, archive, search across boards, calendar, Today page, light and dark themes, Trello import, and full board export with files.
+- Not built: inviting people, sharing a board, assigning people to cards, email. Never imply any of these on a public page.
+- Not hosted yet, so public pages collect a waitlist and do not offer sign-up.
+- Undecided: price, licence, open source, launch date. Public pages say nothing about them.
+
+## Brand Commitments
+- "Wobble" is a stand-in name, not checked for trademarks. Keep it in one place so it is easy to change. The signed-in app still says "PM App".
+- Do not use the names Jello or Jell-O.
+- Trello is named to say what people are leaving and what gets imported. No Trello logo, no suggestion of endorsement.
+
+## Evidence on Hand
+- The working app, which can be shown with made-up cards.
+- No customers, testimonials, usage numbers or press. Do not invent any.
+- The owner's real imported board is private and never appears in public material.
+
+## Product Principles
+- Your work is yours: everything that comes in can be taken out.
+- Today first: what is due matters more than how it is filed.
+- Movement is playful, but never slows the work down.
+
+## Accessibility & Inclusion
+Wobble and 3D stay still for people who ask for reduced motion. Text contrast is at least 4.5:1. Colour is never the only cue.

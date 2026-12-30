@@ -21,6 +21,14 @@ export function formatDay(day) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' })
 }
 
+// Which colour a due date gets. The wording always says the same thing.
+export function dueTone(day, done = false) {
+  if (done) return 'finished'
+  const days = daysUntil(day)
+  if (days < 0) return 'late'
+  return days < 2 ? 'soon' : null
+}
+
 export function dueLabel(day, done = false) {
   const days = daysUntil(day)
   if (done) return formatDay(day)

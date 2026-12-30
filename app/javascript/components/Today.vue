@@ -36,10 +36,10 @@
             </label>
             <a :href="`/boards/${card.board_id}?card=${card.card_id}`" @click="$event.currentTarget.closest('li').style.viewTransitionName = 'card'">
               <strong>{{ card.title }}</strong>
-              <span class="where"><i :class="`tint-${boardOf(card).color}`"></i>{{ card.card ? `Step in ${card.card}` : `${boardOf(card).name}, in ${card.list}` }}{{ card.waiting ? `, waiting on ${card.waiting}` : '' }}</span>
+              <span class="where"><b :class="`tint-${boardOf(card).color}`">{{ boardOf(card).name }}</b> {{ card.card ? `step in ${card.card}` : `in ${card.list}` }}{{ card.waiting ? `, waiting on ${card.waiting}` : '' }}</span>
             </a>
             <Icon v-if="card.repeats" name="repeat" class="muted" aria-label="Repeats" />
-            <span class="due" :class="daysUntil(card.due_on) < 0 ? 'is-late' : 'muted'">{{ dueLabel(card.due_on) }}</span>
+            <span class="due due-chip" :class="dueTone(card.due_on) || 'muted'">{{ dueLabel(card.due_on) }}</span>
           </li>
         </ul>
       </section>
@@ -59,7 +59,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import api from '../lib/api'
-import { daysUntil, dueLabel, toDay } from '../lib/dates'
+import { daysUntil, dueLabel, dueTone, toDay } from '../lib/dates'
 import { fall, slide } from '../lib/motion'
 import { showToast } from '../lib/toast'
 import Icon from './Icon.vue'
@@ -149,8 +149,8 @@ const finish = async (card) => {
 .due-card a { flex: 1; min-width: 0; text-decoration: none; }
 .due-card a:hover strong { text-decoration: underline; }
 strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
-.where { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.875rem; }
-.where i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--tint); }
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 3px; color: var(--muted); font-size: 0.875rem; }
+.where b { padding: 0 7px; border-radius: 6px; background: var(--tint); color: var(--on-tint); font-size: 0.8125rem; font-weight: 500; }
 .due { flex: none; margin-left: 12px; font-size: 0.9375rem; }
 aside h2 { margin-bottom: 10px; }
 aside ul { display: grid; gap: 8px; margin-bottom: 16px; }
