@@ -2,7 +2,7 @@
 
 Trello-style boards you run yourself, with cards that move like jello and one page for what's due today.
 
-![A Wobble board with three lists of cards](docs/board.png)
+![Dragging a card, then a whole list, across a Wobble board. They bend as they move and jiggle when they land](docs/wobble.gif)
 
 ## Who made this
 
@@ -11,6 +11,8 @@ Trello-style boards you run yourself, with cards that move like jello and one pa
 This isn't agent-assisted coding, where a person writes the program and a tool fills in the gaps. Claude, Anthropic's AI model, built it: the app, the design, the tests and this README. Bob decided what it does, how it looks and feels, what stayed, what got thrown out, and when it was good enough.
 
 ## What it does
+
+![A Wobble board with four lists of cards](docs/board.png)
 
 - **Boards**: coloured lists you can add, rename, reorder, fold, sort and archive. Filter cards by words, label, person or date.
 - **Cards**: description, due date, repeats, labels, people, checklist, comments, files up to 25 MB, optional points, and the cards it is waiting on. Type `@` in a comment to mention someone on the board.
