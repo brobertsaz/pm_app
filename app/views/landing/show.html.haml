@@ -30,7 +30,7 @@
     %span Bring your cards.
   .pitch
     %p Boards, lists and cards that wobble when you move them, and one page for what’s due today.
-    = render 'join', at: 'top'
+    = render 'get_code'
   .spot{ aria: { hidden: 'true' } }
     .still-card
       %b Do first
@@ -148,7 +148,7 @@
     .words
       %h2 You can leave us, too
       %p Any board downloads as one zip: a spreadsheet of your cards, all your files, and the raw data. No asking, no waiting.
-    = render 'join', at: 'end'
+    = render 'get_code'
 
 %footer
   %p #{product_name} isn’t made by, or connected with, Trello or Atlassian. Trello is their trademark.

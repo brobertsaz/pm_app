@@ -21,18 +21,6 @@ RSpec.describe 'Other pages in a browser' do
     expect(owner.reload.phone).to have_attributes(on_comment: false, on_due: true)
   end
 
-  it 'joins the waitlist without leaving the page' do
-    visit '/'
-    page.execute_script('window.stayed = true')
-    within(first('.join')) do
-      find('[type=email]').set('ann@example.com')
-      find('button').click
-    end
-    expect(page).to have_css('.joined-card', text: 'ann@example.com')
-    expect(page.evaluate_script('window.stayed')).to be true
-    expect(WaitlistEntry.pluck(:email)).to eq ['ann@example.com']
-  end
-
   it 'welcomes the first person on a new install with a board to play with', :motion do
     allow(Rails.configuration.x).to receive(:self_hosted).and_return(true)
     visit '/'

@@ -105,7 +105,7 @@ components:
     backgroundColor: "{colors.on-tint}"
     textColor: "{colors.surface}"
     rounded: "{rounded.panel}"
-    padding: "0 22px"
+    padding: "0 28px"
     height: "54px"
   input:
     backgroundColor: "{colors.surface}"
@@ -113,12 +113,6 @@ components:
     rounded: "{rounded.control}"
     padding: "8px 12px"
     height: "40px"
-  input-landing:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.on-tint}"
-    rounded: "{rounded.panel}"
-    padding: "0 16px"
-    height: "54px"
   label-pill:
     backgroundColor: "{colors.rose}"
     textColor: "{colors.on-tint}"
@@ -186,7 +180,7 @@ Warm neutrals and one deep green carry the app; seven pastels of similar lightne
 - **Due colours** (late, soon, finished, each with a soft ground): overdue; today or tomorrow; done. Later dates have no colour. The chip's words say the same thing: "2 days late", "Tomorrow", "Dec 18".
 - **Error red** (error): destructive buttons and alerts.
 - **Night** (night): the landing page's playable-board region only, so the pastel lists glow against it.
-- **Jello flavours**: saturated colours for the jello card, its swatches and the waitlist's joined card only, each paired with a field close to a board colour.
+- **Jello flavours**: saturated colours for the jello card and its swatches only, each paired with a field close to a board colour.
 
 | Flavour | Jello | Field | Print |
 |---|---|---|---|
@@ -246,7 +240,7 @@ Headings balance their lines. Everything is sentence case.
 
 **Landing.** Full-width regions with content held to 1360px, side padding of `clamp(20px, 4.5vw, 72px)` and `clamp(72px, 10vw, 144px)` above and below. The first screen fills the window (620px minimum, 1100px maximum on wide screens). Two-column regions use uneven shares, and the Today screenshot runs off the right edge.
 
-**Breakpoints.** App: 640px (bar wraps, lists snap at up to 84vw), 760px (the calendar becomes a day list), 860px (Today becomes one column). Landing: 860px (one column; the playable board scrolls sideways) and 520px (stacked form; only the chosen flavour shows its name).
+**Breakpoints.** App: 640px (bar wraps, lists snap at up to 84vw), 760px (the calendar becomes a day list), 860px (Today becomes one column). Landing: 860px (one column; the playable board scrolls sideways) and 520px (only the chosen flavour shows its name).
 
 ## Elevation & Depth
 
@@ -272,7 +266,7 @@ Movement is part of the material.
 
 ## Shapes
 
-Rounded and soft, scaled by size: 6px for pills and calendar entries, 8px for swatches and thumbnails, 10px for controls and cards, 14px for panels, lists, tiles and dialogs. Landing pieces are larger and rounder: 14px fields, buttons and cards, 18px word pills, 20px lists and screenshot, 40px for the flat stand-in card.
+Rounded and soft, scaled by size: 6px for pills and calendar entries, 8px for swatches and thumbnails, 10px for controls and cards, 14px for panels, lists, tiles and dialogs. Landing pieces are larger and rounder: 14px buttons and cards, 18px word pills, 20px lists and screenshot, 40px for the flat stand-in card.
 
 App borders are 1px. A dashed outline marks the gap a dragged card leaves. The landing page uses 2px ink lines between import items. Icons are 1.6px round-capped strokes on a 20px grid, drawn at 18px in the text colour.
 
@@ -307,7 +301,6 @@ Quiet sheets on a coloured tray.
 
 ### Inputs / Fields
 - **App:** surface, 1px muted border, 10px corners, 40px tall. Sign-in fields are 44px. Labels sit above at weight 500.
-- **Landing:** borderless, 54px tall, beside its button. An error replaces the note below the field in a surface box.
 - **Colour picker:** 32px pastel squares with a tick on the chosen one.
 
 ### Navigation
@@ -324,9 +317,6 @@ Three landing-page lists driven by the app's own drag code, with nothing saved.
 
 ### Import Drop (signature)
 On the landing page, a Trello export file falls, squashes flat and bursts into a finished board. Each promise beside it lights up as its part lands. It plays once when well on screen; a button replays it. Without script or with reduced motion the finished board is simply there.
-
-### Joined Card (signature)
-Joining the waitlist turns the form into a list, and the address you typed flops onto it as a card in the chosen flavour.
 
 ### Welcome Board (signature)
 The first page of a new install drops in a small three-list board, piece by piece. Every piece wobbles when touched.
@@ -347,8 +337,8 @@ One 560px column of panels, 20px apart, each with 24px padding. Help sits under 
 
 ### Don't:
 - **Don't** flood neutral app pages with pastel. Whole-region colour belongs to a board's own page and the landing page.
-- **Don't** use the jello flavours outside the jello card, its swatches and the waitlist's joined card.
+- **Don't** use the jello flavours outside the jello card and its swatches.
 - **Don't** put weight 900 in the signed-in app; it loads 700 only.
 - **Don't** put a shadow on a card at rest.
 - **Don't** let a wobble delay the pointer. Position tracks exactly; only shape lags.
-- **Don't** make the landing page depend on 3D. The headline and form are real page content.
+- **Don't** make the landing page depend on 3D. The headline and Get the code button are real page content.

@@ -338,7 +338,7 @@ export function createJelly({ stage, canvas, heading, spot, calm, onLost }) {
     // Where the headline wraps, the letters are too small to read through it, so it only touches them.
     const cover = wrapped ? 0.2 : 1.17
     const over = word.bottom - word.height * cover + (word.right - word.height * 0.4 - middle) * CLIMB
-    // On a short screen the form comes between them
+    // On a short screen the words and button come between them
     const edge = mark.top > word.bottom + word.height * 1.5 ? mark.top + 24 : over
     size = Math.min(wide, (mark.bottom - edge) / ((HALF.y * 2 + HALF.x * CLIMB) * PX))
     // The renderer thins a smaller body, so its colour has to gather sooner to look the same

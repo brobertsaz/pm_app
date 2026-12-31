@@ -20,6 +20,7 @@ module FakeTwilio
         allow(response).to receive(:body).and_return(@answer.body.is_a?(String) ? @answer.body : @answer.body.to_json)
       end
     end
+    allow(Net::HTTP).to receive(:start).and_call_original # the browser tests reach Chrome this way
     allow(Net::HTTP).to receive(:start).with('api.twilio.com', 443, any_args).and_yield(http)
   end
 
