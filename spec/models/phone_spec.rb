@@ -1,6 +1,6 @@
 RSpec.describe Phone do
   let(:user) { User.create!(email: 'a@example.com', password: 'password', name: 'Ann') }
-  let(:phone) { user.create_phone!(number: '555 123 4567'.sub('555', '480'), time_zone: 'America/Phoenix') }
+  let(:phone) { user.create_phone!(number: '555 123 4567'.sub('555', '480')) }
   let(:code) { bodies.last[/\d{6}/] }
 
   before do
@@ -38,51 +38,10 @@ RSpec.describe Phone do
     end
   end
 
-  describe 'what is due' do
-    let(:board) { user.owned_boards.create!(name: 'Home') }
-    let(:list) { board.lists.order(:position).first }
-    let(:morning) { ActiveSupport::TimeZone['America/Phoenix'].local(2026, 6, 1, 8, 5) }
-
-    before { phone.update!(confirmed_at: Time.current) }
-
-    def run(at = morning) = travel_to(at) { perform_enqueued_jobs { DueTextsJob.perform_now } }
-
-    it 'comes once, on a morning where they are, with cards and steps' do
-      %w[One Two Three].each { |title| list.add_card!(title:, due_on: '2026-06-01') }
-      list.add_card!(title: 'Later', due_on: '2026-06-02').checklist_items.create!(title: 'Step', due_on: '2026-06-01')
-      board.done_list.add_card!(title: 'Finished', due_on: '2026-06-01')
-
-      run(morning - 10.minutes)
-      expect(bodies).to be_empty
-      3.times { |i| run(morning + (15 * i).minutes) }
-      expect(bodies).to eq ['Due today: One, Two, Three and 1 more.']
-      run(morning + 1.day)
-      expect(bodies.last).to eq 'Due today: Later.'
-    end
-
-    it 'is not sent in the afternoon, when nothing is due, or to those who said no' do
-      run
-      expect(bodies).to be_empty
-      list.add_card!(title: 'One', due_on: '2026-06-02')
-      run(morning + 1.day + 5.hours)
-      phone.update!(on_due: false)
-      run(morning + 1.day)
-      expect(bodies).to be_empty
-    end
-
-    it 'leaves out what is someone else’s on a shared board' do
-      board.add_person!(User.create!(email: 'b@example.com', password: 'password'))
-      list.add_card!(title: 'Anyone', due_on: '2026-06-01')
-      list.add_card!(title: 'Mine', due_on: '2026-06-01', people: [user])
-      run
-      expect(bodies).to eq ['Due today: Mine.']
-    end
-  end
-
   describe 'sending' do
     before { phone.update!(confirmed_at: Time.current) }
 
-    def tell = perform_enqueued_jobs { phone.tell(:comment, 'Hi') }
+    def tell = perform_enqueued_jobs { phone.tell('Hi') }
 
     it 'forgets a number that replied STOP' do
       twilio_answers(400, code: 21_610, message: 'unsubscribed')
@@ -92,7 +51,7 @@ RSpec.describe Phone do
 
     it 'tries again when Twilio is down, and not when it says no' do
       twilio_answers(503, '')
-      phone.tell(:comment, 'Hi')
+      phone.tell('Hi')
       expect { perform_enqueued_jobs(only: TextJob, at: Time.current) }.to have_enqueued_job(TextJob)
       sent.clear
       twilio_answers(400, code: 30_034, message: 'unregistered')
@@ -106,7 +65,7 @@ RSpec.describe Phone do
     it 'gives up in the end, and never tries again when the text may have gone out' do
       twilio_answers(503, '')
       allow(Rails.logger).to receive(:error)
-      6.times { phone.tell(:comment, 'Hi') if enqueued_jobs.empty?; perform_enqueued_jobs }
+      6.times { phone.tell('Hi') if enqueued_jobs.empty?; perform_enqueued_jobs }
       expect(Rails.logger).to have_received(:error).with(/given up on/)
 
       sent.clear

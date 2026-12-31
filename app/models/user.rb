@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include Notifiable
+
   # Nobody can make an account without an invite. Start the server with OPEN_SIGNUPS=1 to let them.
   devise :database_authenticatable, :recoverable, :rememberable, :trackable, :validatable
   devise :registerable if ENV['OPEN_SIGNUPS'].present?

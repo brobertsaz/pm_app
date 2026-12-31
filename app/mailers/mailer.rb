@@ -14,6 +14,19 @@ class Mailer < ActionMailer::Base
     TEXT
   end
 
+  # Something they asked to hear about
+  def notice(user, subject, body, card)
+    server = MailService.current.link_to_server
+    write(user.email, subject.squish.truncate(150), <<~TEXT)
+      #{body}
+
+      #{card ? board_url(card.board, card: card.id, **server) : today_url(**server)}
+
+      --
+      Choose what #{name} emails you about: #{settings_url(**server)}
+    TEXT
+  end
+
   def invite(board, to)
     owner = board.user.display_name
     write(to, "#{owner} invited you to #{board.name}".truncate(120), <<~TEXT)

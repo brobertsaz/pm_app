@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -186,15 +186,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   create_table "phones", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "number", null: false
-    t.string "time_zone"
     t.string "code_digest"
     t.datetime "code_sent_at"
     t.integer "code_tries", default: 0, null: false
     t.datetime "confirmed_at"
-    t.boolean "on_assigned", default: true, null: false
-    t.boolean "on_comment", default: true, null: false
-    t.boolean "on_due", default: true, null: false
-    t.date "due_sent_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_phones_on_user_id", unique: true
@@ -375,6 +370,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "name"
     t.boolean "admin", default: false, null: false
+    t.string "email_about", default: [], null: false, array: true
+    t.string "text_about", default: ["assigned", "comment", "due"], null: false, array: true
+    t.string "time_zone"
+    t.date "due_notified_on"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

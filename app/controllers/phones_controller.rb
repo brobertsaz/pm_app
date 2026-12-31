@@ -6,9 +6,10 @@ class PhonesController < ApplicationController
 
   def create
     phone = current_user.phone || current_user.build_phone
-    phone.assign_attributes(number: params.expect(phone: [:number])[:number], time_zone: Time.zone.tzinfo.name, confirmed_at: nil)
+    phone.assign_attributes(number: params.expect(phone: [:number])[:number], confirmed_at: nil)
     return show_settings(phone:, status: :unprocessable_content) unless phone.save
 
+    current_user.update!(time_zone: Time.zone.tzinfo.name)
     phone.send_code!
     redirect_to settings_path
   rescue TwilioClient::Rejected => error
@@ -22,11 +23,6 @@ class PhonesController < ApplicationController
   def confirm
     confirmed = current_user.phone&.confirm!(params.expect(:code))
     redirect_to settings_path, confirmed ? { notice: 'You’ll get texts on this number.' } : { alert: 'That code is wrong or too old. Check it, or send a new one.' }
-  end
-
-  def update
-    current_user.phone&.update!(params.expect(phone: %i[on_assigned on_comment on_due]).merge(time_zone: Time.zone.tzinfo.name))
-    redirect_to settings_path, notice: 'Saved.'
   end
 
   def destroy

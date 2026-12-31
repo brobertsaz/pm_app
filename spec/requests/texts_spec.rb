@@ -90,8 +90,8 @@ RSpec.describe 'Texts' do
       post '/phone/confirm', params: { code: bodies.last[/\d{6}/] }
       follow_redirect!
       expect(page).to include 'You’ll get texts on this number', 'Sent to +14805551234'
-      patch '/phone', params: { phone: { on_assigned: '1', on_comment: '0', on_due: '0', confirmed_at: nil } }
-      expect(member.reload.phone).to have_attributes(on_assigned: true, on_comment: false, on_due: false, confirmed?: true, time_zone: 'America/Phoenix')
+      patch '/notifications', params: { notify: { text: ['', 'assigned'] } }
+      expect(member.reload).to have_attributes(text_about: ['assigned'], time_zone: 'America/Phoenix')
       delete '/phone'
       expect(Phone.count).to eq 0
     end
@@ -184,7 +184,7 @@ RSpec.describe 'Texts' do
     end
 
     it 'is only what they asked for' do
-      member.phone.update!(on_assigned: false, on_comment: false)
+      member.update!(text_about: ['due'])
       put_on(member)
       post "/cards/#{card.id}/comments", params: { comment: { body: 'Hi' } }, as: :json
       deliver

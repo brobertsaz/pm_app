@@ -4,26 +4,52 @@
   - if notice
     %p.notice{ role: 'status' }= notice
 
+  - open = current_user.open_channels
   %section.panel
+    %h2 Notify me
+    = form_with url: notifications_path, method: :patch do |f|
+      %table.notify
+        %thead
+          %tr
+            %th{ scope: 'col' } When
+            - Notifiable::CHANNELS.each do |channel|
+              %th{ scope: 'col' }= channel.capitalize
+        %tbody
+          - Notifiable::EVENTS.each do |event, label|
+            %tr
+              %th{ scope: 'row' }= label
+              - Notifiable::CHANNELS.each do |channel|
+                - on = open.include?(channel)
+                %td
+                  %label
+                    = check_box_tag "notify[#{channel}][]", event, on && current_user.hears?(channel, event), id: "notify_#{channel}_#{event}", disabled: !on, aria: { label: "#{channel.capitalize}: #{label}" }
+      - open.each do |channel|
+        = hidden_field_tag "notify[#{channel}][]", '', id: nil
+      - unless open.include?('email')
+        %p.muted
+          Email isn’t set up on this server.
+          - if current_user.admin?
+            = link_to 'Set up email', '#email'
+      - unless open.include?('text')
+        %p.muted
+          - if TextService.current
+            To get texts,
+            = succeed '.' do
+              = link_to 'add your mobile number', '#texts'
+          - else
+            Texts aren’t set up on this server.
+            - if current_user.admin?
+              = link_to 'Set up texts', '#twilio'
+      - if open.any?
+        .buttons
+          = f.button 'Save', class: 'btn primary'
+
+  %section.panel#texts
     %h2 Texts
     - if @phone&.persisted? && @phone.confirmed? && @phone.errors.none?
       %p Sent to <strong>#{@phone.number}</strong>
       - unless TextService.current
         %p.muted Nothing is sent right now, because this server isn’t connected to Twilio.
-      = form_with model: @phone, url: phone_path, method: :patch do |f|
-        %fieldset
-          %legend Text me when
-          %label.choice
-            = f.check_box :on_assigned
-            someone puts me on a card
-          %label.choice
-            = f.check_box :on_comment
-            someone comments on a card I’m on
-          %label.choice
-            = f.check_box :on_due
-            something of mine is due that day, in the morning
-        .buttons
-          = f.button 'Save', class: 'btn primary'
       = button_to 'Remove my number', phone_path, method: :delete, class: 'btn quiet'
     - elsif !TextService.current
       %p.muted= current_user.admin? ? 'Connect Twilio below, then add your number here.' : 'Whoever runs this server hasn’t set up texts yet.'
@@ -78,7 +104,7 @@
 
   - if current_user.admin?
     - mail = @mail || MailService.new
-    %section.panel
+    %section.panel#email
       %h2 Email
       %p.muted Lets people reset a forgotten password, and board owners invite people by email.
       %details{ open: !mail.persisted? }
@@ -116,7 +142,7 @@
         = button_to 'Disconnect email', mail_service_path, method: :delete, class: 'btn quiet'
 
     - service = @service || TextService.new
-    %section.panel
+    %section.panel#twilio
       %h2 Twilio
       %p.muted Texts for everyone on this server go through your own Twilio account, which charges for each one.
       %details{ open: !service.persisted? }
