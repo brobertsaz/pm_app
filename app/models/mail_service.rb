@@ -41,7 +41,11 @@ class MailService < ApplicationRecord
     {
       address: host, port:, user_name: username, password:, domain: sender.split('@').last, open_timeout: 10, read_timeout: 20,
       # The password never goes over a network unencrypted
-      **(port == 465 ? { tls: true, enable_starttls_auto: false } : { enable_starttls: %w[localhost 127.0.0.1].include?(host) ? :auto : :always })
+      **(if port == 465
+           { tls: true, enable_starttls_auto: false }
+         else
+           { enable_starttls: %w[localhost 127.0.0.1].include?(host) ? :auto : :always }
+         end)
     }
   end
 end

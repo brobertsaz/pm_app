@@ -5,7 +5,7 @@ class Card < ApplicationRecord
   # What every browser can show
   IMAGES = %w[image/png image/jpeg image/gif image/webp].freeze
   # What the face of a card shows
-  FRONT = [:labels, :people, :checklist_items, :comments, :files_attachments, :card_blocks].freeze
+  FRONT = %i[labels people checklist_items comments files_attachments card_blocks].freeze
   # How far the nth repeat is from the first
   REPEATS = {
     'daily' => ->(n) { n.days }, 'weekdays' => ->(n) { n.days }, 'weekly' => ->(n) { n.weeks },

@@ -18,7 +18,7 @@ class TwilioClient
     end
   end
 
-  HOST = 'api.twilio.com'
+  HOST = 'api.twilio.com'.freeze
   # Nothing was sent, so trying again can't text someone twice
   NEVER_LEFT = [SocketError, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, Net::OpenTimeout, OpenSSL::SSL::SSLError].freeze
 

@@ -2,7 +2,7 @@ require 'zip'
 
 # Everything on a board in one zip: the data as JSON, the cards as a spreadsheet, and the files themselves
 class BoardExport
-  COLUMNS = ['Title', 'List', 'Due', 'Repeats', 'Labels', 'People', 'Description', 'Checklist', 'Comments', 'Files', 'Archived', 'Created', 'Points'].freeze
+  COLUMNS = %w[Title List Due Repeats Labels People Description Checklist Comments Files Archived Created Points].freeze
 
   def initialize(board)
     @board = board
@@ -61,7 +61,8 @@ class BoardExport
        card.comments.sort_by(&:created_at).map { |c| "#{c.author}: #{c.body}" }.join("\n"),
        card.files.map { |f| path(card, f) }.join("\n"), card.archived? || card.list.archived? ? 'Yes' : 'No', card.created_at.to_date, card.points]
     end
-    "\uFEFF" + [COLUMNS, *rows].map { |row| row.map { |value| cell(value) }.join(',') }.join("\r\n") # the mark tells Excel it is UTF-8
+    lines = [COLUMNS, *rows].map { |row| row.map { |value| cell(value) }.join(',') }
+    "\uFEFF#{lines.join("\r\n")}" # the mark tells Excel it is UTF-8
   end
 
   # A leading = + - or @ would run as a formula in a spreadsheet

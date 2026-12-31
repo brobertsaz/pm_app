@@ -54,7 +54,7 @@ class CardsController < ApplicationController
 
   # A minute later, and only if they are still on it: people get clicked on by mistake
   def notify_newcomers(card, before)
-    card.assignments.where.not(user_id: before + [current_user.id]).each do |assignment|
+    card.assignments.where.not(user_id: before + [current_user.id]).find_each do |assignment|
       AssignedJob.set(wait: 1.minute).perform_later(assignment, current_user.display_name)
     end
   end

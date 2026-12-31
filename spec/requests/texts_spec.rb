@@ -13,7 +13,7 @@ RSpec.describe 'Texts' do
     get '/boards'
   end
 
-  def page = Nokogiri::HTML(response.body).at('main').text.squish
+  def page = response.parsed_body.at('main').text.squish
 
   describe 'Twilio’s keys' do
     it 'are for whoever made the first account' do

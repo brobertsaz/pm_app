@@ -7,7 +7,7 @@ RSpec.describe 'Notifications' do
 
   before { fake_twilio }
 
-  def page = Nokogiri::HTML(response.body)
+  def page = response.parsed_body
   def boxes(state = '') = page.css(".notify input[type=checkbox]#{state}").pluck('id')
   def deliver = 2.times { perform_enqueued_jobs }
   def put_on(*people) = patch("/cards/#{card.id}", params: { card: { person_ids: people.map(&:id) } }, as: :json)
@@ -81,7 +81,7 @@ RSpec.describe 'Notifications' do
       post "/cards/#{card.id}/comments", params: { comment: { body: "Which white?\n#{'x' * 200}" } }, as: :json
       deliver
       expect(mails.sole.to).to eq ['member@example.com']
-      expect(mails.sole.text_part.decoded).to include "Which white?", 'x' * 200
+      expect(mails.sole.text_part.decoded).to include 'Which white?', 'x' * 200
       member.update!(email_about: ['due'])
       post "/cards/#{card.id}/comments", params: { comment: { body: 'Hi' } }, as: :json
       deliver

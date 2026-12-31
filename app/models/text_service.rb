@@ -14,7 +14,7 @@ class TextService < ApplicationRecord
 
   def self.human_attribute_name(name, ...) = { 'account_sid' => 'Account SID', 'auth_token' => 'Auth token', 'sender' => 'Send from' }[name.to_s] || super
 
-  def check! = client.check!
+  delegate :check!, to: :client
 
   def text(to, body) = client.text(to, body, sender:)
 

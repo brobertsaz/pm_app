@@ -39,27 +39,31 @@ gem 'haml-rails', '~> 3.1'
 
 group :development, :test do
   # Debugging
-  gem 'debug', platforms: %i[ mri mingw x64_mingw ]
+  gem 'debug', platforms: %i[mri mingw x64_mingw]
   gem 'rspec-rails', '~> 8.0'
   # Security checks: our own code, and gems with known holes
   gem 'brakeman', require: false
   gem 'bundler-audit', require: false
+  # Ruby style and common mistakes
+  gem 'rubocop', require: false
+  gem 'rubocop-performance', require: false
+  gem 'rubocop-rails', require: false
 end
 
 group :development do
   # Access an interactive console on exception pages or by calling 'console' anywhere in the code.
-  gem 'web-console'
   gem 'listen', '~> 3.8'
+  gem 'web-console'
 end
 
 group :test do
   gem 'capybara'
-  gem 'simplecov', require: false
   gem 'selenium-webdriver'
+  gem 'simplecov', require: false
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]
+gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]
 
 # Lets people's AI tools read their boards
 gem 'mcp', '~> 1.15'

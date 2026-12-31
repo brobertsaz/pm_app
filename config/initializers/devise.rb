@@ -9,7 +9,7 @@ Devise.setup do |config|
   # Devise will use the `secret_key_base` as its `secret_key`
   # by default. You can change it below and use your own secret key.
   # config.secret_key = 'e54c2b055dd0f6153c3214369681fa435ff4e9c1b78bae95421896f31a31bdf6f71ff3805a3e2c7542fa2518f6b69e83f6dc87bfbd95ffddf996894a7de6fee8'
-  
+
   # ==> Controller configuration
   # Configure the parent class to the devise controllers.
   # config.parent_controller = 'DeviseController'

@@ -1,0 +1,61 @@
+plugins:
+  - rubocop-performance
+  - rubocop-rails
+
+AllCops:
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - db/schema.rb
+    - db/migrate/* # migrations that have run are history
+    - node_modules/**/*
+    - vendor/**/*
+    - tmp/**/*
+
+# Size and shape are judged by reading, not by counting
+Metrics:
+  Enabled: false
+Layout/LineLength:
+  Enabled: false
+Style/IfUnlessModifier: # wants long lines once LineLength is off
+  Enabled: false
+
+Naming/RescuedExceptionsVariableName:
+  PreferredName: error
+Style/Lambda:
+  EnforcedStyle: literal
+
+# @finished is already the finished cards
+Naming/MemoizedInstanceVariableName:
+  Exclude:
+    - app/models/progress.rb
+Style/MixinUsage:
+  Exclude:
+    - bin/setup # as Rails generates it
+
+# Comments are for what the code can't say
+Style/Documentation:
+  Enabled: false
+Style/CommentedKeyword:
+  Enabled: false
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+Layout/SpaceInsideArrayLiteralBrackets:
+  Exclude:
+    - config/environments/*.rb # as Rails generates them
+
+# Wobble is in English only
+Rails/I18nLocaleTexts:
+  Enabled: false
+# Used on purpose, for changes that must not run validations or callbacks
+Rails/SkipsModelValidations:
+  Enabled: false
+# A missing id is a 404 here, not a 400
+Rails/StrongParametersExpect:
+  Enabled: false
+# There is one mailer, and jobs share nothing
+Rails/ApplicationJob:
+  Enabled: false
+Rails/ApplicationMailer:
+  Enabled: false
