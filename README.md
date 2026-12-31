@@ -187,6 +187,18 @@ You need a Linux server you can sign in to, and a domain or subdomain, like `boa
 > [!IMPORTANT]
 > Until someone makes the first account, anyone who finds the address can.
 
+#### Use your own domain
+
+1. In the service's **Settings**, add a **custom domain**, like `boards.example.com`. Railway shows two records, a **CNAME** and a **TXT**.
+
+2. Add both where you manage the domain. Many sites, like GoDaddy, add the domain to the name themselves. There, enter just `boards` and `_railway-verify.boards`.
+
+3. Wait until the new address opens. It can take a few minutes, and shows a security warning until then.
+
+4. In **Variables**, change `DOMAIN` to the new address, without `https://`. Links in emails, texts and Slack use it.
+
+Everyone signs in again at the new address. Links to the Railway one still work. If you've connected AI tools, give them the new address.
+
 Good to know:
 
 - **Copies**: run one, not several.
