@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users
   authenticated(:user) { root 'today#show', as: :today }
-  root 'landing#show'
+  root to: redirect('/setup', status: 302) # which goes on to sign-in once there is an account
   resource :setup, only: %i[show create], controller: 'setup'
   get 'up', to: 'rails/health#show' # answers once the app is running
 

@@ -1,6 +1,16 @@
 import Sortable from 'sortablejs'
-import { dropImport } from './lib/drop'
-import { carry, jiggle, jiggleAround, still } from './lib/motion'
+import { dueLabel, dueTone, toDay } from '../app/javascript/lib/dates'
+import { carry, jiggle, jiggleAround, still } from '../app/javascript/lib/motion'
+import { dropImport } from './drop'
+
+// The page is a plain file, so its made-up due dates are counted from the day someone reads it
+function showDue(chip, done) {
+  const day = new Date()
+  day.setDate(day.getDate() + Number(chip.dataset.due))
+  chip.className = `due-chip ${dueTone(toDay(day), done) || ''}`
+  chip.textContent = dueLabel(toDay(day), done)
+}
+document.querySelectorAll('[data-due]').forEach((chip) => showDue(chip, chip.classList.contains('finished')))
 
 // The board to play with: the app's own drag, with nothing saved
 let held = null
@@ -33,9 +43,7 @@ function settle(card) {
   document.querySelectorAll('.demo-list').forEach((el) => { el.querySelector('[data-count]').textContent = el.querySelectorAll('li').length })
   const due = card.querySelector('.due-chip')
   if (!due) return
-  const done = 'done' in card.closest('.demo-list').dataset
-  due.className = `due-chip ${done ? 'finished' : due.dataset.tone || ''}`
-  due.textContent = done ? due.dataset.day : due.dataset.text
+  showDue(due, 'done' in card.closest('.demo-list').dataset)
 }
 
 // The same board, by keyboard
@@ -78,7 +86,7 @@ const canSee3d = () => {
 async function pour() {
   const heading = stage.querySelector('h1')
   const [{ createJelly }] = await Promise.all([
-    import('./lib/jelly'),
+    import('./jelly'),
     document.fonts.load('900 60px "Schibsted Grotesk"'), document.fonts.load('500 20px "Instrument Sans"')
   ])
   const flavours = stage.querySelector('.flavours')

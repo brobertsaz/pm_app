@@ -156,7 +156,7 @@ components:
 
 Warm paper, near-black green ink and seven pastels. Each board, list and label takes one pastel, and that colour follows it everywhere: tile, top bar, list head, calendar entry, pill. Things that move behave like a soft body: they lean, stretch and settle.
 
-One world has two volumes. The signed-in app is calm: neutral pages, colour for finding your way and for due dates, light and dark themes. The signed-out landing page is loud and light only: whole regions flood with the same board colours, headlines go to weight 900, and a see-through 3D jello card bends the headline behind it.
+One world has two volumes. The signed-in app is calm: neutral pages, colour for finding your way and for due dates, light and dark themes. The public landing page, a plain file built from `site/`, is loud and light only: whole regions flood with the same board colours, headlines go to weight 900, and a see-through 3D jello card bends the headline behind it.
 
 **Key Characteristics:**
 - Seven pastels, always with the same dark ink on top
@@ -304,7 +304,7 @@ Quiet sheets on a coloured tray.
 - **Colour picker:** 32px pastel squares with a tick on the chosen one.
 
 ### Navigation
-The top bar holds the name, places, search, theme, Settings and sign out. The current place has an accent-soft ground. On a board the whole bar takes that board's colour. Phones hide the name and wrap onto two rows. The landing bar is only the name and "Sign in".
+The top bar holds the name, places, search, theme, Settings and sign out. The current place has an accent-soft ground. On a board the whole bar takes that board's colour. Phones hide the name and wrap onto two rows. The landing bar is only the name.
 
 ### Calendar
 Seven columns divided by hairlines. Each entry is a solid pill in its board's colour, clipped to three lines. Finished entries fade to a 24% tint and are struck through. Today's number sits on accent.
