@@ -9,7 +9,8 @@ Rails.application.routes.draw do
   post 'invites/:token', to: 'invites#create'
   resource :profile, only: :update
   resource :settings, only: :show
-  resource :phone, only: %i[create update destroy] do
+  resource :notifications, only: :update
+  resource :phone, only: %i[create destroy] do
     post :confirm
   end
   resource :text_service, only: %i[update destroy]

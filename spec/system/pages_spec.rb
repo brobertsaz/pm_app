@@ -15,11 +15,11 @@ RSpec.describe 'Other pages in a browser' do
     expect(page).to have_text('We texted a code to +14805551234')
     fill_in 'Code', with: bodies.last[/\d{6}/]
     click_on 'Confirm'
-    uncheck 'someone comments on a card I’m on'
+    uncheck 'notify_text_comment'
     within(first('.settings section, .settings .panel')) { click_on 'Save' }
     expect(page).to have_text('Saved.') # or the box would be looked at before it was saved
-    expect(page).to have_unchecked_field('someone comments on a card I’m on')
-    expect(owner.reload.phone).to have_attributes(on_comment: false, on_due: true)
+    expect(page).to have_unchecked_field('notify_text_comment').and have_field('notify_email_comment', disabled: true)
+    expect(owner.reload.text_about).to eq %w[assigned due]
   end
 
   it 'connects email, invites someone with it and lets them reset a password' do

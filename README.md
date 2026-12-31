@@ -17,7 +17,7 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 - **Today**: everything unfinished with a due date, from every board. Tick it off there.
 - **Calendar**: the same across a month. Drag to change a date.
 - **Live updates**: changes show up for everyone looking at the board. They wait while you're dragging, and never replace what you're typing.
-- **Texts**: optional, through your own Twilio account. Hear when you're put on a card, when someone comments on one, and each morning what's due.
+- **Notifications**: optional, by email, text or both. Hear when you're put on a card, when someone comments on one, and each morning what's due.
 - **Progress**: [when a board will be finished](#see-when-a-board-will-be-finished), and what added work does to that date.
 - **Themes**: light or dark, in five jello flavours.
 - **Search**: titles, descriptions, comments, checklists and file names, archive included.
@@ -26,7 +26,7 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 
 Each board has one owner, who invites people by email or with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people or delete the board.
 
-Not built yet: notifications by email, phone apps and view-only access.
+Not built yet: phone apps and view-only access.
 
 ## What people wanted from Trello
 
@@ -113,7 +113,7 @@ Give it a PostgreSQL `DATABASE_URL`, a `SECRET_KEY_BASE` (any long random text t
 ## Next steps
 
 1. **Make a board.** Go to **Boards** and name one, or [bring one from Trello](#bring-a-board-from-trello).
-2. **Turn on email** if you want password resets and emailed invites. [Here's how](#turn-on-email).
+2. **Turn on email** if you want notifications, password resets and invites by email. [Here's how](#turn-on-email).
 3. **Invite people.** Open a board and choose **Invite** (it says **People** once someone has joined). Copy the link and send it yourself, or type an address if email is on. They make their own account from the link. It works for a week, and there's no other way to join.
 4. **Turn on texts** if you want reminders on your phone. [Here's how](#turn-on-texts).
 
@@ -129,7 +129,7 @@ Cards that were finished before you updated Wobble, or imported from Trello, cou
 
 ## Turn on email
 
-Optional. It lets people reset a forgotten password, and lets board owners email invites.
+Optional. It lets people reset a forgotten password, lets board owners email invites, and lets everyone choose what to be emailed about. Nobody gets notifications by email until they tick them under **Notify me** in **Settings**.
 
 First, get the details from **one** of these.
 
@@ -171,7 +171,7 @@ Optional. Texts go through your own Twilio account, which charges for each one.
 2. To text people in the US, get the number approved first. Twilio requires it even for personal use: [register a local number](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc) or [verify a toll-free one](https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding).
 3. Copy the **Account SID** and **Auth token** from the front page of the Twilio console.
 4. Sign in to Wobble with the first account and open **Settings**. Under **Twilio**, enter both, put your Twilio number in **Send from**, and choose **Connect Twilio**.
-5. Everyone who wants texts, you included, adds their own number in **Settings**, confirms it with the code they get, and picks what to hear about.
+5. Everyone who wants texts, you included, adds their own number in **Settings**, confirms it with the code they get, and picks what to hear about under **Notify me**.
 
 Texts link to the card when the server has a domain.
 
@@ -288,6 +288,7 @@ The browser tests in `spec/system` need Chrome and the two builds above. Coverag
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
 | `app/models/mail_service.rb`, `app/mailers` | Email |
+| `app/models/concerns/notifiable.rb` | Who hears about what, and how |
 | `app/controllers/mcp_controller.rb`, `app/tools` | What AI tools can read |
 | `install`, `compose.yml`, `Dockerfile` | The install |
 | `site` | The public web page, separate from the app. `npm run build:site` makes it one file, `site/dist/index.html`, that any web host can serve. Changes on `master` go to [thebob.dev/wobble](https://thebob.dev/wobble/) by themselves |

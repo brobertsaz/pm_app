@@ -162,6 +162,15 @@ main > .settings {
   summary { cursor: pointer; font-weight: 500; }
   ol, details ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; }
   details ul { list-style: disc; }
+  .notify {
+    width: 100%; margin-bottom: 12px; border-collapse: collapse;
+    th, td { padding: 4px 0; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: left; }
+    thead th { color: var(--muted); }
+    th:not(:first-child), td { width: 64px; text-align: center; }
+    label { display: grid; place-items: center; min-height: 40px; cursor: pointer; }
+    label:has(:disabled) { cursor: default; opacity: 0.45; }
+    input:disabled { cursor: default; }
+  }
   .new-token { display: grid; gap: 8px; width: 100%; min-width: 0; padding: 14px; border-radius: var(--radius-control); background: var(--accent-soft); }
   pre { margin: 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface); font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
   .tokens {
