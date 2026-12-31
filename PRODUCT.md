@@ -21,7 +21,7 @@ Used daily on a computer, sometimes on a phone. People arrive with a Trello boar
 ## Capabilities and Constraints
 - Works today: boards, coloured lists, cards, labels, checklists with due dates, comments, files, repeating cards, cards that wait on other cards, archive, search across boards, calendar, Today page, light and dark themes, Trello import, full board export with files, board invites by link, assigning people to cards, live updates while people look at the same board, and texts through the server owner's own Twilio account (put on a card, a comment on a card of yours, due today). Anyone can run their own copy with `./install`; its first visitor makes the first account. The person who makes a board owns it: only they can invite, remove people or delete it.
 - Not built: email, browser or phone-app notifications, view-only access. Never imply any of these on a public page.
-- Not hosted yet, so the public page (`site/`, a plain file apart from the app) sends people to the code instead of a sign-up, and accounts can only be made through a board's invite link, as the first one of a new install, or when the server runs with OPEN_SIGNUPS=1.
+- The app isn't hosted, so the public page (`site/`, a plain file apart from the app, at thebob.dev/wobble) sends people to the code instead of a sign-up, and accounts can only be made through a board's invite link, as the first one of a new install, or when the server runs with OPEN_SIGNUPS=1.
 - Licensed under the GNU AGPL, version 3. The repository is public.
 - Undecided: price, launch date. Public pages say nothing about them.
 
