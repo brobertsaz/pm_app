@@ -1,0 +1,3 @@
+# Run inside Linux, so they need its line endings even when checked out on Windows
+install text eol=lf
+bin/docker-start text eol=lf

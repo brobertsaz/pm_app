@@ -1,541 +1,113 @@
 <template>
-  <v-app>
-    <v-container fluid class="py-6">
-      <!-- Header -->
-      <v-row>
-        <v-col cols="12">
-          <div class="d-flex justify-space-between align-center mb-6">
-            <h1 class="text-h4 font-weight-bold">Calendar</h1>
-            <div class="d-flex gap-3">
-              <v-select
-                v-model="selectedProjectId"
-                :items="projectOptions"
-                label="Filter by Project"
-                outlined
-                dense
-                clearable
-                style="max-width: 250px"
-              ></v-select>
-            </div>
-          </div>
-        </v-col>
-      </v-row>
+  <header class="page-head bar">
+    <h1>{{ title }}</h1>
+    <a class="btn" :href="`?month=${monthFrom(-1)}`">Previous</a>
+    <a class="btn" href="?">This month</a>
+    <a class="btn" :href="`?month=${monthFrom(1)}`">Next</a>
+  </header>
 
-      <!-- Calendar Navigation -->
-      <v-row class="mb-6">
-        <v-col cols="12">
-          <v-card elevation="2" class="pa-4">
-            <div class="d-flex justify-space-between align-center mb-4">
-              <v-btn icon @click="previousMonth">
-                <v-icon>mdi-chevron-left</v-icon>
-              </v-btn>
-              <h2 class="text-h6">{{ currentMonthYear }}</h2>
-              <v-btn icon @click="nextMonth">
-                <v-icon>mdi-chevron-right</v-icon>
-              </v-btn>
-              <v-spacer></v-spacer>
-              <v-btn variant="outlined" @click="goToToday">Today</v-btn>
-            </div>
-
-            <!-- Weekday Headers -->
-            <v-row class="mb-2">
-              <v-col v-for="day in weekDays" :key="day" cols="12" sm="6" md="4" lg="2" xl="1" class="mb-2">
-                <div class="text-center font-weight-bold text-subtitle-2">{{ day }}</div>
-              </v-col>
-            </v-row>
-
-            <!-- Calendar Grid -->
-            <v-row class="calendar-grid">
-              <v-col
-                v-for="day in calendarDays"
-                :key="day.date"
-                cols="12"
-                sm="6"
-                md="4"
-                lg="2"
-                xl="1"
-                class="mb-2"
-              >
-                <v-card
-                  :class="[
-                    'calendar-day-card',
-                    { 'other-month': day.isOtherMonth },
-                    { 'today': day.isToday },
-                    { 'has-events': day.events.length > 0 }
-                  ]"
-                  elevation="1"
-                  @click="selectDay(day)"
-                >
-                  <div class="day-header" :class="{ 'today-header': day.isToday }">
-                    <span class="day-number">{{ day.dayOfMonth }}</span>
-                  </div>
-
-                  <div class="day-events">
-                    <div
-                      v-for="event in day.events.slice(0, 3)"
-                      :key="event.id"
-                      class="event-item"
-                      :class="`event-${event.extendedProps.priority || 'low'}`"
-                      :style="{ backgroundColor: event.backgroundColor }"
-                      @click.stop="openEventDetails(event)"
-                    >
-                      <v-icon size="xs">{{ getEventIcon(event) }}</v-icon>
-                      <span class="event-title">{{ event.title }}</span>
-                    </div>
-                    <div v-if="day.events.length > 3" class="more-events">
-                      +{{ day.events.length - 3 }} more
-                    </div>
-                  </div>
-                </v-card>
-              </v-col>
-            </v-row>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Selected Day Events -->
-      <v-row v-if="selectedDate" class="mb-6">
-        <v-col cols="12">
-          <v-card elevation="2" class="pa-6">
-            <h2 class="text-h6 mb-4">
-              Events for {{ formatDate(selectedDate.date) }}
-            </h2>
-            <div v-if="selectedDate.events.length > 0" class="events-list">
-              <v-card
-                v-for="event in selectedDate.events"
-                :key="event.id"
-                class="mb-3 event-card"
-                :class="`event-type-${event.extendedProps.type}`"
-              >
-                <v-card-title class="d-flex align-center gap-2">
-                  <v-icon :color="getPriorityColor(event.extendedProps.priority)">
-                    {{ getEventIcon(event) }}
-                  </v-icon>
-                  {{ event.title }}
-                </v-card-title>
-                <v-card-subtitle>
-                  {{ event.extendedProps.projectName }}
-                </v-card-subtitle>
-                <v-card-text>
-                  <v-row>
-                    <v-col cols="12" sm="6">
-                      <strong>Status:</strong>
-                      <v-chip
-                        v-if="event.extendedProps.status"
-                        :color="getStatusColor(event.extendedProps.status)"
-                        label
-                        size="small"
-                        class="ml-2"
-                      >
-                        {{ event.extendedProps.status }}
-                      </v-chip>
-                    </v-col>
-                    <v-col cols="12" sm="6">
-                      <strong>Priority:</strong>
-                      <v-chip
-                        v-if="event.extendedProps.priority"
-                        :color="getPriorityColor(event.extendedProps.priority)"
-                        label
-                        size="small"
-                        class="ml-2"
-                        text-color="white"
-                      >
-                        {{ event.extendedProps.priority }}
-                      </v-chip>
-                    </v-col>
-                    <v-col v-if="event.extendedProps.assignee" cols="12" sm="6">
-                      <strong>Assigned to:</strong>
-                      <span class="ml-2">{{ event.extendedProps.assignee }}</span>
-                    </v-col>
-                  </v-row>
-                  <v-row v-if="event.extendedProps.description" class="mt-2">
-                    <v-col cols="12">
-                      <strong>Description:</strong>
-                      <p class="mt-2">{{ event.extendedProps.description }}</p>
-                    </v-col>
-                  </v-row>
-                </v-card-text>
-                <v-card-actions>
-                  <v-btn
-                    v-if="event.extendedProps.type === 'task'"
-                    size="small"
-                    color="primary"
-                    @click="editTask(event)"
-                  >
-                    Edit Task
-                  </v-btn>
-                  <v-btn
-                    v-else
-                    size="small"
-                    color="primary"
-                    @click="editProject(event)"
-                  >
-                    Edit Project
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
-            </div>
-            <div v-else class="text-center text-grey">
-              No events scheduled for this day
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Legend -->
-      <v-row>
-        <v-col cols="12">
-          <v-card elevation="1" class="pa-4">
-            <h3 class="text-h6 mb-4">Legend</h3>
-            <v-row>
-              <v-col cols="12" sm="6" md="3">
-                <div class="d-flex align-center gap-2">
-                  <div class="legend-box high-priority"></div>
-                  <span>High Priority</span>
-                </div>
-              </v-col>
-              <v-col cols="12" sm="6" md="3">
-                <div class="d-flex align-center gap-2">
-                  <div class="legend-box medium-priority"></div>
-                  <span>Medium Priority</span>
-                </div>
-              </v-col>
-              <v-col cols="12" sm="6" md="3">
-                <div class="d-flex align-center gap-2">
-                  <div class="legend-box low-priority"></div>
-                  <span>Low Priority</span>
-                </div>
-              </v-col>
-              <v-col cols="12" sm="6" md="3">
-                <div class="d-flex align-center gap-2">
-                  <v-icon size="sm" class="mr-2">mdi-folder</v-icon>
-                  <span>Project Deadline</span>
-                </div>
-              </v-col>
-            </v-row>
-          </v-card>
-        </v-col>
-      </v-row>
-    </v-container>
-
-    <style scoped>
-      .calendar-grid {
-        gap: 8px;
-      }
-
-      .calendar-day-card {
-        cursor: pointer;
-        transition: all 0.3s ease;
-        min-height: 120px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .calendar-day-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      }
-
-      .calendar-day-card.other-month {
-        background-color: #f5f5f5;
-        opacity: 0.5;
-      }
-
-      .calendar-day-card.today {
-        border: 2px solid #1976d2;
-        background-color: #e3f2fd;
-      }
-
-      .calendar-day-card.has-events {
-        border-left: 4px solid #1976d2;
-      }
-
-      .day-header {
-        padding: 8px 4px;
-        background-color: #f5f5f5;
-        border-bottom: 1px solid #eee;
-      }
-
-      .day-header.today-header {
-        background-color: #1976d2;
-      }
-
-      .day-number {
-        font-weight: 600;
-        font-size: 14px;
-      }
-
-      .day-header.today-header .day-number {
-        color: white;
-      }
-
-      .day-events {
-        padding: 4px 2px;
-        max-height: 100px;
-        overflow: hidden;
-      }
-
-      .event-item {
-        padding: 2px 4px;
-        margin: 2px 0;
-        border-radius: 3px;
-        font-size: 11px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: white;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        cursor: pointer;
-      }
-
-      .event-item:hover {
-        opacity: 0.8;
-      }
-
-      .event-title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 500;
-      }
-
-      .more-events {
-        padding: 2px 4px;
-        font-size: 10px;
-        color: #666;
-        font-weight: 500;
-      }
-
-      .events-list {
-        max-height: 600px;
-        overflow-y: auto;
-      }
-
-      .event-card {
-        border-left: 4px solid #1976d2;
-      }
-
-      .event-card.event-type-project {
-        border-left-color: #f57c00;
-      }
-
-      .legend-box {
-        width: 16px;
-        height: 16px;
-        border-radius: 3px;
-      }
-
-      .legend-box.high-priority {
-        background-color: #ef5350;
-      }
-
-      .legend-box.medium-priority {
-        background-color: #ffa726;
-      }
-
-      .legend-box.low-priority {
-        background-color: #66bb6a;
-      }
-    </style>
-  </v-app>
+  <div class="weekdays" aria-hidden="true"><span v-for="day in days.slice(0, 7)" :key="day">{{ name(day, { weekday: 'short' }) }}</span></div>
+  <ol ref="grid" class="days">
+    <li v-for="day in days" :key="day" class="day" :class="{ other: day.slice(0, 7) !== month.slice(0, 7), today: day === today, bare: !on(day).length }">
+      <h2 :aria-label="name(day, { weekday: 'long', month: 'long', day: 'numeric' })"><span class="long">{{ name(day, { weekday: 'long', month: 'short', day: 'numeric' }) }}</span><span class="short">{{ Number(day.slice(8)) }}</span></h2>
+      <ul :data-day="day">
+        <li v-for="item in on(day)" :key="item.kind + item.id" class="entry" :class="[`tint-${boardOf(item).color}`, { finished: item.done }]" :title="`${item.card ? `Step in ${item.card}` : 'Card'}, ${boardOf(item).name}`">
+          <a :href="`/boards/${item.board_id}?card=${item.card_id}`" draggable="false"><Icon v-if="item.done || item.kind === 'step'" :name="item.done ? 'check' : 'text'" />{{ item.title }}</a>
+        </li>
+      </ul>
+    </li>
+  </ol>
+  <p v-if="!items.length" class="muted">Nothing is due this month. Cards and checklist steps appear on their due date.</p>
+  <Toast />
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
-import axios from 'axios'
+import { onMounted, onUnmounted, ref } from 'vue'
+import Sortable from 'sortablejs'
+import api from '../lib/api'
+import { formatDay, parseDay, toDay } from '../lib/dates'
+import { showToast } from '../lib/toast'
+import Icon from './Icon.vue'
+import Toast from './Toast.vue'
 
-const currentDate = ref(new Date())
-const selectedDate = ref(null)
-const selectedProjectId = ref(null)
-const projects = ref([])
-const events = ref([])
-const loading = ref(false)
-
-const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-const currentMonthYear = computed(() => {
-  return currentDate.value.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+const props = defineProps({
+  month: { type: String, required: true }, from: { type: String, required: true }, to: { type: String, required: true },
+  items: { type: Array, required: true }, boards: { type: Array, required: true }
 })
 
-const projectOptions = computed(() => {
-  return projects.value.map(p => ({ title: p.name, value: p.id }))
-})
+const items = ref(props.items)
+const grid = ref(null)
+const today = toDay(new Date())
+const title = parseDay(props.month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+const name = (day, format) => parseDay(day).toLocaleDateString('en-US', format)
+const boardOf = (item) => props.boards.find((b) => b.id === item.board_id)
+const on = (day) => items.value.filter((i) => i.due_on === day)
 
-const calendarDays = computed(() => {
-  const year = currentDate.value.getFullYear()
-  const month = currentDate.value.getMonth()
-
-  const firstDay = new Date(year, month, 1)
-  const lastDay = new Date(year, month + 1, 0)
-  const daysInMonth = lastDay.getDate()
-  const startingDayOfWeek = firstDay.getDay()
-
-  const days = []
-
-  // Previous month's days
-  const previousMonth = new Date(year, month, 0)
-  const daysInPreviousMonth = previousMonth.getDate()
-  for (let i = daysInPreviousMonth - startingDayOfWeek + 1; i <= daysInPreviousMonth; i++) {
-    days.push({
-      date: new Date(year, month - 1, i),
-      dayOfMonth: i,
-      isOtherMonth: true,
-      events: []
-    })
-  }
-
-  // Current month's days
-  for (let i = 1; i <= daysInMonth; i++) {
-    days.push({
-      date: new Date(year, month, i),
-      dayOfMonth: i,
-      isOtherMonth: false,
-      isToday: isToday(new Date(year, month, i)),
-      events: []
-    })
-  }
-
-  // Next month's days
-  const remainingDays = 42 - days.length
-  for (let i = 1; i <= remainingDays; i++) {
-    days.push({
-      date: new Date(year, month + 1, i),
-      dayOfMonth: i,
-      isOtherMonth: true,
-      events: []
-    })
-  }
-
-  // Add events to days
-  events.value.forEach(event => {
-    const eventDate = new Date(event.start)
-    const dayIndex = days.findIndex(
-      d => d.date.toDateString() === eventDate.toDateString()
-    )
-    if (dayIndex !== -1) {
-      days[dayIndex].events.push(event)
-    }
-  })
-
-  return days
-})
-
-const isToday = (date) => {
-  const today = new Date()
-  return (
-    date.getDate() === today.getDate() &&
-    date.getMonth() === today.getMonth() &&
-    date.getFullYear() === today.getFullYear()
-  )
+const monthFrom = (step) => {
+  const date = parseDay(props.month)
+  date.setMonth(date.getMonth() + step)
+  return toDay(date).slice(0, 7)
 }
 
-const formatDate = (date) => {
-  return new Date(date).toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
+const days = []
+for (const date = parseDay(props.from); toDay(date) <= props.to; date.setDate(date.getDate() + 1)) days.push(toDay(date))
 
-const previousMonth = () => {
-  currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() - 1)
-  fetchEvents()
+const setDay = (item, due_on) => {
+  item.due_on = due_on
+  return item.kind === 'card' ? api('PATCH', `/cards/${item.id}`, { card: { due_on } }) : api('PATCH', `/checklist_items/${item.id}`, { checklist_item: { due_on } })
 }
-
-const nextMonth = () => {
-  currentDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1)
-  fetchEvents()
-}
-
-const goToToday = () => {
-  currentDate.value = new Date()
-  fetchEvents()
-}
-
-const selectDay = (day) => {
-  selectedDate.value = day
-}
-
-const openEventDetails = (event) => {
-  console.log('Event details:', event)
-}
-
-const editTask = (event) => {
-  const projectId = event.extendedProps.projectId
-  const taskId = event.id.split('-')[1]
-  window.location.href = `/projects/${projectId}/tasks/${taskId}`
-}
-
-const editProject = (event) => {
-  const projectId = event.id.split('-')[1]
-  window.location.href = `/projects/${projectId}`
-}
-
-const getEventIcon = (event) => {
-  return event.extendedProps.type === 'project' ? 'mdi-folder-outline' : 'mdi-checkbox-marked-circle-outline'
-}
-
-const getPriorityColor = (priority) => {
-  const colors = {
-    'High': 'red',
-    'Medium': 'orange',
-    'Low': 'green'
-  }
-  return colors[priority] || 'blue'
-}
-
-const getStatusColor = (status) => {
-  const colors = {
-    'Done': 'success',
-    'In Progress': 'info',
-    'To Do': 'warning',
-    'Not Started': 'grey',
-    'Completed': 'success',
-    'On Hold': 'orange'
-  }
-  return colors[status] || 'grey'
-}
-
-const fetchProjects = async () => {
+const reschedule = async (item, day) => {
+  const before = item.due_on
   try {
-    const response = await axios.get('/api/v1/projects')
-    projects.value = Array.isArray(response.data) ? response.data : (response.data.data || [])
+    await setDay(item, day)
+    showToast(`Moved to ${formatDay(day)}`, () => setDay(item, before).catch((error) => { item.due_on = day; showToast(error.message) }))
   } catch (error) {
-    console.error('Error fetching projects:', error)
+    item.due_on = before
+    showToast(error.message)
   }
 }
 
-const fetchEvents = async () => {
-  loading.value = true
-  try {
-    const params = {
-      start: new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1).toISOString().split('T')[0],
-      end: new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 0).toISOString().split('T')[0]
-    }
-
-    if (selectedProjectId.value) {
-      params.project_id = selectedProjectId.value
-    }
-
-    const response = await axios.get('/api/v1/calendar/events', { params })
-    events.value = response.data.events || []
-  } catch (error) {
-    console.error('Error fetching events:', error)
-  } finally {
-    loading.value = false
-  }
-}
-
+let sortables = []
 onMounted(() => {
-  fetchProjects()
-  fetchEvents()
+  sortables = [...grid.value.querySelectorAll('[data-day]')].map((el) => Sortable.create(el, {
+    group: 'days', sort: false, delay: 180, delayOnTouchOnly: true, ghostClass: 'drag-slot',
+    onEnd: ({ item: node, from, to, oldIndex }) => {
+      // Vue draws the change, so the element itself goes back first
+      node.remove()
+      from.insertBefore(node, from.children[oldIndex] || null)
+      if (from !== to) reschedule(on(from.dataset.day)[oldIndex], to.dataset.day)
+    }
+  }))
 })
-
-// Watch for project filter changes
-watch(() => selectedProjectId.value, () => {
-  fetchEvents()
-})
+onUnmounted(() => sortables.forEach((sortable) => sortable.destroy()))
 </script>
+
+<style scoped>
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bar h1 { flex: 1; }
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
+.weekdays span { padding: 0 8px 6px; color: var(--muted); font-size: 0.875rem; }
+.days { margin: 0 0 16px; padding: 0; overflow: clip; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--rule); list-style: none; }
+.day { display: flex; flex-direction: column; min-height: 112px; padding: 6px; background: var(--surface); }
+.day.other { background: var(--sunken); }
+.day h2 { width: fit-content; min-width: 26px; margin-bottom: 4px; padding: 2px 6px; border-radius: 6px; font: 500 0.875rem var(--font-body); letter-spacing: 0; text-align: center; }
+.day.other h2 { color: var(--muted); }
+.day.today h2 { background: var(--accent); color: var(--accent-ink); }
+.long { display: none; }
+.day ul { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.entry { border-radius: 6px; background: var(--tint); color: var(--on-tint); font-size: 0.875rem; line-height: 1.3; cursor: grab; }
+.entry a { display: -webkit-box; padding: 4px 7px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; text-decoration: none; overflow-wrap: anywhere; }
+.entry a:hover { text-decoration: underline; }
+.entry svg { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+.entry.finished { background: color-mix(in oklab, var(--tint) 24%, var(--surface)); color: color-mix(in oklab, var(--ink) 80%, var(--surface)); }
+.entry.finished a { text-decoration: line-through; }
+.drag-slot { opacity: 0.45; }
+@media (max-width: 760px) {
+  .bar h1 { flex-basis: 100%; }
+  .weekdays, .day.bare:not(.today), .day.other { display: none; }
+  .days { grid-template-columns: minmax(0, 1fr); }
+  .day { min-height: 0; padding: 10px; }
+  .long { display: inline; }
+  .short { display: none; }
+}
+</style>

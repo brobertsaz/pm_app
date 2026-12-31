@@ -32,3 +32,7 @@ environment ENV.fetch("RAILS_ENV") { "development" }
 
 # Allow puma to be restarted by `rails restart` command.
 plugin :tmp_restart
+
+# Runs jobs in threads of this same process, which is plenty for one team and keeps a small server small
+plugin :solid_queue
+solid_queue_mode :async

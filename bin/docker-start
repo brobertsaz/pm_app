@@ -1,0 +1,12 @@
+#!/bin/sh
+# Gets a new or updated install ready, then starts it
+set -e
+
+# Signs everyone's cookies (production.rb reads it). Made once and kept with the files, so an update signs nobody out.
+if [ -z "$SECRET_KEY_BASE" ] && [ ! -s storage/secret_key_base ]; then
+  (umask 077 && ruby -rsecurerandom -e 'print SecureRandom.hex(64)' > storage/secret_key_base)
+fi
+
+rm -f tmp/pids/server.pid
+bin/rails db:prepare
+exec "$@"

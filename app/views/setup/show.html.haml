@@ -1,0 +1,23 @@
+- content_for :title, 'Welcome'
+.welcome-board{ aria: { hidden: 'true' } }
+  - { blue: [70, 45], violet: [55], green: [60, 75, 40] }.each do |color, cards|
+    .welcome-list{ class: "tint-#{color}" }
+      - cards.each do |width|
+        .welcome-card
+          %i{ style: "width: #{width}%" }
+%h1.invite-title It’s alive. Now it’s yours.
+%p.invite-from Make the first account. Everyone else joins by invite.
+= form_with model: @user, url: setup_path, method: :post do |f|
+  - if @user.errors.any?
+    %p.alert{ role: 'alert' }= @user.errors.full_messages.to_sentence
+  .field
+    = f.label :name, 'Your name'
+    = f.text_field :name, required: true, maxlength: User::MAX_NAME, autocomplete: 'name'
+  .field
+    = f.label :email
+    = f.email_field :email, required: true, autocomplete: 'email'
+  .field
+    = f.label :password
+    = f.password_field :password, required: true, minlength: User.password_length.min, autocomplete: 'new-password', aria: { describedby: 'password-rule' }
+    %small#password-rule At least #{User.password_length.min} characters
+  .actions= f.submit 'Make my account'

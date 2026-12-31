@@ -1,0 +1,57 @@
+# Settings come from .env, which ./install writes:
+#   PORT    where it answers on this computer (3000)
+#   BIND    0.0.0.0 lets others on your network in; by default only this computer can
+#   DOMAIN  your own address, served over HTTPS (start with --profile https)
+name: wobble
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://wobble:wobble@db/wobble
+      PORT: 3000
+      DOMAIN: ${DOMAIN:-}
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-3000}:3000"
+    volumes:
+      - files:/app/storage
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/up')).is_a?(Net::HTTPSuccess)"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  # Only the app can reach it, so the password doesn't guard anything
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wobble
+      POSTGRES_PASSWORD: wobble
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wobble -h localhost"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Gets and renews the certificate by itself
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [app]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:3000
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certificates:/data
+
+volumes:
+  database:
+  files:
+  certificates:

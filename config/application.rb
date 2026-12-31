@@ -10,7 +10,6 @@ require "action_controller/railtie"
 require "action_mailer/railtie"
 require "action_view/railtie"
 require "action_cable/engine"
-require "sprockets/railtie"
 # require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -20,7 +19,19 @@ Bundler.require(*Rails.groups)
 module PmApp
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.2
+    config.load_defaults 8.1
+
+    config.active_storage.variant_processor = :disabled # pictures are shown as they were uploaded
+
+    # Jobs wait in the app's own database and run inside the web server (config/puma.rb), so there is nothing else to start
+    config.active_job.queue_adapter = :solid_queue
+    config.solid_queue.preserve_finished_jobs = false # they hold what was texted
+
+    # Where links in texts lead. Without a domain there is no address that works from a phone.
+    config.x.url = ENV['DOMAIN'].presence && "https://#{ENV['DOMAIN']}"
+
+    # Someone's own install (the Dockerfile sets it): no public page, and the first visitor makes the first account
+    config.x.self_hosted = ENV['SELF_HOSTED'].present?
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

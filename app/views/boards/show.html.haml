@@ -1,0 +1,3 @@
+- content_for :title, @board.name
+- content_for :full, true
+%main.board-page{ data: { vue: 'Board', props: @props.to_json } }

@@ -3,19 +3,28 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets --loader:.png=file --loader:.jpg=file --loader:.svg=file --loader:.woff=file --loader:.woff2=file --loader:.ttf=file --loader:.eot=file",
-    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/application.css --no-source-map --load-path=node_modules"
+    "build": "node esbuild.config.mjs",
+    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css ./app/assets/stylesheets/landing.scss:./app/assets/builds/landing-styles.css --no-source-map",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@mdi/font": "^7.4.47",
-    "axios": "^1.7.7",
-    "esbuild": "^0.20.0",
-    "sass": "^1.70.0",
-    "vue": "^3.5.12",
-    "vuetify": "^3.7.4"
+    "@rails/actioncable": "^8.1.401",
+    "esbuild": "^0.28.2",
+    "sass": "^2.3.0",
+    "sortablejs": "^1.15.7",
+    "three": "^0.188.0",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.0.0",
-    "vite": "^5.4.11"
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^29.1.1",
+    "unplugin-vue": "^8.1.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "vite": {
+      "sass": "$sass"
+    }
   }
 }

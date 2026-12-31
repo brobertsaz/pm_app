@@ -1,0 +1,18 @@
+- content_for :title, 'Search'
+.page-head
+  %h1= @query.present? ? "Cards matching “#{@query}”" : 'Search'
+  - if @cards.size == SearchController::LIMIT
+    %p Showing the first #{SearchController::LIMIT}. Add a word to narrow it down.
+- if @cards.any?
+  %ul.panel.rows.search-results
+    - @cards.each do |card|
+      %li
+        = link_to board_path(card.list.board, card: card.id) do
+          %strong= card.title
+          %span.muted= "#{card.list.board.name}, in #{card.list.name}#{', archived' if card.archived? || card.list.archived?}"
+          - if (found = match_excerpt(card, @words))
+            %span= found
+- else
+  .panel.empty
+    %h2= @query.present? ? 'No cards found' : 'Look for a card'
+    %p= @query.present? ? 'Try fewer or different words.' : 'Search covers titles, descriptions, comments, checklists and file names, including the archive.'

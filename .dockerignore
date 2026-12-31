@@ -1,0 +1,12 @@
+.git
+.env
+.impeccable
+.hallmark
+node_modules
+log/*
+tmp/*
+storage/*
+public/assets
+app/assets/builds/*
+config/master.key
+spec
