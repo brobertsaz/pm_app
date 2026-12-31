@@ -10,7 +10,14 @@
     %meta{ name: 'description', content: 'Boards for your projects, and one page for what is due today.' }
     -# Set before the first paint so a dark page never flashes light
     :javascript
-      document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      const computerIsDark = matchMedia('(prefers-color-scheme: dark)')
+      function applyTheme() {
+        const mode = localStorage.getItem('theme')
+        document.documentElement.dataset.theme = ['light', 'dark'].includes(mode) ? mode : computerIsDark.matches ? 'dark' : 'light'
+        document.documentElement.dataset.flavour = localStorage.getItem('flavour') || 'lime'
+      }
+      applyTheme()
+      computerIsDark.addEventListener('change', applyTheme)
     -# So the server's "today" is the reader's
     :javascript
       document.cookie = `time_zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`
@@ -32,7 +39,21 @@
           = form_with url: search_path, method: :get, class: 'topbar-search', role: 'search' do |f|
             = f.search_field :q, value: params[:q], placeholder: 'Search cards', class: 'input', aria: { label: 'Search cards' }
           .topbar-account
-            %button.btn.quiet{ type: 'button', data: { theme_toggle: true }, aria: { label: 'Switch between light and dark' } } Theme
+            %button.btn.quiet.theme-button{ type: 'button', popovertarget: 'theme-menu' } Theme
+            %form#theme-menu{ popover: 'auto', aria: { label: 'Theme' } }
+              %fieldset
+                %legend Mode
+                - { 'computer' => 'Match my computer', 'light' => 'Light', 'dark' => 'Dark' }.each do |value, name|
+                  %label
+                    %input{ type: 'radio', name: 'theme', value: }
+                    = name
+              %fieldset
+                %legend Flavour
+                - %w[lime orange berry grape blue].each do |flavour|
+                  %label{ class: "flavour-#{flavour}" }
+                    %input{ type: 'radio', name: 'flavour', value: flavour }
+                    = flavour.capitalize
+                    %i.swatch
             = link_to 'Settings', settings_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'settings') }
             = button_to 'Sign out', destroy_user_session_path, method: :delete, class: 'btn quiet'
     - if content_for?(:full)
