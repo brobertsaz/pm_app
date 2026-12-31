@@ -49,13 +49,30 @@ RSpec.describe 'Notifications' do
       sign_in owner
     end
 
+    it 'is a page with a button, where what people type is only text' do
+      board.update!(color: 'violet')
+      card = todo.add_card!(title: '<b>Tiles</b>', people: [member])
+      member.update!(email_about: ['comment'])
+      post "/cards/#{card.id}/comments", params: { comment: { body: "One\n<img src=x>" } }, as: :json
+      deliver
+      html = mails.sole.html_part.decoded.force_encoding('UTF-8')
+      mail = Nokogiri::HTML(html)
+      expect(mail.at('h1').text).to eq "Olive commented on “<b>Tiles</b>”, on the board #{board.name}"
+      expect(mail.css('img, h1 b')).to be_empty
+      expect(mail.text).to include '<img src=x>'
+      expect(mail.at('a')).to have_attributes(text: 'Open the card')
+      expect(mail.at('a')['href']).to eq "http://boards.example.com:3000/boards/#{board.id}?card=#{card.id}"
+      expect(html).to include Mailer::TINTS['violet']
+      expect(Mailer::TINTS.keys).to match_array Board::COLORS
+    end
+
     it 'comes for being put on a card, with links' do
       member.update!(email_about: ['assigned'])
       put_on(owner, member)
       deliver
       mail = mails.sole
       expect(mail).to have_attributes(to: ['member@example.com'], subject: 'Olive put you on “Order cabinets”')
-      expect(mail.body.decoded.force_encoding('UTF-8')).to include("http://boards.example.com:3000/boards/#{board.id}?card=#{card.id}", 'http://boards.example.com:3000/account')
+      expect(mail.text_part.decoded.force_encoding('UTF-8')).to include("http://boards.example.com:3000/boards/#{board.id}?card=#{card.id}", 'http://boards.example.com:3000/account')
     end
 
     it 'comes with the whole comment, for people on the card who asked, but not for its author' do
@@ -64,7 +81,7 @@ RSpec.describe 'Notifications' do
       post "/cards/#{card.id}/comments", params: { comment: { body: "Which white?\n#{'x' * 200}" } }, as: :json
       deliver
       expect(mails.sole.to).to eq ['member@example.com']
-      expect(mails.sole.body.decoded).to include "Which white?", 'x' * 200
+      expect(mails.sole.text_part.decoded).to include "Which white?", 'x' * 200
       member.update!(email_about: ['due'])
       post "/cards/#{card.id}/comments", params: { comment: { body: 'Hi' } }, as: :json
       deliver
@@ -104,7 +121,7 @@ RSpec.describe 'Notifications' do
       3.times { |i| run(morning + (15 * i).minutes) }
       expect(bodies).to eq ['Due today: One, Two, Three and 1 more.']
       expect(mails.sole.subject).to eq '4 things are due today'
-      expect(mails.sole.body.decoded.squish).to include '- One - Two - Three - Step'
+      expect(mails.sole.text_part.decoded.squish).to include '- One - Two - Three - Step'
       run(morning + 1.day)
       expect(bodies.last).to eq 'Due today: Later.'
       expect(mails.last.subject).to eq 'Due today: Later'

@@ -199,13 +199,37 @@ If something's wrong:
 
 Optional, and one way: Wobble posts to Slack, and nothing comes back.
 
-1. Sign in as the first account and open **Settings**. Under **Slack**, choose **Make a Slack app**. It opens Slack with everything filled in: pick your workspace and choose **Create**.
-2. In Slack, choose **Install to Workspace**. Then open **OAuth & Permissions** and copy the **Bot User OAuth Token**.
-3. Paste it into **Settings** and choose **Connect Slack**.
+### Connect it
 
-Then everyone can tick **Slack** under **Notify me** in **Account** to get direct messages. They go to whoever in Slack has the same email address as their Wobble account.
+The first account does this once for the whole server.
 
-To post a board's new cards to a channel, its owner opens **Board settings** and types the channel's name. Everyone in the channel can read the titles, even people who aren't on the board. For a private channel, invite the app to it first and use the channel's ID.
+1. Open **Settings**. Under **Slack**, choose **Make a Slack app**. It opens Slack with everything filled in: pick your workspace and choose **Create**.
+2. In Slack, choose **Install to Workspace**. Then open **OAuth & Permissions** and copy the **Bot User OAuth Token**, which starts with `xoxb-`. It's the only token Wobble needs, so skip app-level tokens (`xapp-`), the client secret and the signing secret.
+3. Paste it into **Settings** and choose **Connect Slack**. It then says **Connected to** and your workspace's name.
+
+Nothing is posted yet. Choose what goes where next.
+
+### Post new cards to a channel
+
+Each board has its own channel, chosen by the board's owner.
+
+1. Make the channel in Slack, or pick one you have. Wobble can't make it for you.
+2. Open the board and choose **Board settings**. If it was open while you connected Slack, reload the page first.
+3. Under **Slack**, type the channel's name, like `#projects`, and choose **Start posting**. Wobble posts a first message there, so you know it works.
+
+For a **private channel**, first type `/invite @Wobble` in it. Then use the channel's ID instead of its name: it's at the bottom of the channel's details in Slack.
+
+A new card shows up about a minute after you add it. Only new cards are posted, and everyone in the channel can read their titles, even people who aren't on the board. **Stop posting** in the same place turns it off.
+
+### Get direct messages
+
+Everyone chooses their own: open **Account** and tick **Slack** under **Notify me**. You don't get messages about your own comments.
+
+If something's wrong:
+
+- **No direct messages**: your Wobble account needs the same email address as your Slack account.
+- **"Slack can't post there"**: check that the channel exists and is spelled the same. If it's private, invite the app and use the ID.
+- **New cards stopped**: if the channel was archived, or the app was removed from it, Wobble forgets the channel. Choose one again in **Board settings**.
 
 ## Turn on texts
 
@@ -333,7 +357,7 @@ GitHub runs all of them on every pull request, and again on `master` after a mer
 | `app/javascript/lib/motion.js` | The wobble |
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
-| `app/models/mail_service.rb`, `app/mailers` | Email |
+| `app/models/mail_service.rb`, `app/mailers`, `app/views/mailer` | Email |
 | `app/models/slack_service.rb`, `app/models/slack_client.rb` | Slack |
 | `app/models/concerns/notifiable.rb` | Who hears about what, and how |
 | `app/controllers/mcp_controller.rb`, `app/tools` | What AI tools can read |
