@@ -104,3 +104,21 @@
         = f.button service.persisted? ? 'Save' : 'Connect Twilio', class: 'btn primary'
     - if service.persisted?
       = button_to 'Disconnect Twilio', text_service_path, method: :delete, class: 'btn quiet'
+
+  %section.panel#people
+    %h2 People
+    %ul.accounts
+      - User.includes(:boards).order(:created_at, :id).each do |person|
+        - own, joined = person.boards.sort_by { |board| board.name.downcase }.partition { |board| board.user_id == person.id }
+        %li
+          %strong= person == current_user ? "#{person.display_name} (you)" : person.display_name
+          %small= person.email
+          - if own.any?
+            %p Owns #{own.map(&:name).to_sentence}
+          - if joined.any?
+            %p On #{joined.map(&:name).to_sentence}
+          - if joined.any? && person != current_user
+            %details
+              %summary Remove from boards
+              %p Takes #{person.display_name} off #{joined.map(&:name).to_sentence}, and turns off the invite links there. Their account, their comments and any boards they own stay.
+              = button_to "Remove #{person.display_name}", server_person_path(person), method: :delete, class: 'btn danger'

@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   resource :profile, only: :update
   resource :account, only: :show
   resource :settings, only: :show
+  resources :server_people, only: :destroy, path: 'settings/people'
   resource :notifications, only: :update
   resource :slack_service, only: %i[update destroy]
   resource :phone, only: %i[create destroy] do

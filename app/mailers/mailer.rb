@@ -29,7 +29,7 @@ class Mailer < ActionMailer::Base
     owner = board.user.display_name
     write(to, "#{owner} invited you to #{board.name}".truncate(120), title: "#{owner} invited you to #{board.name}", board:,
                                                                      detail: "It’s a board on #{name}, where you can see what needs doing and who is on it.",
-                                                                     action: ['Join the board', invite_url(board.invite_token, **MailService.current.link_to_server)],
+                                                                     action: ['Join the board', invite_url(board.invite_token, email: to, **MailService.current.link_to_server)],
                                                                      note: "The link works until #{I18n.l(board.invite_expires_at.in_time_zone.to_date, format: '%A, %B %-d')}. If you don’t know #{owner}, ignore this email.")
   end
 

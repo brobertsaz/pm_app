@@ -82,10 +82,11 @@ html[data-flavour]:not([data-flavour="plain"]) body .topbar { border-color: tran
 .topbar-search { flex: 1; max-width: 280px; margin-left: auto; }
 .topbar-search .input { border-color: var(--rule); background: var(--paper); }
 .topbar-account { display: flex; align-items: center; gap: 4px; }
+.account-button { anchor-name: --account-button; min-width: 0; > span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .theme-button { anchor-name: --theme-button; }
-#theme-menu {
+.bar-menu {
   position: fixed; inset: 60px 16px auto auto; width: 232px; max-height: calc(100dvh - 76px); margin: 0; padding: 8px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
-  @supports (position-area: bottom span-left) { inset: auto; max-height: calc(100% - 14px); margin-top: 6px; position-anchor: --theme-button; position-area: bottom span-left; position-try-fallbacks: --theme-menu-edge; }
+  @supports (position-area: bottom span-left) { inset: auto; max-height: calc(100% - 14px); margin-top: 6px; position-area: bottom span-left; position-try-fallbacks: --bar-menu-edge; }
   fieldset { margin: 0; padding: 0; border: 0; & + fieldset { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); } }
   legend { float: left; width: 100%; padding: 4px 8px; font-weight: 500; }
   label { display: flex; clear: both; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; border-radius: var(--radius-control); cursor: pointer; &:hover { background: var(--sunken); } }
@@ -93,7 +94,9 @@ html[data-flavour]:not([data-flavour="plain"]) body .topbar { border-color: tran
   .swatch { width: 20px; height: 20px; margin-left: auto; border-radius: 6px; background: var(--jelly); }
   .flavour-plain .swatch { border: 1px solid var(--muted); background: none; }
 }
-@position-try --theme-menu-edge { position-area: none; inset: anchor(bottom) auto 8px 16px; max-height: calc(100dvh - 124px); }
+#theme-menu { position-anchor: --theme-button; }
+#account-menu { position-anchor: --account-button; width: 160px; .btn { width: 100%; justify-content: flex-start; } }
+@position-try --bar-menu-edge { position-area: none; inset: anchor(bottom) auto 8px 16px; max-height: calc(100dvh - 124px); }
 // Room for the search box
 @media (max-width: 860px) {
   .brand { display: none; } // Today is the same link
@@ -106,6 +109,8 @@ html[data-flavour]:not([data-flavour="plain"]) body .topbar { border-color: tran
   .places a { padding-inline: 8px; }
   .topbar-account { margin-left: auto; gap: 0; .btn { padding-inline: 6px; font-size: 0.9375rem; } }
   .topbar-search { flex: 1 1 120px; max-width: none; margin: 0; }
+  // A full name would push the bar onto a third row
+  .account-button { > span { max-width: 7ch; } .rest { display: none; } }
   main { padding: 24px 16px 72px; }
 }
 
@@ -178,6 +183,13 @@ main > .settings {
   }
   .new-token { display: grid; gap: 8px; width: 100%; min-width: 0; padding: 14px; border-radius: var(--radius-control); background: var(--accent-soft); }
   pre { margin: 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface); font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+  .accounts {
+    display: grid; width: 100%; margin: 0; padding: 0; list-style: none;
+    li { display: grid; gap: 4px; padding: 14px 0; overflow-wrap: anywhere; &:first-child { padding-top: 0; } &:last-child { padding-bottom: 0; } & + li { border-top: 1px solid var(--rule); } }
+    small { margin: 0; color: var(--muted); }
+    p { margin: 0; }
+    details p { margin: 8px 0 12px; }
+  }
   .tokens {
     display: grid; gap: 12px; width: 100%; margin: 0; padding: 0; list-style: none;
     li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

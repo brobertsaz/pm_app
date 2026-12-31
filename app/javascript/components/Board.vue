@@ -3,7 +3,7 @@
     <header>
       <h1>{{ board.name }}</h1>
       <button v-if="board.trello && (board.trello.state !== 'done' || board.trello.missed)" class="btn" @click="panel = 'trello'">Files from Trello</button>
-      <button class="btn" @click="panel = 'people'"><People v-if="shared" :people="board.people" />{{ shared ? 'People' : 'Invite' }}</button>
+      <button class="btn" @click="panel = 'people'"><People v-if="shared" :people="board.people" />People</button>
       <button class="btn" :aria-expanded="filtering" @click="toggleFilter">Filter</button>
       <button class="btn" @click="panel = 'progress'">Progress</button>
       <button class="btn" @click="panel = 'settings'">Board settings</button>

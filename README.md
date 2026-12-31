@@ -54,9 +54,9 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 | --- | --- |
 | **Anyone on a board** | Changes its cards |
 | **The board's owner** | Also invites people by email or with a link that lasts a week, removes them, posts new cards to Slack, and deletes the board |
-| **The first account** | Runs the server, in **Settings**: email, Slack and Twilio |
+| **The first account** | Runs the server, in **Settings**: email, Slack and Twilio. Also sees which boards everyone is on, and can take someone off all the boards they were invited to |
 
-Everyone has their own **Account** page for notifications, mobile number, AI tools and signing out.
+Your name at the top opens a menu with **Account** (notifications, mobile number and AI tools) and **Sign out**.
 
 ### Not built yet
 
@@ -214,7 +214,7 @@ Give it:
 
 2. **Turn on email** if you want notifications, password resets and invites by email. [Here's how](#turn-on-email).
 
-3. **Invite people.** Open a board and choose **Invite** (it says **People** once someone has joined). Copy the link and send it yourself, or type an address if email is on. They make their own account from the link. It works for a week, and there's no other way to join.
+3. **Invite people.** Open a board and choose **People**. Copy the link and send it yourself, or type an address if email is on. They make their own account from the link. It works for a week, and there's no other way to join.
 
 4. **Turn on Slack or texts** if you want to hear about things there. Here's how for [Slack](#turn-on-slack) and [texts](#turn-on-texts).
 

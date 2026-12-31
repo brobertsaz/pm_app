@@ -158,4 +158,46 @@ RSpec.describe 'Sharing a board' do
       expect(owner.reload.display_name).to eq 'Liv'
     end
   end
+
+  describe 'the invite link, opened by the owner' do
+    it 'says who it is for instead of looking like someone joined' do
+      sign_in_as owner
+      get "/invites/#{token}"
+      expect(response.body).to include('Send the link to someone else', "/boards/#{board.id}")
+      expect(board.people).to contain_exactly owner
+    end
+  end
+
+  describe 'whoever runs the server' do
+    let(:garden) { member.owned_boards.create!(name: 'Garden') }
+
+    before do
+      owner # the first account, so it runs the server
+      garden
+      card.people << member
+      board.add_person!(member)
+    end
+
+    it 'sees everyone and their boards, and can take someone off all but their own' do
+      old_token = token
+      sign_in_as owner
+      get '/settings'
+      expect(response.body).to include(member.email, 'On Kitchen', 'Owns Garden')
+      delete "/settings/people/#{member.id}"
+      expect(response).to redirect_to '/settings#people'
+      expect(member.reload.boards).to contain_exactly garden
+      expect(card.reload.people).to be_empty
+      expect(Board.invited_by(old_token)).to be_nil
+    end
+
+    it 'cannot remove themselves, and nobody else can remove anyone' do
+      sign_in_as owner
+      delete "/settings/people/#{owner.id}"
+      expect(response).to have_http_status(:not_found)
+      sign_in_as member
+      delete "/settings/people/#{owner.id}"
+      expect(response).to have_http_status(:not_found)
+      expect(board.people).to contain_exactly owner, member
+    end
+  end
 end
