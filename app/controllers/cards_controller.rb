@@ -8,11 +8,15 @@ class CardsController < ApplicationController
   def create
     list = List.active.where(board: current_user.boards).find(params[:list_id])
     live(list.board)
-    render json: list.add_card!(on_board(list.board, params.expect(card: [:title, :due_on, { person_ids: [] }]))).as_front, status: :created
+    card = list.add_card!(on_board(list.board, params.expect(card: [:title, :due_on, { person_ids: [] }])))
+    text_newcomers(card, [])
+    render json: card.as_front, status: :created
   end
 
   def update
+    before = @card.person_ids
     @card.update!(on_board(@card.board, params.expect(card: [:title, :description, :due_on, :repeats, { label_ids: [], person_ids: [] }])))
+    text_newcomers(@card, before)
     render json: @card.as_front
   end
 
@@ -45,6 +49,13 @@ class CardsController < ApplicationController
     attributes[:label_ids] = board.labels.where(id: attributes[:label_ids]).ids if attributes.key?(:label_ids)
     attributes[:person_ids] = board.people.where(id: attributes[:person_ids]).ids if attributes.key?(:person_ids)
     attributes
+  end
+
+  # A minute later, and only if they are still on it: people get clicked on by mistake
+  def text_newcomers(card, before)
+    card.assignments.where.not(user_id: before + [current_user.id]).each do |assignment|
+      AssignedTextJob.set(wait: 1.minute).perform_later(assignment, current_user.display_name)
+    end
   end
 
   def set_card = @card = find_card(params[:id])

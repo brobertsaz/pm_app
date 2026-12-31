@@ -18,6 +18,13 @@ class ApplicationController < ActionController::Base
   # Set by the page. Without it, "today" would be the server's, which can already be tomorrow.
   def use_reader_time_zone(&) = Time.use_zone(ActiveSupport::TimeZone[cookies[:time_zone].to_s] || Time.zone, &)
 
+  # The settings page has several forms, and a mistake in one shows the page again with it
+  def show_settings(phone: current_user.phone, service: TextService.current, status: :ok)
+    @phone = phone
+    @service = service
+    render 'settings/show', status:
+  end
+
   # Only ever for the board's owner
   def invite_props(board)
     { url: invite_url(board.invite_token), until: board.invite_expires_at } if board.invite_expires_at&.future?

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node esbuild.config.mjs",
-    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css ./app/assets/stylesheets/landing.scss:./app/assets/builds/landing-styles.css --no-source-map"
+    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css ./app/assets/stylesheets/landing.scss:./app/assets/builds/landing-styles.css --no-source-map",
+    "test": "vitest run"
   },
   "dependencies": {
     "@rails/actioncable": "^8.1.401",
@@ -15,6 +16,15 @@
     "vue": "^3.5.48"
   },
   "devDependencies": {
-    "unplugin-vue": "^8.1.0"
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^29.1.1",
+    "unplugin-vue": "^8.1.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "vite": {
+      "sass": "$sass"
+    }
   }
 }

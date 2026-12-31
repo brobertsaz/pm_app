@@ -53,4 +53,23 @@ RSpec.describe TrelloDownload do
     expect(described_class.start(board, 'k', 't')).to be true
     expect(TrelloDownloadJob).to have_received(:perform_later).twice
   end
+
+  it 'leaves out one card it cannot get, and carries on' do
+    allow(client).to receive(:card).and_raise(TrelloClient::Missing)
+    described_class.new(board, client).run
+    expect(board.trello_download).to include('state' => 'done', 'missed' => 1)
+  end
+
+  it 'says so when Trello is down, or when something breaks' do
+    allow(client).to receive(:card).and_raise(TrelloClient::Unavailable)
+    described_class.new(board, client).run
+    expect(described_class.progress(board)).to include('state' => 'failed', 'error' => /can't be reached/)
+    allow(client).to receive(:card).and_raise('odd')
+    expect { described_class.new(board, client).run }.to raise_error('odd')
+    expect(described_class.progress(board)).to include('state' => 'failed', 'error' => /Something went wrong/)
+  end
+
+  it 'never writes the key and token to the database' do
+    expect(TrelloDownloadJob.queue_adapter).to be_a ActiveJob::QueueAdapters::AsyncAdapter
+  end
 end

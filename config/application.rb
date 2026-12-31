@@ -23,6 +23,13 @@ module PmApp
 
     config.active_storage.variant_processor = :disabled # pictures are shown as they were uploaded
 
+    # Jobs wait in the app's own database and run inside the web server (config/puma.rb), so there is nothing else to start
+    config.active_job.queue_adapter = :solid_queue
+    config.solid_queue.preserve_finished_jobs = false # they hold what was texted
+
+    # Where links in texts lead. Without a domain there is no address that works from a phone.
+    config.x.url = ENV['DOMAIN'].presence && "https://#{ENV['DOMAIN']}"
+
     # Someone's own install (the Dockerfile sets it): no public page, and the first visitor makes the first account
     config.x.self_hosted = ENV['SELF_HOSTED'].present?
 

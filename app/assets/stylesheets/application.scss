@@ -136,6 +136,20 @@ main:has(.field) {
   input[type="submit"] { width: 100%; height: 44px; border: 0; border-radius: var(--radius-control); background: var(--accent); color: var(--accent-ink); font-weight: 500; cursor: pointer; &:hover { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); } }
 }
 
+main > .settings {
+  display: grid; gap: 20px; max-width: 560px;
+  .panel { display: grid; justify-items: start; gap: 16px; padding: 24px; > form:not(.button_to), > details, > .alert { width: 100%; } }
+  .notice, .alert, h2, .field { margin: 0; }
+  form:not(.button_to) { display: grid; gap: 16px; }
+  fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 10px; font-weight: 500; }
+  .choice { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 400; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  small { display: block; margin-top: 6px; color: var(--muted); font-size: 0.9375rem; }
+  summary { cursor: pointer; font-weight: 500; }
+  ol { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; }
+}
+
 // Movement. Scripted parts live in app/javascript/lib/motion.js
 .carried { position: fixed !important; z-index: 10; top: 0; left: 0; margin: 0; pointer-events: none; list-style: none; box-shadow: var(--shadow-held); will-change: transform; transition: box-shadow 250ms; }
 .carried.landing { box-shadow: none; }

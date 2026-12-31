@@ -10,6 +10,11 @@ Rails.application.routes.draw do
   get 'invites/:token', to: 'invites#show', as: :invite
   post 'invites/:token', to: 'invites#create'
   resource :profile, only: :update
+  resource :settings, only: :show
+  resource :phone, only: %i[create update destroy] do
+    post :confirm
+  end
+  resource :text_service, only: %i[update destroy]
 
   resource :search, only: :show, controller: 'search'
   resource :calendar, only: :show, controller: 'calendar'

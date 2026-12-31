@@ -13,6 +13,8 @@ gem 'puma', '~> 8.0'
 gem 'propshaft'
 # Board downloads
 gem 'rubyzip', '~> 3.1', require: 'zip'
+# Background jobs, kept in PostgreSQL
+gem 'solid_queue', '~> 1.7'
 # Modern JavaScript bundling with esbuild
 gem 'jsbundling-rails'
 # CSS bundling
@@ -49,6 +51,7 @@ end
 
 group :test do
   gem 'capybara'
+  gem 'simplecov', require: false
   gem 'selenium-webdriver'
 end
 

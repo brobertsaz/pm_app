@@ -84,13 +84,24 @@ docker compose exec app bin/rails runner 'User.find_by!(email: "them@example.com
 - **Today**: everything unfinished with a due date, from every board. Tick it off there.
 - **Calendar**: the same across a month. Drag to change a date.
 - **Live updates**: changes show up for everyone looking at the board. They wait while you're dragging, and never replace what you're typing.
+- **Texts**: optional, through your own Twilio account. Hear when you're put on a card, when someone comments on one, and each morning what's due.
 - **Search**: titles, descriptions, comments, checklists and file names, archive included.
 - **Trello import**: see below.
 - **Download**: everything on a board, files included, as a zip.
 
 Each board has one owner, who invites people with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people or delete the board.
 
-Not built yet: email, notifications, phone apps and view-only access.
+Not built yet: email, phone apps and view-only access.
+
+## Turn on texts
+
+Texts go through your own Twilio account, which charges for each one.
+
+1. Make an account at [twilio.com](https://www.twilio.com) and get a phone number.
+2. To text people in the US, get the number approved first. Twilio requires it even for personal use: [register a local number](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc) or [verify a toll-free one](https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding).
+3. Sign in with the first account made on your server, open **Settings**, and enter the Account SID, Auth token and number. The token is stored encrypted and never shown again.
+
+Then everyone adds their own number in **Settings**, confirms it with a code and picks what to hear about. Texts link to the card when the server has a domain.
 
 ## Bring a board from Trello
 
@@ -113,8 +124,12 @@ bin/rails server
 Then open <http://localhost:3000/users/sign_in> and sign in to the demo boards as `demo@example.com` / `demo-password`. (`bin/rails db:seed` adds them if they're missing.) `Procfile.dev` runs the server and rebuilds the JavaScript and CSS as you edit.
 
 ```bash
+npm run build && npm run build:css
 bundle exec rspec
+npm test
 ```
+
+The browser tests in `spec/system` need Chrome and the two builds above. Coverage reports land in `coverage`.
 
 | Where | What |
 | --- | --- |
@@ -122,6 +137,7 @@ bundle exec rspec
 | `app/javascript/components` | The screens, in Vue |
 | `app/javascript/lib/motion.js` | The wobble |
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
+| `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
 | `install`, `compose.yml`, `Dockerfile` | The install |
 
 In development the front page is the public landing page with its waitlist; an install goes straight to setup or sign-in. `OPEN_SIGNUPS=1` lets anyone make an account.

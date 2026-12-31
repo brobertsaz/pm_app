@@ -314,7 +314,7 @@ const archiveCards = (list) => {
 }
 const sort = (list, key) => {
   // Undated cards go last
-  const cards = [...list.cards].sort((a, b) => (a[key] || '9').localeCompare(b[key] || '9', undefined, { numeric: true }))
+  const cards = [...list.cards].sort((a, b) => (a[key] || '9999').localeCompare(b[key] || '9999', undefined, { numeric: true }))
   return changeCards(list, `Sorted ${list.name}`, () => arrange(list, cards))
 }
 const fold = (list, collapsed) => {

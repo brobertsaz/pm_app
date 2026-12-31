@@ -1,0 +1,87 @@
+- content_for :title, 'Settings'
+.settings
+  %h1 Settings
+  - if notice
+    %p.notice{ role: 'status' }= notice
+
+  %section.panel
+    %h2 Texts
+    - if @phone&.persisted? && @phone.confirmed? && @phone.errors.none?
+      %p Sent to <strong>#{@phone.number}</strong>
+      - unless TextService.current
+        %p.muted Nothing is sent right now, because this server isn’t connected to Twilio.
+      = form_with model: @phone, url: phone_path, method: :patch do |f|
+        %fieldset
+          %legend Text me when
+          %label.choice
+            = f.check_box :on_assigned
+            someone puts me on a card
+          %label.choice
+            = f.check_box :on_comment
+            someone comments on a card I’m on
+          %label.choice
+            = f.check_box :on_due
+            something of mine is due that day, in the morning
+        .buttons
+          = f.button 'Save', class: 'btn primary'
+      = button_to 'Remove my number', phone_path, method: :delete, class: 'btn quiet'
+    - elsif !TextService.current
+      %p.muted= current_user.admin? ? 'Connect Twilio below, then add your number here.' : 'Whoever runs this server hasn’t set up texts yet.'
+    - elsif @phone&.persisted? && @phone.errors.none?
+      %p We texted a code to <strong>#{@phone.number}</strong>. It works for ten minutes.
+      = form_with url: confirm_phone_path, method: :post do |f|
+        .field
+          = f.label :code, 'Code'
+          = f.text_field :code, required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 7, class: 'input'
+        .buttons
+          = f.button 'Confirm', class: 'btn primary'
+      .buttons
+        = button_to 'Send a new code', phone_path, params: { phone: { number: @phone.number } }, class: 'btn quiet'
+        = button_to 'Use another number', phone_path, method: :delete, class: 'btn quiet'
+    - else
+      = form_with model: @phone || Phone.new, url: phone_path, method: :post do |f|
+        - if @phone&.errors&.any?
+          %p.alert{ role: 'alert' }= @phone.errors.full_messages.to_sentence
+        .field
+          = f.label :number, 'Your mobile number'
+          = f.telephone_field :number, required: true, autocomplete: 'tel', class: 'input', aria: { describedby: 'number-rule' }
+          %small#number-rule You’ll get texts about your cards. Reply STOP to end them. Your carrier may charge for texts.
+        .buttons
+          = f.button 'Text me a code', class: 'btn primary'
+
+  - if current_user.admin?
+    - service = @service || TextService.new
+    %section.panel
+      %h2 Twilio
+      %p.muted Texts for everyone on this server go through your own Twilio account, which charges for each one.
+      %details{ open: !service.persisted? }
+        %summary How to set it up
+        %ol
+          %li
+            Make an account at
+            = link_to 'twilio.com', 'https://www.twilio.com', target: '_blank', rel: 'noopener'
+            and get a phone number there.
+          %li
+            To text people in the US, Twilio must approve the number first, even for personal use:
+            = link_to 'register a local number', 'https://www.twilio.com/docs/messaging/compliance/a2p-10dlc', target: '_blank', rel: 'noopener'
+            or
+            = succeed '.' do
+              = link_to 'verify a toll-free one', 'https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding', target: '_blank', rel: 'noopener'
+          %li Copy the Account SID and Auth token from the front page of the Twilio console.
+      = form_with model: service, url: text_service_path, method: :patch do |f|
+        - if service.errors.any?
+          %p.alert{ role: 'alert' }= service.errors.full_messages.to_sentence
+        .field
+          = f.label :account_sid, 'Account SID'
+          = f.text_field :account_sid, required: true, autocomplete: 'off', spellcheck: false, class: 'input'
+        .field
+          = f.label :auth_token, 'Auth token'
+          = f.password_field :auth_token, required: !service.persisted?, autocomplete: 'off', class: 'input', placeholder: ('Saved. Type a new one to replace it.' if service.persisted?)
+        .field
+          = f.label :sender, 'Send from'
+          = f.text_field :sender, required: true, autocomplete: 'off', class: 'input', aria: { describedby: 'sender-rule' }
+          %small#sender-rule Your Twilio number, or a messaging service SID
+        .buttons
+          = f.button service.persisted? ? 'Save' : 'Connect Twilio', class: 'btn primary'
+      - if service.persisted?
+        = button_to 'Disconnect Twilio', text_service_path, method: :delete, class: 'btn quiet'

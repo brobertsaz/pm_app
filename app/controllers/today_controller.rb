@@ -6,12 +6,12 @@ class TodayController < ApplicationController
     board_ids = lists.to_h { |list| [list.id, list.board_id] }
 
     shared = Membership.where(board: boards).group(:board_id).having('COUNT(*) > 1').count.keys.to_set
-    # On a board nobody else uses, everything is theirs
-    mine = ->(card) { shared.exclude?(board_ids[card.list_id]) || card.people.include?(current_user) }
+    own = current_user.own_cards.unfinished.ids.to_set
+    mine = ->(card) { own.include?(card.id) }
 
-    due = current_user.cards.due.includes(:people).to_a
+    due = current_user.cards.due.to_a
     waiting = CardBlock.unfinished.where(card: due).group(:card_id).count
-    steps = ChecklistItem.due.where(card: current_user.cards).includes(card: :people)
+    steps = ChecklistItem.due.where(card: current_user.cards).includes(:card)
 
     @props = {
       cards: due.map do |card|

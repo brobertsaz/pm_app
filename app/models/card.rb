@@ -80,6 +80,12 @@ class Card < ApplicationRecord
     end
   end
 
+  # How a text names this card. Plain characters only: one curly quote more than doubles what a text costs.
+  def mention(says: nil)
+    link = "#{Rails.configuration.x.url}/boards/#{list.board_id}?card=#{id}" if Rails.configuration.x.url
+    [%("#{title.truncate(80, omission: '...')}" (#{board.name})#{": #{says.squish.truncate(140, omission: '...')}" if says}), link].compact.join(' ')
+  end
+
   def as_front
     {
       id:, title:, due_on:, repeats:, position:, list_id:,

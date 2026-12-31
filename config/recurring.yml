@@ -1,0 +1,9 @@
+due_texts: &due_texts
+  due_texts:
+    class: DueTextsJob
+    schedule: every 15 minutes # some time zones are a quarter or half hour off
+
+development:
+  <<: *due_texts
+production:
+  <<: *due_texts
