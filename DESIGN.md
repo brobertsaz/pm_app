@@ -154,7 +154,7 @@ components:
 
 # Design System: Wobble
 
-"Wobble" is a stand-in name. The signed-in app still says "PM App".
+"Wobble" is a stand-in name. It is set in ApplicationController.
 
 ## Overview
 
@@ -193,8 +193,8 @@ Warm neutrals and one deep green carry the app; seven pastels of similar lightne
 | Lime (default) | `#3fd21f` | `#dc9be2` | on-tint |
 | Orange | `#ff7a0a` | `#a5b7fb` | on-tint |
 | Strawberry | `#ff2f4f` | `#f3dd72` | on-tint |
-| Grape | `#a32bdc` | `#ffbd78` | surface |
-| Blueberry | `#2f5cff` | `#ffa59e` | surface |
+| Grape | `#c965ff` | `#ffbd78` | on-tint |
+| Blueberry | `#5b97ff` | `#ffa59e` | on-tint |
 
 ### Neutral
 - **Paper, Surface, Sunken**: page; panels, cards and fields; recessed areas and hover.

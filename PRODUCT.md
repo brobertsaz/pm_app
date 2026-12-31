@@ -21,11 +21,11 @@ Used daily on a computer, sometimes on a phone. People arrive with a Trello boar
 ## Capabilities and Constraints
 - Works today: boards, coloured lists, cards, labels, checklists with due dates, comments, files, repeating cards, cards that wait on other cards, archive, search across boards, calendar, Today page, light and dark themes, Trello import, and full board export with files.
 - Not built: inviting people, sharing a board, assigning people to cards, email. Never imply any of these on a public page.
-- Not hosted yet, so public pages collect a waitlist and do not offer sign-up.
+- Not hosted yet, so public pages collect a waitlist, and accounts can only be made when the server runs with OPEN_SIGNUPS=1.
 - Undecided: price, licence, open source, launch date. Public pages say nothing about them.
 
 ## Brand Commitments
-- "Wobble" is a stand-in name, not checked for trademarks. Keep it in one place so it is easy to change. The signed-in app still says "PM App".
+- "Wobble" is a stand-in name, not checked for trademarks. Keep it in one place so it is easy to change.
 - Do not use the names Jello or Jell-O.
 - Trello is named to say what people are leaving and what gets imported. No Trello logo, no suggestion of endorsement.
 

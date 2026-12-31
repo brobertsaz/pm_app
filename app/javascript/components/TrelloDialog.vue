@@ -19,7 +19,7 @@
             <summary>How to get your key and token</summary>
             <ol>
               <li>Open <a href="https://trello.com/power-ups/admin" target="_blank" rel="noopener">Trello’s Power-Up page</a>, signed in as someone who can see this board, and create a new app.</li>
-              <li>Choose <strong>My app doesn’t use Power-up capabilities</strong>. Name it PM App, pick your workspace, and enter your own email and name. Only you will use it.</li>
+              <li>Choose <strong>My app doesn’t use Power-up capabilities</strong>. Name it {{ product }}, pick your workspace, and enter your own email and name. Only you will use it.</li>
               <li>Once it’s created, choose <strong>Trello Auth</strong> in the menu on the left. If you land on OAuth 2.0, skip that page.</li>
               <li>Copy the <strong>API key</strong>, not the secret, and paste it below.</li>
               <li>Choose <strong>Get a token from Trello</strong> below, then <strong>Allow</strong>. Copy the token Trello shows you and paste it in.</li>
@@ -63,7 +63,8 @@ let timer
 
 const count = (n, word) => `${n || 0} ${word}${n === 1 ? '' : 's'}`
 const added = computed(() => `${count(progress.value.files, 'file')} and ${count(progress.value.comments, 'comment')}`)
-const tokenUrl = computed(() => `https://trello.com/1/authorize?${new URLSearchParams({ expiration: '1day', scope: 'read', response_type: 'token', name: 'PM App', key: key.value })}`)
+const product = document.querySelector('meta[name="application-name"]').content
+const tokenUrl = computed(() => `https://trello.com/1/authorize?${new URLSearchParams({ expiration: '1day', scope: 'read', response_type: 'token', name: product, key: key.value })}`)
 
 const watch = () => { timer = setTimeout(refresh, 1500) }
 const refresh = async () => {

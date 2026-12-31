@@ -1,4 +1,4 @@
-# PM App
+# Wobble
 
 Trello-style boards, plus a Today page that gathers due cards from every board.
 Ruby on Rails 8.1 (Ruby 4.0.6), Vue 3.5, PostgreSQL.
@@ -13,6 +13,8 @@ Ruby on Rails 8.1 (Ruby 4.0.6), Vue 3.5, PostgreSQL.
 - **Download** (Board settings): everything on a board as a zip.
 
 Each board belongs to one user. There is no sharing yet.
+
+Visitors can only join a waitlist. To let people make accounts, start the server with `OPEN_SIGNUPS=1`.
 
 ## Setup
 

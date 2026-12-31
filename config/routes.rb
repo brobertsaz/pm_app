@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   authenticated(:user) { root 'today#show', as: :today }
   root 'landing#show'
   post 'waitlist', to: 'landing#join'
+  get 'waitlist', to: redirect('/') # where a mistake in the form leaves you, if you reload or come back
 
   resource :search, only: :show, controller: 'search'
   resource :calendar, only: :show, controller: 'calendar'

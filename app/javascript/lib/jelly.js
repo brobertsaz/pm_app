@@ -7,7 +7,8 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 // One see-through jelly card. 100 CSS pixels are one unit, so the page and the scene share a ruler.
 const PX = 100
 const HALF = new Vector3(2.35, 1.45, 0.46)
-const ROUND = 0.44
+const ROUND = 0.32
+const CLIMB = 0.11
 const BEHIND = -1.5 // where the headline stands
 
 // How the body can bend. Each shape is a weight over the body, moved by its own spring: stretch and shear along
@@ -221,7 +222,7 @@ export function createJelly({ stage, canvas, heading, spot, calm, onLost }) {
   const home = new Vector3()
   const place = new Vector3(), speed = new Vector3()
   const turn = new Vector3(), spin = new Vector3()
-  const rest = new Vector3(-0.3, -0.36, 0.07), lean = new Vector3()
+  const rest = new Vector3(-0.3, -0.34, 0.01), lean = new Vector3()
   const bend = Array.from({ length: SHAPES }, () => new Vector3()), bendSpeed = Array.from({ length: SHAPES }, () => new Vector3())
   let size = 1
   let held = null // { at: the spot on the body, to: where the pointer is }
@@ -328,15 +329,18 @@ export function createJelly({ stage, canvas, heading, spot, calm, onLost }) {
     wordsMap.dispose()
     wordsMap.needsUpdate = true
     const mark = spot.getBoundingClientRect()
-    // It rests over the end of the headline, so you can see straight away that you can see through it.
-    // Its top edge climbs to the right, by about 0.16 for each step across.
+    // It rests over the last word of the headline, so you can see straight away that you can see through it.
+    // Its corner falls in the space before the word, and the bright line along its top falls above the letters.
+    // Its top edge climbs to the right, by about CLIMB for each step across.
     const wrapped = word.left - heading.getBoundingClientRect().left < word.height
-    const middle = wrapped ? mark.left + mark.width / 2 : Math.min(mark.left + mark.width / 2, word.right)
+    const wide = (mark.width / (HALF.x * 2 * PX)) * 0.96
+    const middle = wrapped ? mark.left + mark.width / 2 : Math.min(mark.left + mark.width / 2, word.left - word.height * 0.2 + HALF.x * wide * PX)
     // Where the headline wraps, the letters are too small to read through it, so it only touches them.
-    // Otherwise it covers enough for the bright line along its top to clear the letters.
-    const cover = wrapped ? 0.2 : 1.15
-    const edge = word.bottom - word.height * cover + (word.right - word.height * 0.4 - middle) * 0.16
-    size = Math.min((mark.width / (HALF.x * 2 * PX)) * 0.96, (mark.bottom - edge) / ((HALF.y * 2 + HALF.x * 0.16) * PX))
+    const cover = wrapped ? 0.2 : 1.17
+    const over = word.bottom - word.height * cover + (word.right - word.height * 0.4 - middle) * CLIMB
+    // On a short screen the form comes between them
+    const edge = mark.top > word.bottom + word.height * 1.5 ? mark.top + 24 : over
+    size = Math.min(wide, (mark.bottom - edge) / ((HALF.y * 2 + HALF.x * CLIMB) * PX))
     // The renderer thins a smaller body, so its colour has to gather sooner to look the same
     body.material.attenuationDistance = 0.52 * size
     const before = home.clone()
@@ -389,8 +393,7 @@ export function createJelly({ stage, canvas, heading, spot, calm, onLost }) {
   }
   if (!calm) {
     canvas.addEventListener('pointerdown', onDown)
-    // A finger on the jelly moves the jelly. Anywhere else it still scrolls the page.
-    canvas.addEventListener('touchstart', (event) => { if (event.touches.length === 1 && touch(event.touches[0])) event.preventDefault() }, { passive: false })
+    // The canvas has touch-action: pan-y. A finger moving up or down scrolls the page, and any other way takes the jelly along.
     stage.addEventListener('pointermove', onMove)
     canvas.addEventListener('pointerup', onUp)
     canvas.addEventListener('pointercancel', onUp)
@@ -408,11 +411,8 @@ export function createJelly({ stage, canvas, heading, spot, calm, onLost }) {
   turn.copy(rest)
   place.copy(home)
   if (!calm) {
-    // Dropped in from above
-    place.y += 7
-    speed.y = -9
-    turn.z += 0.5
-    pushAt(new Vector3(-HALF.x, -HALF.y, 0), new Vector3(0, 3, 0))
+    // The flat card that held its place comes alive where it is
+    pushAt(new Vector3(HALF.x * 0.6, HALF.y * 0.6, HALF.z), new Vector3(-2, 5, 4))
   }
   settleShape()
   new ResizeObserver(() => { layout(); settleShape(); draw(); wake() }).observe(stage)

@@ -1,10 +1,12 @@
 :ruby
   flavours = [%w[lime Lime], %w[orange Orange], %w[berry Strawberry], %w[grape Grape], %w[blue Blueberry]]
+  # Title, days from today, label. The same made-up move as in the Today picture.
   lists = [
-    ['To do', 'blue', [['Book the van', 'Today', 'soon', ['Do first', 'rose']], ['Measure the sofa. Again.', 'Friday'], ['Send everyone the new address']]],
-    ['Doing', 'violet', [['Pack the kitchen', '2 days late', 'late', ['Fragile', 'yellow']], ['Find the cat']]],
-    ['Done', 'green', [['Sign the lease', 'Dec 18', 'finished'], ['Leave Trello', 'Today', 'finished']]]
+    ['To do', 'blue', [['Pack the kitchen', -2, %w[Fragile yellow]], ['Book the van', 0, ['Do first', 'rose']], ['Measure the sofa. Again.', 2]]],
+    ['Doing', 'violet', [['Send everyone the new address'], ['Find the cat']]],
+    ['Done', 'green', [['Sign the lease', -12], ['Leave Trello', 0]]]
   ]
+  due = ->(days) { days.negative? ? ["#{pluralize(-days, 'day')} late", 'late'] : days.zero? ? %w[Today soon] : [(Date.current + days).strftime('%A'), nil] }
   extras = [
     ['Repeats', 'teal', 'Finish the weekly bins and next week’s card is already waiting.'],
     ['Waiting on', 'orange', 'Say which card has to finish first, and see at a glance what’s stuck.'],
@@ -13,7 +15,7 @@
   ]
 
 %header.hero#top{ data: { hero: true, flavour: 'lime' } }
-  %canvas{ aria: { hidden: true } }
+  %canvas{ aria: { hidden: 'true' } }
   .bar
     %a.name{ href: '#top' }= product_name
     = link_to 'Sign in', new_user_session_path
@@ -23,7 +25,7 @@
   .pitch
     %p Boards, lists and cards that wobble when you move them, and one page for what’s due today.
     = render 'join', at: 'top'
-  .spot{ aria: { hidden: true } }
+  .spot{ aria: { hidden: 'true' } }
     .still-card
       %b Do first
       %strong Book the van
@@ -36,38 +38,58 @@
         %span= label
 
 %main
-  %section.play
-    .words
+  %section.play#play
+    .words.moving
       %h2 Every card moves like that
       %p Drag one somewhere. The ones around it feel it too.
+    .words.calm
+      %h2 Try moving a card
+      %p Drag one somewhere. It stays steady, because you’ve asked your device for less motion.
+    %p.keys#demo-keys Arrow keys move the card you’re on.
     .demo{ role: 'group', aria: { label: 'A board to play with. Nothing here is saved.' } }
       - lists.each do |name, color, cards|
-        %section.demo-list{ class: "tint-#{color}" }
+        %section.demo-list{ class: "tint-#{color}", data: { name:, done: name == 'Done' } }
           %h3
             = name
             %span{ data: { count: true } }= cards.size
           %ul
-            - cards.each do |title, due, tone, label|
-              %li.demo-card
+            - cards.each do |title, days, label|
+              %li.demo-card{ tabindex: 0, aria: { describedby: 'demo-keys' } }
                 - if label
                   %b{ class: "tint-#{label[1]}" }= label[0]
                 %span= title
-                - if due
-                  %small.due-chip{ class: tone }= due
+                - if days
+                  - text, tone = due[days]
+                  - day = (Date.current + days).strftime('%b %-d')
+                  %small.due-chip{ class: (name == 'Done' ? 'finished' : tone), data: { text:, tone:, day: } }= name == 'Done' ? day : text
+    %p.visually-hidden{ role: 'status', data: { moved: true } }
 
   %section.bring
     .words
-      %h2 Bring one file. Keep your board.
-      %p Trello lets you export any board as a file. Drop it in here and this is what turns up.
-    %ul.comes
-      %li Every list, in order, in its own colour
-      %li Every card, even the ones you archived
-      %li Labels, due dates and checklists
-      %li Comments, with the name of who wrote them
-      %li Pictures, files and older comments, once you connect your Trello key
-    .changes
-      %h3 What changes on the way
-      %p People turn into names on the card. Due times become due days. Power-Ups and automations stay behind.
+      %h2 Moving a board takes two steps
+      %p The first is quick. The second takes a few minutes on Trello’s site, and we walk you through it.
+      = image_tag 'landing-import.webp', alt: 'A made-up card after coming over from Trello, with its label, due date, description, the names of the people on it, and its checklist', width: 1120, height: 1240, loading: 'lazy'
+    .steps
+      %h3 1. Export the board from Trello
+      %p You get one file per board. Give it to #{product_name}, and this comes across:
+      %ul.comes
+        %li Every list, in order
+        %li Every card, even the ones you archived
+        %li Labels, due dates and checklists
+        %li Recent comments, with who wrote them
+      %h3 2. Connect your Trello account
+      %p This is the fiddly bit. You fill in a form on Trello’s site to get a key, then let #{product_name} read your boards for a day. It’s worth it if you want:
+      %ul.comes
+        %li Your pictures and files
+        %li Older comments
+      .changes
+        %h3 What changes on the way
+        %ul
+          %li Cards you marked complete move to Done.
+          %li Several checklists on one card become one, and each step says which it came from.
+          %li People become names in the card’s description.
+          %li Due times become due days.
+          %li Power-Ups and automations stay behind.
 
   %section.today
     .words

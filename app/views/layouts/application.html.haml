@@ -3,7 +3,10 @@
   %head
     %meta{ charset: 'utf-8' }
     %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1' }
-    %title= content_for(:title) ? "#{content_for(:title)} | PM App" : 'PM App'
+    %title= content_for(:title) ? "#{content_for(:title)} | #{product_name}" : product_name
+    %meta{ name: 'application-name', content: product_name }
+    %link{ rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' }
+    %link{ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
     %meta{ name: 'description', content: 'Boards for your projects, and one page for what is due today.' }
     -# Set before the first paint so a dark page never flashes light
     :javascript
@@ -21,7 +24,7 @@
     - if user_signed_in?
       %header.topbar
         .topbar-inner
-          = link_to 'PM App', root_path, class: 'brand'
+          = link_to product_name, root_path, class: 'brand'
           %nav.places{ aria: { label: 'Main' } }
             = link_to 'Today', root_path, aria: { current: ('page' if controller_name == 'today') }
             = link_to 'Calendar', calendar_path, aria: { current: ('page' if controller_name == 'calendar') }
@@ -37,7 +40,7 @@
       %main{ class: ('guest' unless user_signed_in?) }
         - unless user_signed_in?
           .guest-brand
-            PM App
+            = product_name
             %span Boards for your projects, and one page for what is due today.
         - if notice && !user_signed_in?
           %p.notice{ role: 'status' }= notice
