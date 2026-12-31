@@ -14,7 +14,7 @@
       function applyTheme() {
         const mode = localStorage.getItem('theme')
         document.documentElement.dataset.theme = ['light', 'dark'].includes(mode) ? mode : computerIsDark.matches ? 'dark' : 'light'
-        document.documentElement.dataset.flavour = localStorage.getItem('flavour') || 'lime'
+        document.documentElement.dataset.flavour = localStorage.getItem('flavour') || 'plain'
       }
       applyTheme()
       computerIsDark.addEventListener('change', applyTheme)
@@ -49,13 +49,14 @@
                     = name
               %fieldset
                 %legend Flavour
-                - %w[lime orange berry grape blue].each do |flavour|
+                - %w[plain lime orange berry grape blue].each do |flavour|
                   %label{ class: "flavour-#{flavour}" }
                     %input{ type: 'radio', name: 'flavour', value: flavour }
                     = flavour.capitalize
                     %i.swatch
-            = link_to 'Settings', settings_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'settings') }
-            = button_to 'Sign out', destroy_user_session_path, method: :delete, class: 'btn quiet'
+            = link_to 'Account', account_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'accounts') }
+            - if current_user.admin?
+              = link_to 'Settings', settings_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'settings') }
     - if content_for?(:full)
       = yield
     - else

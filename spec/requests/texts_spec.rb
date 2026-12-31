@@ -20,7 +20,7 @@ RSpec.describe 'Texts' do
       connect_twilio
       sign_in_as member
       get '/settings'
-      expect(page).not_to include 'Twilio'
+      expect(response).to redirect_to '/account'
       patch '/text_service', params: { text_service: keys }
       expect(response).to have_http_status(:not_found)
       delete '/text_service'
@@ -128,7 +128,7 @@ RSpec.describe 'Texts' do
       TextService.current.destroy!
       add
       expect(Phone.count).to eq 0
-      get '/settings'
+      get '/account'
       expect(page).to include 'hasn’t set up texts yet'
     end
   end

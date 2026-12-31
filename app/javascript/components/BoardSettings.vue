@@ -19,6 +19,19 @@
         </ul>
       </div>
 
+      <div v-if="board.slack">
+        <h3>Slack</h3>
+        <template v-if="board.slack.channel">
+          <p>New cards are posted to <strong>#{{ board.slack.channel }}</strong></p>
+          <button class="btn" @click="stopPosting">Stop posting</button>
+        </template>
+        <form v-else class="slack" @submit.prevent="startPosting">
+          <label>Post new cards to a channel <input v-model="channel" class="input" placeholder="#projects" autocomplete="off" required></label>
+          <button class="btn" :disabled="posting">Start posting</button>
+          <p class="muted">Everyone in the channel can read their titles.</p>
+        </form>
+      </div>
+
       <div>
         <h3>Keep a copy</h3>
         <p class="muted">Every card, comment and file, archived ones too, in one zip. A board with many files takes a moment to start.</p>
@@ -61,6 +74,21 @@ const update = (changes) => attempt(async () => {
   Object.assign(props.board, changes)
 })
 
+const channel = ref('')
+const posting = ref(false)
+const startPosting = async () => {
+  posting.value = true
+  await attempt(async () => {
+    props.board.slack = await api('PATCH', `${url}/slack_channel`, { channel: channel.value })
+    channel.value = ''
+  })
+  posting.value = false
+}
+const stopPosting = () => attempt(async () => {
+  await api('DELETE', `${url}/slack_channel`)
+  props.board.slack = { channel: null }
+})
+
 const saveName = () => {
   const value = name.value.trim()
   if (value && value !== props.board.name) return update({ name: value })
@@ -91,6 +119,7 @@ label .input { margin-top: 4px; font-weight: 400; }
 .body > label { font-weight: 500; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 h3 { margin-bottom: 8px; }
+.slack { display: grid; justify-items: start; gap: 8px; }
 li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
 li .input { flex: 1 1 140px; }
 .delete { display: flex; flex-wrap: wrap; gap: 8px; }

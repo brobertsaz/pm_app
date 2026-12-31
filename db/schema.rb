@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -73,6 +73,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
     t.date "target_on"
     t.datetime "target_set_at"
     t.datetime "progress_from", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.string "slack_channel"
+    t.string "slack_channel_name"
     t.index ["invite_token"], name: "index_boards_on_invite_token", unique: true
     t.index ["user_id"], name: "index_boards_on_user_id"
   end
@@ -193,6 +195,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_phones_on_user_id", unique: true
+  end
+
+  create_table "slack_services", force: :cascade do |t|
+    t.boolean "only", default: true, null: false
+    t.text "token", null: false
+    t.string "team", null: false
+    t.string "url", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["only"], name: "index_slack_services_on_only", unique: true
   end
 
   create_table "solid_queue_batch_executions", force: :cascade do |t|
@@ -371,9 +383,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
     t.string "name"
     t.boolean "admin", default: false, null: false
     t.string "email_about", default: [], null: false, array: true
-    t.string "text_about", default: ["assigned", "comment", "due"], null: false, array: true
+    t.string "text_about", default: ["assigned", "mention", "comment", "due"], null: false, array: true
     t.string "time_zone"
     t.date "due_notified_on"
+    t.string "slack_about", default: [], null: false, array: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

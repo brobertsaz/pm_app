@@ -4,33 +4,35 @@ module Notifiable
 
   EVENTS = {
     'assigned' => 'Someone puts me on a card',
+    'mention' => 'Someone mentions me in a comment',
     'comment' => 'Someone comments on a card I’m on',
     'due' => 'Something of mine is due today'
   }.freeze
-  CHANNELS = %w[email text].freeze
+  CHANNELS = %w[email text slack].freeze
   # On the day itself, once they're likely to be up. Later than this it is old news.
   DUE_HOURS = (8..11)
 
   included do
-    normalizes :email_about, :text_about, with: ->(events) { events & EVENTS.keys }
+    normalizes :email_about, :text_about, :slack_about, with: ->(events) { events & EVENTS.keys }
 
     scope :hearing_what_is_due, -> {
-      left_joins(:phone).where("'due' = ANY(users.email_about) OR ('due' = ANY(users.text_about) AND phones.confirmed_at IS NOT NULL)")
+      left_joins(:phone).where("'due' = ANY(users.email_about) OR 'due' = ANY(users.slack_about) OR ('due' = ANY(users.text_about) AND phones.confirmed_at IS NOT NULL)")
     }
   end
 
   # The ways that would reach them now
   def open_channels
-    { 'email' => MailService.current, 'text' => TextService.current && phone&.confirmed? }.compact_blank.keys
+    { 'email' => MailService.current, 'text' => TextService.current && phone&.confirmed?, 'slack' => SlackService.current }.compact_blank.keys
   end
 
-  def hears?(channel, event) = self[:"#{channel}_about"].include?(event.to_s)
+  def hears?(channel, *events) = self[:"#{channel}_about"].intersect?(events.map(&:to_s))
 
-  # A text says it all in one line. An email has a subject, and links to the card.
-  def notify(event, text:, subject:, body:, card: nil)
-    ways = open_channels.select { |channel| hears?(channel, event) }
+  # One message, for any of these events they asked about. A text says it all in one line; the others link to the card.
+  def notify(*events, text:, subject:, body:, card: nil)
+    ways = open_channels.select { |channel| hears?(channel, *events) }
     phone.tell(text) if ways.include?('text')
     NoticeEmailJob.perform_later(self, subject, body, card) if ways.include?('email')
+    SlackNoticeJob.perform_later(self, body, card) if ways.include?('slack')
   end
 
   # Once a day, however often it is called

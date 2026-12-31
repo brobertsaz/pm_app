@@ -129,9 +129,12 @@
         <section>
           <h3>Comments</h3>
           <form class="inline" @submit.prevent="addComment">
-            <textarea v-model="comment" class="input" rows="1" placeholder="Write a comment" aria-label="New comment"></textarea>
+            <textarea ref="commentBox" v-model="comment" class="input" rows="1" :placeholder="board.people.length > 1 ? 'Write a comment, or @ to mention someone' : 'Write a comment'" aria-label="New comment" @input="lookBack" @click="lookBack" @keyup="lookBack"></textarea>
             <button class="btn" :disabled="!comment.trim()">Post</button>
           </form>
+          <div v-if="mentionable.length" class="mentions" role="group" aria-label="Mention someone">
+            <button v-for="person in mentionable" :key="person.id" type="button" class="btn" @click="mention(person)">{{ person.name }}</button>
+          </div>
           <ul>
             <li v-for="c in details.comment_list" :key="c.id" class="comment">
               <p class="muted">{{ c.author }}, {{ when(c.created_at) }} <button v-if="c.user_id === board.me && confirming !== c" class="icon-btn" aria-label="Delete comment" @click="confirming = c"><Icon name="close" /></button></p>
@@ -148,7 +151,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import api from '../lib/api'
 import { showToast } from '../lib/toast'
 import ColorPicker from './ColorPicker.vue'
@@ -314,9 +317,26 @@ const removeBlocker = (blocker) => changeBlockers('DELETE', `/${blocker.id}`)
 const removeFile = removeFrom('file_list', 'files')
 const removeComment = removeFrom('comment_list', 'comments')
 
+// Typing @ and the start of a name offers the people it could be
+const commentBox = ref(null)
+const written = ref('') // what comes before the cursor
+const lookBack = ({ target }) => { written.value = target.value.slice(0, target.selectionStart) }
+const mentionable = computed(() => {
+  const typed = /(?:^|\s)@([^\n@]*)$/.exec(written.value)?.[1].toLowerCase()
+  return typed === undefined ? [] : props.board.people.filter((p) => p.id !== props.board.me && p.name.toLowerCase().startsWith(typed))
+})
+const mention = async (person) => {
+  const rest = comment.value.slice(written.value.length)
+  written.value = `${written.value.slice(0, written.value.lastIndexOf('@'))}@${person.name} `
+  comment.value = written.value + rest
+  await nextTick()
+  commentBox.value.focus()
+  commentBox.value.setSelectionRange(written.value.length, written.value.length)
+}
+
 const addComment = () => attempt(async () => {
   details.value.comment_list.unshift(await api('POST', `${url}/comments`, { comment: { body: comment.value.trim() } }))
-  comment.value = ''
+  comment.value = written.value = ''
   recount()
 })
 
@@ -389,6 +409,7 @@ h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spaci
 .upload { position: relative; }
 .upload.busy { opacity: 0.6; }
 .upload:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mentions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .comment { padding-top: 12px; }
 .comment .muted { display: flex; align-items: center; font-size: 0.875rem; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; }

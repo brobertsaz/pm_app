@@ -10,6 +10,7 @@ RSpec.describe 'Other pages in a browser' do
     fill_in 'text_service[sender]', with: '+15550001111'
     click_on 'Connect Twilio'
     expect(page).to have_text('Twilio is connected')
+    click_on 'Account'
     fill_in 'Your mobile number', with: '(480) 555-1234'
     click_on 'Text me a code'
     expect(page).to have_text('We texted a code to +14805551234')
@@ -19,7 +20,7 @@ RSpec.describe 'Other pages in a browser' do
     within(first('.settings section, .settings .panel')) { click_on 'Save' }
     expect(page).to have_text('Saved.') # or the box would be looked at before it was saved
     expect(page).to have_unchecked_field('notify_text_comment').and have_field('notify_email_comment', disabled: true)
-    expect(owner.reload.text_about).to eq %w[assigned due]
+    expect(owner.reload.text_about).to eq %w[assigned mention due]
   end
 
   it 'connects email, invites someone with it and lets them reset a password' do
@@ -75,7 +76,7 @@ RSpec.describe 'Other pages in a browser' do
     computer = look.call.first
     other = computer == 'dark' ? 'Light' : 'Dark'
     click_on 'Theme'
-    expect(page).to have_checked_field('Match my computer').and have_checked_field('Lime')
+    expect(page).to have_checked_field('Match my computer').and have_checked_field('Plain')
     choose other
     choose 'Berry'
     expect(look.call).to eq [other.downcase, 'berry']

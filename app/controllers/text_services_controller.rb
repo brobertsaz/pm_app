@@ -12,7 +12,7 @@ class TextServicesController < ApplicationController
 
     service.check!
     service.save!
-    redirect_to settings_path, notice: 'Twilio is connected. Add your own number to try it.'
+    redirect_to settings_path, notice: 'Twilio is connected. Add your own number under Account to try it.'
   rescue TwilioClient::Refused
     service.errors.add(:base, 'Twilio didn’t accept that Account SID and Auth token. Copy both again from the Twilio console.')
     show_settings(service:, status: :unprocessable_content)

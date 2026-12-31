@@ -8,8 +8,10 @@ Rails.application.routes.draw do
   get 'invites/:token', to: 'invites#show', as: :invite
   post 'invites/:token', to: 'invites#create'
   resource :profile, only: :update
+  resource :account, only: :show
   resource :settings, only: :show
   resource :notifications, only: :update
+  resource :slack_service, only: %i[update destroy]
   resource :phone, only: %i[create destroy] do
     post :confirm
   end
@@ -28,6 +30,7 @@ Rails.application.routes.draw do
     get :export, on: :member
     resources :lists, only: :create
     resources :labels, only: :create
+    resource :slack_channel, only: %i[update destroy], controller: 'board_slack_channels'
     resource :invite, only: %i[create destroy], controller: 'board_invites' do
       post :email
     end

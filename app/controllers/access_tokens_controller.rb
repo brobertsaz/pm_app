@@ -3,11 +3,11 @@ class AccessTokensController < ApplicationController
   def create
     access_token = current_user.access_tokens.new(params.expect(access_token: [:name]))
     response.headers['Cache-Control'] = 'no-store'
-    show_settings(access_token:, status: access_token.save ? :created : :unprocessable_content)
+    show_account(access_token:, status: access_token.save ? :created : :unprocessable_content)
   end
 
   def destroy
     current_user.access_tokens.find(params[:id]).destroy!
-    redirect_to settings_path, notice: 'Removed. That token no longer works.'
+    redirect_to account_path, notice: 'Removed. That token no longer works.'
   end
 end

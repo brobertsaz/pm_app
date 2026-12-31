@@ -26,7 +26,7 @@ RSpec.describe 'AI tools' do
       made = owner.access_tokens.sole
       expect(made.name).to eq 'My laptop'
       expect(made.attributes.values.map(&:to_s)).not_to include(a_string_including(secret))
-      get '/settings'
+      get '/account'
       expect(response.body).to include('My laptop', 'Not used yet')
       expect(response.body).not_to include secret
 
@@ -36,7 +36,7 @@ RSpec.describe 'AI tools' do
 
       sign_in owner
       delete "/access_tokens/#{made.id}"
-      expect(response).to redirect_to '/settings'
+      expect(response).to redirect_to '/account'
       rpc('tools/list', secret:)
       expect(response).to have_http_status(:unauthorized)
     end

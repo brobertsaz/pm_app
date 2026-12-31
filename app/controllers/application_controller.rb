@@ -18,12 +18,17 @@ class ApplicationController < ActionController::Base
   # Set by the page. Without it, "today" would be the server's, which can already be tomorrow.
   def use_reader_time_zone(&) = Time.use_zone(ActiveSupport::TimeZone[cookies[:time_zone].to_s] || Time.zone, &)
 
-  # The settings page has several forms, and a mistake in one shows the page again with it
-  def show_settings(phone: current_user.phone, service: TextService.current, mail: MailService.current, access_token: AccessToken.new, status: :ok)
+  # These pages have several forms, and a mistake in one shows the page again with it
+  def show_account(phone: current_user.phone, access_token: AccessToken.new, status: :ok)
     @phone = phone
+    @access_token = access_token
+    render 'accounts/show', status:
+  end
+
+  def show_settings(service: TextService.current, mail: MailService.current, slack: SlackService.current, status: :ok)
     @service = service
     @mail = mail
-    @access_token = access_token
+    @slack = slack
     render 'settings/show', status:
   end
 
