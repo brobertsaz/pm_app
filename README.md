@@ -128,6 +128,6 @@ In development the front page is the public landing page with its waitlist; an i
 
 ## Licence
 
-None chosen yet, which means all rights are reserved for now.
+[GNU AGPL, version 3](LICENSE). Use it, change it and run it for your team for free. If you let other people use a changed version, even just over the internet, you have to offer them its source under the same licence.
 
 Wobble isn't made or endorsed by Trello or Atlassian.

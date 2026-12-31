@@ -22,7 +22,8 @@ Used daily on a computer, sometimes on a phone. People arrive with a Trello boar
 - Works today: boards, coloured lists, cards, labels, checklists with due dates, comments, files, repeating cards, cards that wait on other cards, archive, search across boards, calendar, Today page, light and dark themes, Trello import, full board export with files, board invites by link, assigning people to cards, and live updates while people look at the same board. Anyone can run their own copy with `./install`; its first visitor makes the first account. The person who makes a board owns it: only they can invite, remove people or delete it.
 - Not built: email, notifications, view-only access. Never imply any of these on a public page.
 - Not hosted yet, so public pages collect a waitlist, and accounts can only be made through a board's invite link, as the first one of a new install, or when the server runs with OPEN_SIGNUPS=1.
-- Undecided: price, licence, open source, launch date. Public pages say nothing about them.
+- Licensed under the GNU AGPL, version 3. The repository isn't public yet.
+- Undecided: price, launch date. Public pages say nothing about them.
 
 ## Brand Commitments
 - "Wobble" is a stand-in name, not checked for trademarks. Keep it in one place so it is easy to change.
