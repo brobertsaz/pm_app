@@ -42,12 +42,12 @@ export function show(component, props, options = {}) {
 
 let id = 100
 export const card = (title, more = {}) => ({
-  id: ++id, title, due_on: null, repeats: null, archived: false, described: false, label_ids: [], person_ids: [], blocker_ids: [],
+  id: ++id, title, due_on: null, repeats: null, points: null, archived: false, described: false, label_ids: [], person_ids: [], blocker_ids: [],
   checklist: 0, checked: 0, comments: 0, files: 0, ...more
 })
 export const details = (from, more = {}) => ({ ...from, description: '', checklist_items: [], comment_list: [], file_list: [], blockers: [], ...more })
 export const list = (name, cards = [], more = {}) => ({ id: ++id, name, color: 'blue', done: false, collapsed: false, cards, ...more })
 // Reactive, as the board page hands it to its dialogs
 export const board = (lists, more = {}) => reactive({
-  id: 1, name: 'Kitchen', color: 'green', me: 1, owner_id: 1, people: [{ id: 1, name: 'Olive Oak' }], labels: [], lists, invite: null, trello: null, ...more
+  id: 1, name: 'Kitchen', color: 'green', me: 1, owner_id: 1, people: [{ id: 1, name: 'Olive Oak' }], labels: [], lists, invite: null, trello: null, uses_points: false, ...more
 })

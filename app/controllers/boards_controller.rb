@@ -43,6 +43,10 @@ class BoardsController < ApplicationController
     }
   end
 
+  def progress
+    render json: Progress.new(@board).as_props
+  end
+
   def export
     file = BoardExport.new(@board).to_file
     send_file_headers! filename: "#{@board.name} #{Date.current}.zip", type: 'application/zip'
@@ -59,5 +63,5 @@ class BoardsController < ApplicationController
 
   def set_board = @board = live(current_user.boards.find(params[:id]))
 
-  def board_params = params.expect(board: %i[name color])
+  def board_params = params.expect(board: %i[name color uses_points target_on])
 end

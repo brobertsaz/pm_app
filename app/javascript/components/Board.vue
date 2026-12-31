@@ -5,6 +5,7 @@
       <button v-if="board.trello && (board.trello.state !== 'done' || board.trello.missed)" class="btn" @click="panel = 'trello'">Files from Trello</button>
       <button class="btn" @click="panel = 'people'"><People v-if="shared" :people="board.people" />{{ shared ? 'People' : 'Invite' }}</button>
       <button class="btn" :aria-expanded="filtering" @click="toggleFilter">Filter</button>
+      <button class="btn" @click="panel = 'progress'">Progress</button>
       <button class="btn" @click="panel = 'settings'">Board settings</button>
       <button class="btn" @click="panel = 'archive'">Archive</button>
     </header>
@@ -40,6 +41,7 @@
           <input v-if="renaming === list.id" class="input" :value="list.name" maxlength="80" aria-label="List name" @vue:mounted="({ el }) => el.select()" @keydown.enter="$event.target.blur()" @keydown.esc="renaming = null" @blur="renameList(list, $event.target.value)">
           <h2 v-else title="Drag to reorder" @click="renaming = list.id">{{ list.name }}</h2>
           <span class="muted" :aria-label="`${shown(list).length} cards`">{{ shown(list).length }}</span>
+          <span v-if="board.uses_points" class="muted points">{{ pointsOf(shown(list)) }} pts</span>
           <Menu :label="`${list.name} list options`">
             <button @click="renaming = list.id">Rename</button>
             <button :disabled="index === 0" @click="moveList(index, index - 1)">Move left</button>
@@ -61,8 +63,9 @@
               <span v-for="label in labelsOf(card)" :key="label.id" :class="`tint-${label.color}`">{{ label.name }}</span>
             </div>
             <a :href="`?card=${card.id}`" draggable="false" @click.prevent="openCard(card.id)">{{ card.title }}</a>
-            <p v-if="card.due_on || card.person_ids.length || waitingOn(card) || card.described || card.checklist || card.comments || card.files" class="facts">
+            <p v-if="card.due_on || card.person_ids.length || waitingOn(card) || card.described || card.checklist || card.comments || card.files || estimated(card)" class="facts">
               <span v-if="card.due_on" class="due-chip" :class="dueTone(card.due_on, list.done)"><Icon v-if="list.done" name="check" />{{ dueLabel(card.due_on, list.done) }}</span>
+              <span v-if="estimated(card)">{{ card.points }} {{ card.points === 1 ? 'pt' : 'pts' }}</span>
               <span v-if="card.repeats" title="Repeats"><Icon name="repeat" /><span class="visually-hidden">Repeats</span></span>
               <span v-if="waitingOn(card) && !list.done"><Icon name="wait" />Waiting on {{ waitingOn(card) }}</span>
               <span v-if="card.described" title="Has a description"><Icon name="text" /><span class="visually-hidden">Has a description</span></span>
@@ -93,6 +96,7 @@
     <BoardSettings v-if="panel === 'settings'" :board="board" @close="panel = null" />
     <PeopleDialog v-if="panel === 'people'" :board="board" @close="panel = null" />
     <ArchiveDialog v-if="panel === 'archive'" :board-id="board.id" @restored="reload" @open="openArchived" @close="panel = null" />
+    <ProgressDialog v-if="panel === 'progress'" :board="board" @open="openArchived" @close="panel = null" />
     <Modal v-if="gathering" label="Move cards" @close="gathering = null">
       <form class="gather" @submit.prevent="moveCards(gathering, listById(Number($event.target.elements.to.value)))">
         <h2>Move {{ count(shown(gathering)) }} from {{ gathering.name }}</h2>
@@ -122,6 +126,7 @@ import Menu from './Menu.vue'
 import Modal from './Modal.vue'
 import People from './People.vue'
 import PeopleDialog from './PeopleDialog.vue'
+import ProgressDialog from './ProgressDialog.vue'
 import Toast from './Toast.vue'
 import TrelloDialog from './TrelloDialog.vue'
 
@@ -156,6 +161,9 @@ const shared = computed(() => board.value.people.length > 1)
 const peopleOn = (card) => board.value.people.filter((p) => card.person_ids.includes(p.id))
 const listById = (id) => board.value.lists.find((l) => l.id === id)
 const count = (cards) => `${cards.length} ${cards.length === 1 ? 'card' : 'cards'}`
+
+const estimated = (card) => board.value.uses_points && card.points !== null
+const pointsOf = (cards) => cards.reduce((sum, c) => sum + (c.points || 0), 0)
 
 // How many unfinished cards this one is waiting for
 const unfinished = computed(() => new Set(board.value.lists.filter((l) => !l.done).flatMap((l) => l.cards.map((c) => c.id))))
@@ -570,6 +578,7 @@ h1 { flex: 1; font-size: 1.5rem; }
 .list-head > .muted, .unfold .muted, .list-head :deep(summary) { color: inherit; }
 .list-head :deep(.items) { color: var(--ink); }
 .list-head :deep(summary svg) { stroke-width: 3; }
+.points { white-space: nowrap; }
 .list-color { padding: 8px; }
 .list-head h2 { flex: 1; font-size: 1rem; cursor: grab; }
 .cards { display: flex; flex-direction: column; gap: 8px; min-height: 12px; padding: 8px 8px 4px; overflow: hidden auto; }

@@ -23,6 +23,7 @@ class TrelloImport
       add_labels
       add_lists
       add_cards
+      @board.cards.update_all(entered_list_at: nil) # they got there some time before, and the file doesn't say when
       @board
     end
   end

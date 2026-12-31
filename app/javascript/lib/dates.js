@@ -10,10 +10,12 @@ export function toDay(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export function daysUntil(day) {
+export function daysBetween(from, to) {
   // Rounded because a daylight-saving change makes one day 23 or 25 hours
-  return Math.round((parseDay(day) - parseDay(toDay(new Date()))) / 86400000)
+  return Math.round((parseDay(to) - parseDay(from)) / 86400000)
 }
+
+export const daysUntil = (day) => daysBetween(toDay(new Date()), day)
 
 export function formatDay(day) {
   const date = parseDay(day)

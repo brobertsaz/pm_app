@@ -31,7 +31,7 @@ RSpec.describe 'AI tools' do
       expect(response.body).not_to include secret
 
       sign_out owner
-      expect(rpc('tools/list', secret:)['result']['tools'].size).to eq 5
+      expect(rpc('tools/list', secret:)['result']['tools'].size).to eq 6
       expect(made.reload.last_used_at).to be_present
 
       sign_in owner
@@ -128,6 +128,13 @@ RSpec.describe 'AI tools' do
       )
     end
 
+    it 'says how a board is getting on' do
+      board.update!(uses_points: true)
+      card.update!(points: 5)
+      expect(ask('get_progress', { board_id: board.id })).to include('board' => 'Kitchen', 'total' => 5, 'left' => 5, 'finish_on' => nil)
+      expect(ask('get_board', { board_id: board.id })['lists'][0]['cards'].sole['points']).to eq 5
+    end
+
     it 'shows what is theirs to do, soonest first' do
       todo.add_card!(title: 'Someday')
       todo.add_card!(title: 'Sooner', due_on: Date.new(2027, 1, 1))
@@ -145,7 +152,7 @@ RSpec.describe 'AI tools' do
       expect(ask('list_boards', secret:)).to eq []
       expect(ask('search_cards', { query: 'cabinets' }, secret:)).to eq []
       expect(ask('my_cards', secret:)['card_count']).to eq 0
-      [['get_board', { board_id: board.id }], ['get_card', { card_id: card.id }]].each do |name, arguments|
+      [['get_board', { board_id: board.id }], ['get_progress', { board_id: board.id }], ['get_card', { card_id: card.id }]].each do |name, arguments|
         refused = result_of(name, arguments, secret:)
         expect(refused['isError']).to be true
         expect(refused.to_s).not_to include 'abinets'

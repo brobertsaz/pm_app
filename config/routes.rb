@@ -23,6 +23,7 @@ Rails.application.routes.draw do
 
   resources :boards, only: %i[index show create update destroy] do
     get :archive, on: :member
+    get :progress, on: :member
     get :export, on: :member
     resources :lists, only: :create
     resources :labels, only: :create

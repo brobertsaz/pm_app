@@ -11,6 +11,9 @@ class Board < ApplicationRecord
   validates :name, presence: true, length: { maximum: 80 }
   validates :color, inclusion: { in: COLORS }
 
+  # The work there is when a target is set is what was agreed to. A new date is a new agreement.
+  before_save { self.target_set_at = target_on && Time.current if target_on_changed? }
+
   # Set by an import, which brings its own lists
   attr_accessor :without_lists
 
@@ -55,7 +58,7 @@ class Board < ApplicationRecord
   def as_props
     active = lists.active.order(:position).includes(cards: Card::FRONT)
     {
-      id:, name:, color:, trello: TrelloDownload.progress(self),
+      id:, name:, color:, uses_points:, trello: TrelloDownload.progress(self),
       labels: labels.order(:id).map(&:as_props),
       owner_id: user_id, people: people.sort_by { |p| [p.display_name.downcase, p.id] }.map { |p| { id: p.id, name: p.display_name } },
       lists: active.map { |list| list.as_props.merge(cards: list.cards.reject(&:archived?).sort_by(&:position).map(&:as_front)) }
