@@ -23,7 +23,7 @@ class Mailer < ActionMailer::Base
       #{card ? board_url(card.board, card: card.id, **server) : today_url(**server)}
 
       --
-      Choose what #{name} emails you about: #{settings_url(**server)}
+      Choose what #{name} emails you about: #{account_url(**server)}
     TEXT
   end
 

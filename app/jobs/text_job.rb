@@ -8,7 +8,7 @@ class TextJob < ActiveJob::Base
   def perform(phone, body)
     TextService.current&.text(phone.number, body)
   rescue TwilioClient::Rejected => error
-    # They replied STOP. Settings then shows no number, which is the truth.
+    # They replied STOP. Account then shows no number, which is the truth.
     return phone.destroy! if error.code == TwilioClient::Rejected::OPTED_OUT
 
     Rails.logger.error "Twilio wouldn't send a text: #{error.code} #{error.message}"

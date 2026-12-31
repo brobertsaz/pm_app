@@ -1,0 +1,118 @@
+- content_for :title, 'Account'
+.settings
+  %h1 Account
+  - if notice
+    %p.notice{ role: 'status' }= notice
+
+  - open = current_user.open_channels
+  %section.panel
+    %h2 Notify me
+    = form_with url: notifications_path, method: :patch do |f|
+      %table.notify
+        %thead
+          %tr
+            %th{ scope: 'col' } When
+            - Notifiable::CHANNELS.each do |channel|
+              %th{ scope: 'col' }= channel.capitalize
+        %tbody
+          - Notifiable::EVENTS.each do |event, label|
+            %tr
+              %th{ scope: 'row' }= label
+              - Notifiable::CHANNELS.each do |channel|
+                - on = open.include?(channel)
+                %td
+                  %label
+                    = check_box_tag "notify[#{channel}][]", event, on && current_user.hears?(channel, event), id: "notify_#{channel}_#{event}", disabled: !on, aria: { label: "#{channel.capitalize}: #{label}" }
+      - open.each do |channel|
+        = hidden_field_tag "notify[#{channel}][]", '', id: nil
+      - unless open.include?('email')
+        %p.muted
+          Email isn’t set up on this server.
+          - if current_user.admin?
+            = link_to 'Set up email', settings_path(anchor: 'email')
+      - unless open.include?('text')
+        %p.muted
+          - if TextService.current
+            To get texts,
+            = succeed '.' do
+              = link_to 'add your mobile number', '#texts'
+          - else
+            Texts aren’t set up on this server.
+            - if current_user.admin?
+              = link_to 'Set up texts', settings_path(anchor: 'twilio')
+      - unless open.include?('slack')
+        %p.muted
+          Slack isn’t set up on this server.
+          - if current_user.admin?
+            = link_to 'Set up Slack', settings_path(anchor: 'slack')
+      - if open.any?
+        .buttons
+          = f.button 'Save', class: 'btn primary'
+
+  %section.panel#texts
+    %h2 Texts
+    - if @phone&.persisted? && @phone.confirmed? && @phone.errors.none?
+      %p Sent to <strong>#{@phone.number}</strong>
+      - unless TextService.current
+        %p.muted Nothing is sent right now, because this server isn’t connected to Twilio.
+      = button_to 'Remove my number', phone_path, method: :delete, class: 'btn quiet'
+    - elsif !TextService.current
+      - if current_user.admin?
+        %p.muted
+          = link_to 'Connect Twilio', settings_path(anchor: 'twilio')
+          first, then add your number here.
+      - else
+        %p.muted Whoever runs this server hasn’t set up texts yet.
+    - elsif @phone&.persisted? && @phone.errors.none?
+      %p We texted a code to <strong>#{@phone.number}</strong>. It works for ten minutes.
+      = form_with url: confirm_phone_path, method: :post do |f|
+        .field
+          = f.label :code, 'Code'
+          = f.text_field :code, required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 7, class: 'input'
+        .buttons
+          = f.button 'Confirm', class: 'btn primary'
+      .buttons
+        = button_to 'Send a new code', phone_path, params: { phone: { number: @phone.number } }, class: 'btn quiet'
+        = button_to 'Use another number', phone_path, method: :delete, class: 'btn quiet'
+    - else
+      = form_with model: @phone || Phone.new, url: phone_path, method: :post do |f|
+        - if @phone&.errors&.any?
+          %p.alert{ role: 'alert' }= @phone.errors.full_messages.to_sentence
+        .field
+          = f.label :number, 'Your mobile number'
+          = f.telephone_field :number, required: true, autocomplete: 'tel', class: 'input', aria: { describedby: 'number-rule' }
+          %small#number-rule You’ll get texts about your cards. Reply STOP to end them. Your carrier may charge for texts.
+        .buttons
+          = f.button 'Text me a code', class: 'btn primary'
+
+  %section.panel
+    %h2 AI tools
+    %p.muted Let Claude Code, Cursor or another AI tool read your boards and cards. It can’t change anything.
+    - if @access_token.secret
+      .new-token{ role: 'status' }
+        %p Copy this now. It won’t be shown again. In Claude Code, run:
+        %pre{ tabindex: 0 }= mcp_command(@access_token)
+        %p Other tools ask for an address and a token:
+        %pre{ tabindex: 0 }= "#{mcp_url}\n#{@access_token.secret}"
+    - tokens = current_user.access_tokens.order(:id)
+    - if tokens.any?
+      %ul.tokens
+        - tokens.each do |token|
+          %li
+            %span
+              %strong= token.name
+              %small= token.last_used_at ? "Last used #{time_ago_in_words(token.last_used_at)} ago" : 'Not used yet'
+            = button_to 'Remove', access_token_path(token), method: :delete, class: 'btn quiet', aria: { label: "Remove #{token.name}" }
+    = form_with model: @access_token.persisted? ? AccessToken.new : @access_token, url: access_tokens_path, method: :post do |f|
+      - if @access_token.errors.any?
+        %p.alert{ role: 'alert' }= @access_token.errors.full_messages.to_sentence
+      .field
+        = f.label :name, 'What will use it'
+        = f.text_field :name, required: true, maxlength: AccessToken::MAX_NAME, autocomplete: 'off', placeholder: 'Claude Code on my laptop', class: 'input'
+      .buttons
+        = f.button 'Make a token', class: 'btn primary'
+
+  %section.panel
+    %h2 Signed in
+    %p= current_user.email
+    = button_to 'Sign out', destroy_user_session_path, method: :delete, class: 'btn'

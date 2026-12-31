@@ -16,25 +16,25 @@ RSpec.describe 'Notifications' do
     before { sign_in member }
 
     it 'is always shown, and says what is missing' do
-      get '/settings'
-      expect(boxes('[disabled]').size).to eq 6
+      get '/account'
+      expect(boxes('[disabled]').size).to eq 12
       expect(page.at('main').text.squish).to include 'Email isn’t set up on this server.', 'Texts aren’t set up on this server.'
-      expect(page.css('a[href="#email"]')).to be_empty
+      expect(page.css('a[href="/settings#email"]')).to be_empty
 
       sign_in owner
       connect_twilio
-      get '/settings'
-      expect(page.css('a[href="#email"], a[href="#texts"]').size).to eq 2
+      get '/account'
+      expect(page.css('a[href="/settings#email"], a[href="#texts"]').size).to eq 2
     end
 
     it 'keeps each way apart, starts with no email, and ignores what can’t be chosen' do
       connect_mail
-      get '/settings'
+      get '/account'
       expect(boxes('[checked]')).to be_empty
       cookies[:time_zone] = 'America/Phoenix'
       patch '/notifications', params: { notify: { email: ['', 'due', 'nonsense'], text: [''] } }
-      expect(response).to redirect_to '/settings'
-      expect(member.reload).to have_attributes(email_about: ['due'], text_about: %w[assigned comment due], time_zone: 'America/Phoenix')
+      expect(response).to redirect_to '/account'
+      expect(member.reload).to have_attributes(email_about: ['due'], text_about: %w[assigned mention comment due], time_zone: 'America/Phoenix')
       follow_redirect!
       expect(boxes('[checked]')).to eq ['notify_email_due']
       patch '/notifications', params: { notify: { email: [''] } }
@@ -55,7 +55,7 @@ RSpec.describe 'Notifications' do
       deliver
       mail = mails.sole
       expect(mail).to have_attributes(to: ['member@example.com'], subject: 'Olive put you on “Order cabinets”')
-      expect(mail.body.decoded.force_encoding('UTF-8')).to include("http://boards.example.com:3000/boards/#{board.id}?card=#{card.id}", 'http://boards.example.com:3000/settings')
+      expect(mail.body.decoded.force_encoding('UTF-8')).to include("http://boards.example.com:3000/boards/#{board.id}?card=#{card.id}", 'http://boards.example.com:3000/account')
     end
 
     it 'comes with the whole comment, for people on the card who asked, but not for its author' do

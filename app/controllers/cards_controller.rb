@@ -10,6 +10,7 @@ class CardsController < ApplicationController
     live(list.board)
     card = list.add_card!(on_board(list.board, params.expect(card: [:title, :due_on, { person_ids: [] }])))
     notify_newcomers(card, [])
+    NewCardJob.set(wait: 1.minute).perform_later(card, current_user.display_name) if card.board.slack_channel
     render json: card.as_front, status: :created
   end
 

@@ -12,5 +12,13 @@ class Comment < ApplicationRecord
 
   def author = author_name || user.display_name
 
+  # People on the board it names, like @Max Smith. The longest name wins, so that isn't also @Max.
+  def mentioned
+    left = body.dup
+    card.board.people.group_by { |person| person.display_name.downcase }.sort_by { |name, _| -name.length }.flat_map do |name, people|
+      left.gsub!(/(?<![[:word:]])@#{Regexp.escape(name)}(?![[:word:]])/i, ' ') ? people : []
+    end
+  end
+
   def as_props = { id:, body:, author:, user_id:, created_at: }
 end

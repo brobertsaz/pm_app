@@ -199,7 +199,7 @@ Warm neutrals and one deep green carry the app; seven pastels of similar lightne
 
 ### Flavours
 
-The Theme menu offers the landing page's five jellies: Lime (the values in this file), Orange, Berry, Grape and Blue. A flavour colours the top bar and the ground on every page, boards included, tints the panels, and changes the accent set, in light and dark. Lists and cards keep their own colours. With Lime a board's own colour is still its bar and ground. Pastels, due dates and errors keep theirs. The bright jelly colour is only for swatches: it can't carry text. An accent must reach 4.5:1 with accent-ink and stay clearly apart from error.
+The Theme menu offers the landing page's five jellies, Lime, Orange, Berry, Grape and Blue, after Plain (the values in this file), which is where everyone starts. A flavour colours the top bar and the ground on every page, boards included, tints the panels, and changes the accent set, in light and dark. Lists and cards keep their own colours. With Plain a board's own colour is its bar and ground. Pastels, due dates and errors keep theirs. The bright jelly colour is only for swatches: it can't carry text. An accent must reach 4.5:1 with accent-ink and stay clearly apart from error.
 
 | Token | Dark | Token | Dark |
 |---|---|---|---|
@@ -308,7 +308,7 @@ Quiet sheets on a coloured tray.
 - **Colour picker:** 32px pastel squares with a tick on the chosen one.
 
 ### Navigation
-The top bar holds the name, places, search, theme, Settings and sign out. The current place has an accent-soft ground. On a board the whole bar takes that board's colour. Phones hide the name and wrap onto two rows. The landing bar is only the name.
+The top bar holds the name, places, search, theme, Account and Settings (only for whoever runs the server). Sign out is in Account. The current place has an accent-soft ground. On a board the whole bar takes that board's colour. Phones hide the name and wrap onto two rows. The landing bar is only the name.
 
 ### Calendar
 Seven columns divided by hairlines. Each entry is a solid pill in its board's colour, clipped to three lines. Finished entries fade to a 24% tint and are struck through. Today's number sits on accent.

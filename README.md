@@ -13,18 +13,22 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 ## What it does
 
 - **Boards**: coloured lists you can add, rename, reorder, fold, sort and archive. Filter cards by words, label, person or date.
-- **Cards**: description, due date, repeats, labels, people, checklist, comments, files up to 25 MB, and the cards it is waiting on.
+- **Cards**: description, due date, repeats, labels, people, checklist, comments, files up to 25 MB, optional points, and the cards it is waiting on. Type `@` in a comment to mention someone on the board.
 - **Today**: everything unfinished with a due date, from every board. Tick it off there.
 - **Calendar**: the same across a month. Drag to change a date.
 - **Live updates**: changes show up for everyone looking at the board. They wait while you're dragging, and never replace what you're typing.
-- **Notifications**: optional, by email, text or both. Hear when you're put on a card, when someone comments on one, and each morning what's due.
+- **Notifications**: optional, by email, text or Slack. Hear when you're put on a card, when someone mentions you or comments on your card, and each morning what's due.
+- **Slack**: optional. New cards on a board can [go to a channel](#turn-on-slack).
 - **Progress**: [when a board will be finished](#see-when-a-board-will-be-finished), and what added work does to that date.
-- **Themes**: light or dark, in five jello flavours.
+- **Themes**: light, dark or matching your computer, plain or in five jello flavours.
+- **AI tools**: Claude Code, Cursor and others can [read your boards](#connect-an-ai-tool).
 - **Search**: titles, descriptions, comments, checklists and file names, archive included.
 - **Trello import**: [lists, cards, labels, checklists and more](#bring-a-board-from-trello).
 - **Download**: everything on a board, files included, as a zip.
 
-Each board has one owner, who invites people by email or with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people or delete the board.
+Each board has one owner, who invites people by email or with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people, post new cards to Slack or delete the board.
+
+**Account** is each person's own page: notifications, mobile number, AI tools and signing out. **Settings** is only for the first account, which runs the server: email, Slack and Twilio.
 
 Not built yet: phone apps and view-only access.
 
@@ -70,7 +74,7 @@ Pick where it should live:
 
    The first time takes a few minutes, and there's jello to watch.
 3. Wobble opens in your browser. If it doesn't, open the address the installer prints, usually <http://localhost:3000>.
-4. Make the first account. It runs the server: only it can set up email and texts.
+4. Make the first account. It runs the server: only it can set up email, Slack and texts.
 
 It starts again by itself whenever Docker does.
 
@@ -115,7 +119,8 @@ Give it a PostgreSQL `DATABASE_URL`, a `SECRET_KEY_BASE` (any long random text t
 1. **Make a board.** Go to **Boards** and name one, or [bring one from Trello](#bring-a-board-from-trello).
 2. **Turn on email** if you want notifications, password resets and invites by email. [Here's how](#turn-on-email).
 3. **Invite people.** Open a board and choose **Invite** (it says **People** once someone has joined). Copy the link and send it yourself, or type an address if email is on. They make their own account from the link. It works for a week, and there's no other way to join.
-4. **Turn on texts** if you want reminders on your phone. [Here's how](#turn-on-texts).
+4. **Turn on Slack or texts** if you want to hear about things there. Here's how for [Slack](#turn-on-slack) and [texts](#turn-on-texts).
+5. **Choose what to hear about.** Everyone does this for themselves, under **Notify me** in **Account**.
 
 ## See when a board will be finished
 
@@ -129,7 +134,7 @@ Cards that were finished before you updated Wobble, or imported from Trello, cou
 
 ## Turn on email
 
-Optional. It lets people reset a forgotten password, lets board owners email invites, and lets everyone choose what to be emailed about. Nobody gets notifications by email until they tick them under **Notify me** in **Settings**.
+Optional. It lets people reset a forgotten password, lets board owners email invites, and lets everyone choose what to be emailed about. Nobody gets notifications by email until they tick them under **Notify me** in **Account**.
 
 First, get the details from **one** of these.
 
@@ -163,6 +168,18 @@ If something's wrong:
 - **"Didn't accept that username and password"**: with Gmail, use the app password, not your usual one. Changing your Google password cancels it, so make a new one.
 - **"Can't be reached"**: check the server name and port. Some hosts, DigitalOcean for one, block port 587. Use a sending service on another port: `2587` for Resend and Amazon SES, `2525` for Postmark.
 
+## Turn on Slack
+
+Optional, and one way: Wobble posts to Slack, and nothing comes back.
+
+1. Sign in as the first account and open **Settings**. Under **Slack**, choose **Make a Slack app**. It opens Slack with everything filled in: pick your workspace and choose **Create**.
+2. In Slack, choose **Install to Workspace**. Then open **OAuth & Permissions** and copy the **Bot User OAuth Token**.
+3. Paste it into **Settings** and choose **Connect Slack**.
+
+Then everyone can tick **Slack** under **Notify me** in **Account** to get direct messages. They go to whoever in Slack has the same email address as their Wobble account.
+
+To post a board's new cards to a channel, its owner opens **Board settings** and types the channel's name. Everyone in the channel can read the titles, even people who aren't on the board. For a private channel, invite the app to it first and use the channel's ID.
+
 ## Turn on texts
 
 Optional. Texts go through your own Twilio account, which charges for each one.
@@ -171,7 +188,7 @@ Optional. Texts go through your own Twilio account, which charges for each one.
 2. To text people in the US, get the number approved first. Twilio requires it even for personal use: [register a local number](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc) or [verify a toll-free one](https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding).
 3. Copy the **Account SID** and **Auth token** from the front page of the Twilio console.
 4. Sign in to Wobble with the first account and open **Settings**. Under **Twilio**, enter both, put your Twilio number in **Send from**, and choose **Connect Twilio**.
-5. Everyone who wants texts, you included, adds their own number in **Settings**, confirms it with the code they get, and picks what to hear about under **Notify me**.
+5. Everyone who wants texts, you included, adds their own number in **Account**, confirms it with the code they get, and picks what to hear about under **Notify me**.
 
 Texts link to the card when the server has a domain.
 
@@ -179,11 +196,11 @@ Texts link to the card when the server has a domain.
 
 Claude Code, Cursor and other tools that speak [MCP](https://modelcontextprotocol.io) can read your boards: list them, open a board or a card, search, and see what's yours to do, or ask if a board is on track. They can't change anything.
 
-1. In **Settings**, under **AI tools**, name the tool and choose **Make a token**.
+1. In **Account**, under **AI tools**, name the tool and choose **Make a token**.
 2. For Claude Code, paste the command it shows into a terminal. Other tools ask for the address and the token.
 3. Ask something like "What's on my plate in Wobble?"
 
-A token sees the boards you can see, so keep it private. **Remove** in Settings stops it at once. The tool has to be able to reach your Wobble: `localhost` only works on the same computer, and the claude.ai website and phone app can't connect yet.
+A token sees the boards you can see, so keep it private. **Remove** in Account stops it at once. The tool has to be able to reach your Wobble: `localhost` only works on the same computer, and the claude.ai website and phone app can't connect yet.
 
 ## Bring a board from Trello
 
@@ -213,7 +230,7 @@ docker compose exec -T db pg_dump -U wobble --clean --if-exists wobble > wobble.
 docker compose cp app:/app/storage ./wobble-files
 ```
 
-Keep `wobble.sql` and `wobble-files` somewhere else, and private: they hold everyone's boards and the key to the email and Twilio passwords you saved.
+Keep `wobble.sql` and `wobble-files` somewhere else, and private: they hold everyone's boards and the key to the email, Slack and Twilio passwords you saved.
 
 ### Restore
 
@@ -288,6 +305,7 @@ The browser tests in `spec/system` need Chrome and the two builds above. Coverag
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
 | `app/models/mail_service.rb`, `app/mailers` | Email |
+| `app/models/slack_service.rb`, `app/models/slack_client.rb` | Slack |
 | `app/models/concerns/notifiable.rb` | Who hears about what, and how |
 | `app/controllers/mcp_controller.rb`, `app/tools` | What AI tools can read |
 | `install`, `compose.yml`, `Dockerfile` | The install |

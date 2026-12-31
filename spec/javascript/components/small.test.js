@@ -157,6 +157,23 @@ describe('BoardSettings', () => {
     expect(requests(calls).at(-1)).toBe('DELETE /labels/3')
   })
 
+  it('starts and stops posting new cards to a Slack channel, and says when it can’t', async () => {
+    expect(open({}, {})[0].text()).not.toContain('Slack')
+    const answers = [refuse('Slack can’t post there.'), { channel: 'projects' }]
+    const [page, calls] = open({ slack: { channel: null } }, { 'PATCH /boards/1/slack_channel': () => answers.shift(), 'DELETE /boards/1/slack_channel': null })
+    await page.find('.slack input').setValue('#projects')
+    await page.find('.slack').trigger('submit')
+    await flushPromises()
+    expect(toast.text).toBe('Slack can’t post there.')
+    await page.find('.slack').trigger('submit')
+    await flushPromises()
+    expect(calls[1].body).toEqual({ channel: '#projects' })
+    expect(page.text()).toContain('New cards are posted to #projects')
+    await page.press('Stop posting')
+    expect(requests(calls).at(-1)).toBe('DELETE /boards/1/slack_channel')
+    expect(page.find('.slack input').element.value).toBe('')
+  })
+
   it('lets only the owner delete the board, after asking', async () => {
     expect(open({ me: 2 }, {})[0].button('Delete board')).toBeUndefined()
     const [page, calls] = open({}, { 'DELETE /boards/1': refuse('No') })

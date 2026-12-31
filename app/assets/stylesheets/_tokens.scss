@@ -43,15 +43,16 @@ html[data-theme="dark"] {
   [data-flavour="#{$name}"], .flavour-#{$name} { --jelly: #{$jelly}; }
 }
 
-// Lime is the set above. The others colour the top bar, the page, the ground behind a board's lists (--field) and the accent.
+// Plain is the set above. A flavour colours the top bar, the page, the ground behind a board's lists (--field) and the accent.
 // Berry leans to pink and orange to amber, away from the red of errors.
-@each $name, $hue, $light, $dark in ("orange", 55, 55% 0.135, 80% 0.13), ("berry", 348, 50% 0.19, 77% 0.13), ("grape", 308, 50% 0.2, 76% 0.13), ("blue", 260, 50% 0.18, 76% 0.12) {
+// Lime needs more colour than the rest ($more), or it looks like sage.
+@each $name, $hue, $light, $dark, $more in ("lime", 130, 46% 0.14, 84% 0.2, 1.75), ("orange", 55, 55% 0.135, 80% 0.13, 1), ("berry", 348, 50% 0.19, 77% 0.13, 1), ("grape", 308, 50% 0.2, 76% 0.13, 1), ("blue", 260, 50% 0.18, 76% 0.12, 1) {
   html[data-flavour="#{$name}"] {
-    --bar: oklch(78% 0.105 #{$hue}); --field: oklch(86% 0.07 #{$hue}); --paper: oklch(92% 0.04 #{$hue}); --sunken: oklch(94% 0.03 #{$hue}); --rule: oklch(83% 0.05 #{$hue}); --muted: oklch(42% 0.04 #{$hue});
+    --bar: oklch(78% #{0.105 * $more} #{$hue}); --field: oklch(86% #{0.07 * $more} #{$hue}); --paper: oklch(92% #{0.04 * $more} #{$hue}); --sunken: oklch(94% #{0.03 * $more} #{$hue}); --rule: oklch(83% 0.05 #{$hue}); --muted: oklch(42% 0.04 #{$hue});
     --accent: oklch(#{$light} #{$hue}); --accent-soft: oklch(88% 0.06 #{$hue}); --accent-ink: #fffdf9;
   }
   html[data-theme="dark"][data-flavour="#{$name}"] {
-    --bar: oklch(38% 0.09 #{$hue}); --field: oklch(30% 0.07 #{$hue}); --paper: oklch(23% 0.045 #{$hue}); --surface: oklch(28.5% 0.034 #{$hue}); --sunken: oklch(24.5% 0.032 #{$hue}); --rule: oklch(40% 0.045 #{$hue}); --muted: oklch(79% 0.03 #{$hue});
+    --bar: oklch(38% #{0.09 * $more} #{$hue}); --field: oklch(30% #{0.07 * $more} #{$hue}); --paper: oklch(23% #{0.045 * $more} #{$hue}); --surface: oklch(28.5% 0.034 #{$hue}); --sunken: oklch(24.5% #{0.032 * $more} #{$hue}); --rule: oklch(40% 0.045 #{$hue}); --muted: oklch(79% 0.03 #{$hue});
     --accent: oklch(#{$dark} #{$hue}); --accent-soft: oklch(38% 0.08 #{$hue}); --accent-ink: oklch(18% 0.035 #{$hue});
   }
 }

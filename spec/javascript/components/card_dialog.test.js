@@ -186,3 +186,22 @@ it('offers an archived card only the way back', async () => {
   await page.press('Put back on the board')
   expect(page.emitted('restored')).toHaveLength(1)
 })
+
+describe('mentioning', () => {
+  const people = [{ id: 1, name: 'Olive Oak' }, { id: 2, name: 'Max Smith' }, { id: 3, name: 'Mia' }]
+  const names = (page) => page.findAll('.mentions button').map((b) => b.text())
+
+  it('offers others on the board after an @, and writes the chosen name', async () => {
+    const { page } = open({}, { people })
+    const box = page.field('New comment')
+    await box.setValue('mail a@m')
+    expect(names(page)).toEqual([])
+    await box.setValue('Hey @')
+    expect(names(page)).toEqual(['Max Smith', 'Mia'])
+    await box.setValue('Hey @ma')
+    expect(names(page)).toEqual(['Max Smith'])
+    await page.press('Max Smith')
+    expect(box.element.value).toBe('Hey @Max Smith ')
+    expect(names(page)).toEqual([])
+  })
+})

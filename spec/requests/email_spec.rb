@@ -20,7 +20,7 @@ RSpec.describe 'Email' do
       connect_mail
       sign_in_as member
       get '/settings'
-      expect(page).not_to include 'Mail server'
+      expect(response).to redirect_to '/account'
       save
       expect(response).to have_http_status(:not_found)
       delete '/mail_service'

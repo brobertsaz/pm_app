@@ -1,178 +1,105 @@
 - content_for :title, 'Settings'
 .settings
   %h1 Settings
+  %p.muted For the whole server. Only you can see this page.
   - if notice
     %p.notice{ role: 'status' }= notice
 
-  - open = current_user.open_channels
-  %section.panel
-    %h2 Notify me
-    = form_with url: notifications_path, method: :patch do |f|
-      %table.notify
-        %thead
-          %tr
-            %th{ scope: 'col' } When
-            - Notifiable::CHANNELS.each do |channel|
-              %th{ scope: 'col' }= channel.capitalize
-        %tbody
-          - Notifiable::EVENTS.each do |event, label|
-            %tr
-              %th{ scope: 'row' }= label
-              - Notifiable::CHANNELS.each do |channel|
-                - on = open.include?(channel)
-                %td
-                  %label
-                    = check_box_tag "notify[#{channel}][]", event, on && current_user.hears?(channel, event), id: "notify_#{channel}_#{event}", disabled: !on, aria: { label: "#{channel.capitalize}: #{label}" }
-      - open.each do |channel|
-        = hidden_field_tag "notify[#{channel}][]", '', id: nil
-      - unless open.include?('email')
-        %p.muted
-          Email isn’t set up on this server.
-          - if current_user.admin?
-            = link_to 'Set up email', '#email'
-      - unless open.include?('text')
-        %p.muted
-          - if TextService.current
-            To get texts,
-            = succeed '.' do
-              = link_to 'add your mobile number', '#texts'
-          - else
-            Texts aren’t set up on this server.
-            - if current_user.admin?
-              = link_to 'Set up texts', '#twilio'
-      - if open.any?
-        .buttons
-          = f.button 'Save', class: 'btn primary'
-
-  %section.panel#texts
-    %h2 Texts
-    - if @phone&.persisted? && @phone.confirmed? && @phone.errors.none?
-      %p Sent to <strong>#{@phone.number}</strong>
-      - unless TextService.current
-        %p.muted Nothing is sent right now, because this server isn’t connected to Twilio.
-      = button_to 'Remove my number', phone_path, method: :delete, class: 'btn quiet'
-    - elsif !TextService.current
-      %p.muted= current_user.admin? ? 'Connect Twilio below, then add your number here.' : 'Whoever runs this server hasn’t set up texts yet.'
-    - elsif @phone&.persisted? && @phone.errors.none?
-      %p We texted a code to <strong>#{@phone.number}</strong>. It works for ten minutes.
-      = form_with url: confirm_phone_path, method: :post do |f|
-        .field
-          = f.label :code, 'Code'
-          = f.text_field :code, required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 7, class: 'input'
-        .buttons
-          = f.button 'Confirm', class: 'btn primary'
-      .buttons
-        = button_to 'Send a new code', phone_path, params: { phone: { number: @phone.number } }, class: 'btn quiet'
-        = button_to 'Use another number', phone_path, method: :delete, class: 'btn quiet'
-    - else
-      = form_with model: @phone || Phone.new, url: phone_path, method: :post do |f|
-        - if @phone&.errors&.any?
-          %p.alert{ role: 'alert' }= @phone.errors.full_messages.to_sentence
-        .field
-          = f.label :number, 'Your mobile number'
-          = f.telephone_field :number, required: true, autocomplete: 'tel', class: 'input', aria: { describedby: 'number-rule' }
-          %small#number-rule You’ll get texts about your cards. Reply STOP to end them. Your carrier may charge for texts.
-        .buttons
-          = f.button 'Text me a code', class: 'btn primary'
-
-  %section.panel
-    %h2 AI tools
-    %p.muted Let Claude Code, Cursor or another AI tool read your boards and cards. It can’t change anything.
-    - if @access_token.secret
-      .new-token{ role: 'status' }
-        %p Copy this now. It won’t be shown again. In Claude Code, run:
-        %pre{ tabindex: 0 }= mcp_command(@access_token)
-        %p Other tools ask for an address and a token:
-        %pre{ tabindex: 0 }= "#{mcp_url}\n#{@access_token.secret}"
-    - tokens = current_user.access_tokens.order(:id)
-    - if tokens.any?
-      %ul.tokens
-        - tokens.each do |token|
-          %li
-            %span
-              %strong= token.name
-              %small= token.last_used_at ? "Last used #{time_ago_in_words(token.last_used_at)} ago" : 'Not used yet'
-            = button_to 'Remove', access_token_path(token), method: :delete, class: 'btn quiet', aria: { label: "Remove #{token.name}" }
-    = form_with model: @access_token.persisted? ? AccessToken.new : @access_token, url: access_tokens_path, method: :post do |f|
-      - if @access_token.errors.any?
-        %p.alert{ role: 'alert' }= @access_token.errors.full_messages.to_sentence
+  - mail = @mail || MailService.new
+  %section.panel#email
+    %h2 Email
+    %p.muted Lets people get notifications and reset a forgotten password, and board owners invite people by email.
+    %details{ open: !mail.persisted? }
+      %summary How to set it up
+      %ul
+        %li
+          With Gmail, turn on 2-Step Verification, then
+          = succeed '.' do
+            = link_to 'make an app password', 'https://myaccount.google.com/apppasswords', target: '_blank', rel: 'noopener'
+          The mail server is smtp.gmail.com, and your Gmail address goes in both Username and Send from.
+        %li With a sending service such as Resend, Postmark or Amazon SES, verify your domain there, then copy the details from its SMTP page.
+    = form_with model: mail, url: mail_service_path, method: :patch do |f|
+      - if mail.errors.any?
+        %p.alert{ role: 'alert' }= mail.errors.full_messages.to_sentence
       .field
-        = f.label :name, 'What will use it'
-        = f.text_field :name, required: true, maxlength: AccessToken::MAX_NAME, autocomplete: 'off', placeholder: 'Claude Code on my laptop', class: 'input'
+        = f.label :host, 'Mail server'
+        = f.text_field :host, required: true, autocomplete: 'off', spellcheck: false, placeholder: 'smtp.gmail.com', class: 'input'
+      .field
+        = f.label :port, 'Port'
+        = f.text_field :port, required: true, inputmode: 'numeric', autocomplete: 'off', class: 'input'
+      .field
+        = f.label :username, 'Username'
+        = f.text_field :username, required: true, autocomplete: 'off', spellcheck: false, class: 'input'
+      .field
+        = f.label :password, 'Password'
+        = f.password_field :password, required: !mail.persisted?, autocomplete: 'new-password', class: 'input', placeholder: ('Saved. Type a new one to replace it.' if mail.persisted?)
+      .field
+        = f.label :sender, 'Send from'
+        = f.email_field :sender, required: true, autocomplete: 'off', class: 'input'
+        - unless Rails.configuration.x.url
+          %small Links in emails will lead to #{request.base_url}, so save this from an address that works for everyone.
       .buttons
-        = f.button 'Make a token', class: 'btn primary'
+        = f.button mail.persisted? ? 'Save' : 'Connect email', class: 'btn primary'
+    - if mail.persisted?
+      = button_to 'Disconnect email', mail_service_path, method: :delete, class: 'btn quiet'
 
-  - if current_user.admin?
-    - mail = @mail || MailService.new
-    %section.panel#email
-      %h2 Email
-      %p.muted Lets people reset a forgotten password, and board owners invite people by email.
-      %details{ open: !mail.persisted? }
-        %summary How to set it up
-        %ul
-          %li
-            With Gmail, turn on 2-Step Verification, then
-            = succeed '.' do
-              = link_to 'make an app password', 'https://myaccount.google.com/apppasswords', target: '_blank', rel: 'noopener'
-            The mail server is smtp.gmail.com, and your Gmail address goes in both Username and Send from.
-          %li With a sending service such as Resend, Postmark or Amazon SES, verify your domain there, then copy the details from its SMTP page.
-      = form_with model: mail, url: mail_service_path, method: :patch do |f|
-        - if mail.errors.any?
-          %p.alert{ role: 'alert' }= mail.errors.full_messages.to_sentence
-        .field
-          = f.label :host, 'Mail server'
-          = f.text_field :host, required: true, autocomplete: 'off', spellcheck: false, placeholder: 'smtp.gmail.com', class: 'input'
-        .field
-          = f.label :port, 'Port'
-          = f.text_field :port, required: true, inputmode: 'numeric', autocomplete: 'off', class: 'input'
-        .field
-          = f.label :username, 'Username'
-          = f.text_field :username, required: true, autocomplete: 'off', spellcheck: false, class: 'input'
-        .field
-          = f.label :password, 'Password'
-          = f.password_field :password, required: !mail.persisted?, autocomplete: 'new-password', class: 'input', placeholder: ('Saved. Type a new one to replace it.' if mail.persisted?)
-        .field
-          = f.label :sender, 'Send from'
-          = f.email_field :sender, required: true, autocomplete: 'off', class: 'input'
-          - unless Rails.configuration.x.url
-            %small Links in emails will lead to #{request.base_url}, so save this from an address that works for everyone.
-        .buttons
-          = f.button mail.persisted? ? 'Save' : 'Connect email', class: 'btn primary'
-      - if mail.persisted?
-        = button_to 'Disconnect email', mail_service_path, method: :delete, class: 'btn quiet'
+  - slack = @slack || SlackService.new
+  %section.panel#slack
+    %h2 Slack
+    - if slack.persisted?
+      %p Connected to <strong>#{slack.team}</strong>
+    %details{ open: !slack.persisted? }
+      %summary How to set it up
+      %ol
+        %li
+          = succeed '.' do
+            = link_to 'Make a Slack app', SlackService.new_app_url, target: '_blank', rel: 'noopener'
+          It’s filled in already: pick your workspace and choose Create.
+        %li Choose Install to Workspace, and allow it.
+        %li Open OAuth & Permissions and copy the Bot User OAuth Token.
+    = form_with model: slack, url: slack_service_path, method: :patch do |f|
+      - if slack.errors.any?
+        %p.alert{ role: 'alert' }= slack.errors.full_messages.to_sentence
+      .field
+        = f.label :token, 'Bot token'
+        = f.password_field :token, required: true, autocomplete: 'off', class: 'input', placeholder: (slack.persisted? ? 'Saved. Type a new one to replace it.' : 'xoxb-')
+      .buttons
+        = f.button slack.persisted? ? 'Save' : 'Connect Slack', class: 'btn primary'
+    - if slack.persisted?
+      = button_to 'Disconnect Slack', slack_service_path, method: :delete, class: 'btn quiet'
 
-    - service = @service || TextService.new
-    %section.panel#twilio
-      %h2 Twilio
-      %p.muted Texts for everyone on this server go through your own Twilio account, which charges for each one.
-      %details{ open: !service.persisted? }
-        %summary How to set it up
-        %ol
-          %li
-            Make an account at
-            = link_to 'twilio.com', 'https://www.twilio.com', target: '_blank', rel: 'noopener'
-            and get a phone number there.
-          %li
-            To text people in the US, Twilio must approve the number first, even for personal use:
-            = link_to 'register a local number', 'https://www.twilio.com/docs/messaging/compliance/a2p-10dlc', target: '_blank', rel: 'noopener'
-            or
-            = succeed '.' do
-              = link_to 'verify a toll-free one', 'https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding', target: '_blank', rel: 'noopener'
-          %li Copy the Account SID and Auth token from the front page of the Twilio console.
-      = form_with model: service, url: text_service_path, method: :patch do |f|
-        - if service.errors.any?
-          %p.alert{ role: 'alert' }= service.errors.full_messages.to_sentence
-        .field
-          = f.label :account_sid, 'Account SID'
-          = f.text_field :account_sid, required: true, autocomplete: 'off', spellcheck: false, class: 'input'
-        .field
-          = f.label :auth_token, 'Auth token'
-          = f.password_field :auth_token, required: !service.persisted?, autocomplete: 'off', class: 'input', placeholder: ('Saved. Type a new one to replace it.' if service.persisted?)
-        .field
-          = f.label :sender, 'Send from'
-          = f.text_field :sender, required: true, autocomplete: 'off', class: 'input', aria: { describedby: 'sender-rule' }
-          %small#sender-rule Your Twilio number, or a messaging service SID
-        .buttons
-          = f.button service.persisted? ? 'Save' : 'Connect Twilio', class: 'btn primary'
-      - if service.persisted?
-        = button_to 'Disconnect Twilio', text_service_path, method: :delete, class: 'btn quiet'
+  - service = @service || TextService.new
+  %section.panel#twilio
+    %h2 Twilio
+    %p.muted Texts for everyone on this server go through your own Twilio account, which charges for each one.
+    %details{ open: !service.persisted? }
+      %summary How to set it up
+      %ol
+        %li
+          Make an account at
+          = link_to 'twilio.com', 'https://www.twilio.com', target: '_blank', rel: 'noopener'
+          and get a phone number there.
+        %li
+          To text people in the US, Twilio must approve the number first, even for personal use:
+          = link_to 'register a local number', 'https://www.twilio.com/docs/messaging/compliance/a2p-10dlc', target: '_blank', rel: 'noopener'
+          or
+          = succeed '.' do
+            = link_to 'verify a toll-free one', 'https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding', target: '_blank', rel: 'noopener'
+        %li Copy the Account SID and Auth token from the front page of the Twilio console.
+    = form_with model: service, url: text_service_path, method: :patch do |f|
+      - if service.errors.any?
+        %p.alert{ role: 'alert' }= service.errors.full_messages.to_sentence
+      .field
+        = f.label :account_sid, 'Account SID'
+        = f.text_field :account_sid, required: true, autocomplete: 'off', spellcheck: false, class: 'input'
+      .field
+        = f.label :auth_token, 'Auth token'
+        = f.password_field :auth_token, required: !service.persisted?, autocomplete: 'off', class: 'input', placeholder: ('Saved. Type a new one to replace it.' if service.persisted?)
+      .field
+        = f.label :sender, 'Send from'
+        = f.text_field :sender, required: true, autocomplete: 'off', class: 'input', aria: { describedby: 'sender-rule' }
+        %small#sender-rule Your Twilio number, or a messaging service SID
+      .buttons
+        = f.button service.persisted? ? 'Save' : 'Connect Twilio', class: 'btn primary'
+    - if service.persisted?
+      = button_to 'Disconnect Twilio', text_service_path, method: :delete, class: 'btn quiet'

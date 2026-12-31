@@ -28,6 +28,6 @@ class McpController < ActionController::API
     return if @user
 
     response.headers['WWW-Authenticate'] = 'Bearer'
-    render json: { error: 'That access token is missing or was removed. Make one in Settings.' }, status: :unauthorized
+    render json: { error: 'That access token is missing or was removed. Make one under Account.' }, status: :unauthorized
   end
 end
