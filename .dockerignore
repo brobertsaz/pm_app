@@ -11,3 +11,5 @@ app/assets/builds/*
 config/master.key
 spec
 site
+wobble.sql
+wobble-files

@@ -1,0 +1,10 @@
+- content_for :title, 'Forgot your password?'
+%h1.invite-title Forgot your password?
+= form_with model: resource, scope: :user, url: user_password_path, method: :post do |f|
+  - if resource.errors.any?
+    %p.alert{ role: 'alert' }= resource.errors.full_messages.to_sentence
+  .field
+    = f.label :email
+    = f.email_field :email, required: true, autofocus: true, autocomplete: 'email'
+  .actions= f.submit 'Email me a link'
+= render 'devise/shared/links'

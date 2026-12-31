@@ -10,33 +10,147 @@ Trello-style boards you run yourself, with cards that move like jello and one pa
 
 This isn't agent-assisted coding, where a person writes the program and a tool fills in the gaps. Claude, Anthropic's AI model, built it: the app, the design, the tests and this README. Bob decided what it does, how it looks and feels, what stayed, what got thrown out, and when it was good enough.
 
+## What it does
+
+- **Boards**: coloured lists you can add, rename, reorder, fold, sort and archive. Filter cards by words, label, person or date.
+- **Cards**: description, due date, repeats, labels, people, checklist, comments, files up to 25 MB, and the cards it is waiting on.
+- **Today**: everything unfinished with a due date, from every board. Tick it off there.
+- **Calendar**: the same across a month. Drag to change a date.
+- **Live updates**: changes show up for everyone looking at the board. They wait while you're dragging, and never replace what you're typing.
+- **Texts**: optional, through your own Twilio account. Hear when you're put on a card, when someone comments on one, and each morning what's due.
+- **Search**: titles, descriptions, comments, checklists and file names, archive included.
+- **Trello import**: [lists, cards, labels, checklists and more](#bring-a-board-from-trello).
+- **Download**: everything on a board, files included, as a zip.
+
+Each board has one owner, who invites people by email or with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people or delete the board.
+
+Not built yet: notifications by email, phone apps and view-only access.
+
 ## Install
 
-You need [Docker](https://docs.docker.com/get-docker/) and Git. The first install takes a few minutes, and there's jello to watch.
+Pick where it should live:
 
-```bash
-git clone https://github.com/brobertsaz/wobble.git
-cd wobble
-./install
-```
+- **[On your own computer](#on-your-own-computer)**: just for you, or to try it out.
+- **[On a server](#on-a-server-for-a-team)**: for a team, from anywhere.
+- **[On your home or office network](#on-your-home-or-office-network)**: for people on the same Wi-Fi.
 
-It opens in your browser, where you make the first account. After that, people can only join through an invite.
+### On your own computer
 
-### For a team, on a server
+1. Install [Docker](https://docs.docker.com/get-docker/) and [Git](https://git-scm.com/downloads), and start Docker. On Windows, also [install WSL](https://learn.microsoft.com/windows/wsl/install) and do the next steps in its terminal.
+2. Open a terminal and run:
 
-Put it on a server your team can reach. Point a domain at the server, open ports 80 and 443, then:
+   ```bash
+   git clone https://github.com/brobertsaz/wobble.git
+   cd wobble
+   ./install
+   ```
 
-```bash
-./install boards.example.com
-```
+   The first time takes a few minutes, and there's jello to watch.
+3. Wobble opens in your browser. If it doesn't, open the address the installer prints, usually <http://localhost:3000>.
+4. Make the first account. It runs the server: only it can set up email and texts.
 
-HTTPS is set up and renewed for you. Make the first account right away: until someone does, anyone who finds the address can.
+It starts again by itself whenever Docker does.
 
-### Other ways to run it
+### On a server, for a team
 
-- **On your home or office network, without a domain:** add `BIND=0.0.0.0` to `.env` and run `./install` again. This is plain HTTP, so only do it on a network you trust.
-- **Windows:** use WSL, or run `docker compose up --detach --build` and open <http://localhost:3000>.
-- **A host that runs Dockerfiles:** give it a PostgreSQL `DATABASE_URL`, a `SECRET_KEY_BASE`, and a disk mounted at `/app/storage` that user `app` can write to.
+You need a Linux server you can sign in to, and a domain or subdomain, like `boards.example.com`.
+
+1. Where you manage the domain, add an **A record** that points it at the server's IP address.
+2. Let ports **80** and **443** through the server's firewall.
+3. Sign in to the server and install [Docker](https://docs.docker.com/engine/install/) and [Git](https://git-scm.com/downloads/linux).
+4. Run this there, with your own domain:
+
+   ```bash
+   git clone https://github.com/brobertsaz/wobble.git
+   cd wobble
+   ./install boards.example.com
+   ```
+
+   HTTPS is set up and renewed for you. If the installer says you aren't allowed to use Docker, put `sudo` in front of `./install`, and of the `docker` commands below.
+5. Open your domain and make the first account **right away**. Until someone does, anyone who finds the address can.
+
+### On your home or office network
+
+This is plain HTTP, so only do it on a network you trust.
+
+1. Follow [the steps for your own computer](#on-your-own-computer), on a computer that stays on.
+2. In the `wobble` folder, let others on the network in:
+
+   ```bash
+   echo "BIND=0.0.0.0" >> .env
+   ./install
+   ```
+
+3. Find that computer's IP address in its network settings. Everyone opens `http://` + that address + `:3000`, like `http://192.168.1.20:3000`. Use that address yourself too, so the invite links you copy work for them.
+
+### On a host that runs Dockerfiles
+
+Give it a PostgreSQL `DATABASE_URL`, a `SECRET_KEY_BASE` (any long random text that never changes), your domain as `DOMAIN`, and a disk mounted at `/app/storage` that user `app` can write to.
+
+## Next steps
+
+1. **Make a board.** Go to **Boards** and name one, or [bring one from Trello](#bring-a-board-from-trello).
+2. **Turn on email** if you want password resets and emailed invites. [Here's how](#turn-on-email).
+3. **Invite people.** Open a board and choose **Invite** (it says **People** once someone has joined). Copy the link and send it yourself, or type an address if email is on. They make their own account from the link. It works for a week, and there's no other way to join.
+4. **Turn on texts** if you want reminders on your phone. [Here's how](#turn-on-texts).
+
+## Turn on email
+
+Optional. It lets people reset a forgotten password, and lets board owners email invites.
+
+First, get the details from **one** of these.
+
+**Gmail** is easiest for a small team. It limits how many you can send a day.
+
+1. Turn on [2-Step Verification](https://support.google.com/accounts/answer/185839) for the Google account.
+2. [Make an app password](https://myaccount.google.com/apppasswords). Name it Wobble and copy the 16 characters Google shows you, without spaces.
+
+If Google won't let you make one, it's probably a work or school account. Use a personal one or a sending service.
+
+**A sending service** suits a team with its own domain. Make an account, verify your domain there, then find its SMTP details. [Resend](https://resend.com/docs/send-with-smtp), [Postmark](https://postmarkapp.com/developer/user-guide/send-email-with-smtp) and [Amazon SES](https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html) all work. A new SES account only sends to addresses you've verified until Amazon approves it.
+
+Then connect it:
+
+1. Open Wobble at the address everyone uses, not `localhost`. Without a domain, links in emails lead to the address you're on now.
+2. Sign in with the first account and open **Settings**.
+3. Under **Email**, fill in:
+
+   | | Gmail | Resend | Postmark |
+   | --- | --- | --- | --- |
+   | Mail server | `smtp.gmail.com` | `smtp.resend.com` | `smtp.postmarkapp.com` |
+   | Port | `587` | `587` | `587` |
+   | Username | Your Gmail address | `resend` | Your server API token |
+   | Password | The app password | Your API key | The same token again |
+   | Send from | Your Gmail address | Any address on your domain | Any address on your domain |
+
+4. Choose **Connect email**. Wobble sends you a test, and saves only if it goes through. Look in spam if you don't see it.
+
+If something's wrong:
+
+- **"Didn't accept that username and password"**: with Gmail, use the app password, not your usual one. Changing your Google password cancels it, so make a new one.
+- **"Can't be reached"**: check the server name and port. Some hosts, DigitalOcean for one, block port 587. Use a sending service on another port: `2587` for Resend and Amazon SES, `2525` for Postmark.
+
+## Turn on texts
+
+Optional. Texts go through your own Twilio account, which charges for each one.
+
+1. Make an account at [twilio.com](https://www.twilio.com) and get a phone number.
+2. To text people in the US, get the number approved first. Twilio requires it even for personal use: [register a local number](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc) or [verify a toll-free one](https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding).
+3. Copy the **Account SID** and **Auth token** from the front page of the Twilio console.
+4. Sign in to Wobble with the first account and open **Settings**. Under **Twilio**, enter both, put your Twilio number in **Send from**, and choose **Connect Twilio**.
+5. Everyone who wants texts, you included, adds their own number in **Settings**, confirms it with the code they get, and picks what to hear about.
+
+Texts link to the card when the server has a domain.
+
+## Bring a board from Trello
+
+1. In Trello, open the board's menu, choose **Print, Export, and Share**, then export as JSON. Save the file.
+2. In Wobble, go to **Boards**, choose **Import from Trello** and pick that file.
+3. Trello leaves uploaded files and older comments out of the export. To bring those too, open the new board, choose **Files from Trello** and follow the steps there. It asks for a Trello key and token, which are only held in memory while it runs.
+
+## Look after it
+
+Run these in the `wobble` folder, on the computer or server it's installed on.
 
 ### Update
 
@@ -45,7 +159,7 @@ git pull
 ./install
 ```
 
-Boards, files and accounts stay.
+Boards, files and accounts stay, and so does your domain.
 
 ### Back up
 
@@ -56,10 +170,14 @@ docker compose exec -T db pg_dump -U wobble --clean --if-exists wobble > wobble.
 docker compose cp app:/app/storage ./wobble-files
 ```
 
-To put them back on a fresh install:
+Keep `wobble.sql` and `wobble-files` somewhere else, and private: they hold everyone's boards and the key to the email and Twilio passwords you saved.
+
+### Restore
+
+This replaces everything in the install you run it on. [Install Wobble](#install) first if it's a new computer, and put `wobble.sql` and `wobble-files` in its `wobble` folder. Then:
 
 ```bash
-docker compose exec -T db psql -q -U wobble wobble < wobble.sql
+docker compose exec -T db psql -q -o /dev/null -U wobble wobble < wobble.sql
 docker compose cp ./wobble-files/. app:/app/storage
 docker compose exec -u root app chown -R app:app /app/storage
 docker compose restart app
@@ -67,53 +185,39 @@ docker compose restart app
 
 ### Someone forgot their password
 
-Wobble doesn't send email yet, so set a new one for them:
+With [email on](#turn-on-email), they choose **Forgot your password?** on the sign-in page. Without it, set a new one for them, with their address and a password of at least 6 characters:
 
 ```bash
 docker compose exec app bin/rails runner 'User.find_by!(email: "them@example.com").update!(password: "a new password")'
 ```
 
+### Something isn't working
+
+This shows what the app has been saying:
+
+```bash
+docker compose logs --tail 100 app
+```
+
+If a domain won't open, check that its A record points at the server and that ports 80 and 443 are open, then look at `docker compose logs https`.
+
 ### Stop it
 
-`docker compose --profile https down` stops it and keeps your boards. Adding `--volumes` deletes them for good.
+This stops it and keeps your boards. `./install` starts it again.
 
-## What it does
+```bash
+docker compose --profile https down
+```
 
-- **Boards**: coloured lists you can add, rename, reorder, fold, sort and archive. Filter cards by words, label, person or date.
-- **Cards**: description, due date, repeats, labels, people, checklist, comments, files up to 25 MB, and the cards it is waiting on.
-- **Today**: everything unfinished with a due date, from every board. Tick it off there.
-- **Calendar**: the same across a month. Drag to change a date.
-- **Live updates**: changes show up for everyone looking at the board. They wait while you're dragging, and never replace what you're typing.
-- **Texts**: optional, through your own Twilio account. Hear when you're put on a card, when someone comments on one, and each morning what's due.
-- **Search**: titles, descriptions, comments, checklists and file names, archive included.
-- **Trello import**: see below.
-- **Download**: everything on a board, files included, as a zip.
-
-Each board has one owner, who invites people with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people or delete the board.
-
-Not built yet: email, phone apps and view-only access.
-
-## Turn on texts
-
-Texts go through your own Twilio account, which charges for each one.
-
-1. Make an account at [twilio.com](https://www.twilio.com) and get a phone number.
-2. To text people in the US, get the number approved first. Twilio requires it even for personal use: [register a local number](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc) or [verify a toll-free one](https://www.twilio.com/docs/messaging/compliance/toll-free/console-onboarding).
-3. Sign in with the first account made on your server, open **Settings**, and enter the Account SID, Auth token and number. The token is stored encrypted and never shown again.
-
-Then everyone adds their own number in **Settings**, confirms it with a code and picks what to hear about. Texts link to the card when the server has a domain.
-
-## Bring a board from Trello
-
-1. In Trello, open the board's menu and export it as JSON.
-2. In Wobble, go to **Boards**, choose **Import from Trello** and pick that file.
-3. Trello leaves uploaded files and older comments out of the export. To bring those too, choose **Files from Trello** on the new board and give it a Trello key and token. They are only held in memory while it runs.
+Adding `--volumes` to that deletes every board, file and account for good.
 
 ## Work on it
 
 Ruby on Rails 8.1, Vue 3.5 and PostgreSQL. You need Ruby 4.0.6, Node 22 or newer, and PostgreSQL running.
 
 ```bash
+git clone https://github.com/brobertsaz/wobble.git
+cd wobble
 bundle install
 npm install
 bin/rails db:prepare
@@ -122,6 +226,8 @@ bin/rails server
 ```
 
 Then open <http://localhost:3000/users/sign_in> and sign in to the demo boards as `demo@example.com` / `demo-password`. (`bin/rails db:seed` adds them if they're missing.) `Procfile.dev` runs the server and rebuilds the JavaScript and CSS as you edit.
+
+To run the tests:
 
 ```bash
 npm run build && npm run build:css
@@ -138,10 +244,11 @@ The browser tests in `spec/system` need Chrome and the two builds above. Coverag
 | `app/javascript/lib/motion.js` | The wobble |
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
+| `app/models/mail_service.rb`, `app/mailers` | Email |
 | `install`, `compose.yml`, `Dockerfile` | The install |
 | `site` | The public web page, separate from the app. `npm run build:site` makes it one file, `site/dist/index.html`, that any web host can serve. Changes on `master` go to [thebob.dev/wobble](https://thebob.dev/wobble/) by themselves |
 
-`OPEN_SIGNUPS=1` lets anyone make an account.
+Start the server with `OPEN_SIGNUPS=1` to let anyone make an account.
 
 ## Licence
 

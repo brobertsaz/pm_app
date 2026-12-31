@@ -30,6 +30,8 @@ class Board < ApplicationRecord
 
   def open_invite! = update!(invite_token: SecureRandom.urlsafe_base64(24), invite_expires_at: INVITE_LASTS.from_now)
 
+  def invite_open? = invite_token.present? && invite_expires_at&.future?
+
   def close_invite! = update!(invite_token: nil, invite_expires_at: nil)
 
   def add_person!(person) = memberships.find_or_create_by!(user: person)

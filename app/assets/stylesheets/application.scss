@@ -121,7 +121,7 @@ dialog {
 // Sign-in and account pages (Devise's own markup)
 main.guest { max-width: 408px; padding-top: 72px; }
 .guest-brand { margin-bottom: 24px; font: 700 1.25rem var(--font-display); letter-spacing: -0.02em; span { display: block; margin-top: 4px; color: var(--muted); font: 400 1rem var(--font-body); letter-spacing: 0; } }
-main:has(.invite-title) { h1 { font-size: 1.75rem; overflow-wrap: anywhere; } small { color: var(--muted); } form + p { margin-top: 16px; } }
+main:has(.invite-title) { h1 { font-size: 1.75rem; overflow-wrap: anywhere; } h1 + form { margin-top: 20px; } small { color: var(--muted); } form + p { margin-top: 16px; } }
 .invite-from { margin: 6px 0 24px; color: var(--muted); }
 // The first page of a new install (lib/welcome.js drops the board in)
 .welcome-board { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 10px; margin-bottom: 28px; }
@@ -147,7 +147,8 @@ main > .settings {
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   small { display: block; margin-top: 6px; color: var(--muted); font-size: 0.9375rem; }
   summary { cursor: pointer; font-weight: 500; }
-  ol { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; }
+  ol, details ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 20px; }
+  details ul { list-style: disc; }
 }
 
 // Movement. Scripted parts live in app/javascript/lib/motion.js

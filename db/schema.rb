@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_320000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -136,6 +136,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_320000) do
     t.string "color", null: false
     t.index ["board_id"], name: "index_lists_on_board_id"
     t.index ["board_id"], name: "index_lists_one_done_per_board", unique: true, where: "done"
+  end
+
+  create_table "mail_services", force: :cascade do |t|
+    t.boolean "only", default: true, null: false
+    t.string "host", null: false
+    t.integer "port", default: 587, null: false
+    t.string "username", null: false
+    t.text "password", null: false
+    t.string "sender", null: false
+    t.string "url", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["only"], name: "index_mail_services_on_only", unique: true
   end
 
   create_table "memberships", force: :cascade do |t|

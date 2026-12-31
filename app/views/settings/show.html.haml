@@ -50,6 +50,44 @@
           = f.button 'Text me a code', class: 'btn primary'
 
   - if current_user.admin?
+    - mail = @mail || MailService.new
+    %section.panel
+      %h2 Email
+      %p.muted Lets people reset a forgotten password, and board owners invite people by email.
+      %details{ open: !mail.persisted? }
+        %summary How to set it up
+        %ul
+          %li
+            With Gmail, turn on 2-Step Verification, then
+            = succeed '.' do
+              = link_to 'make an app password', 'https://myaccount.google.com/apppasswords', target: '_blank', rel: 'noopener'
+            The mail server is smtp.gmail.com, and your Gmail address goes in both Username and Send from.
+          %li With a sending service such as Resend, Postmark or Amazon SES, verify your domain there, then copy the details from its SMTP page.
+      = form_with model: mail, url: mail_service_path, method: :patch do |f|
+        - if mail.errors.any?
+          %p.alert{ role: 'alert' }= mail.errors.full_messages.to_sentence
+        .field
+          = f.label :host, 'Mail server'
+          = f.text_field :host, required: true, autocomplete: 'off', spellcheck: false, placeholder: 'smtp.gmail.com', class: 'input'
+        .field
+          = f.label :port, 'Port'
+          = f.text_field :port, required: true, inputmode: 'numeric', autocomplete: 'off', class: 'input'
+        .field
+          = f.label :username, 'Username'
+          = f.text_field :username, required: true, autocomplete: 'off', spellcheck: false, class: 'input'
+        .field
+          = f.label :password, 'Password'
+          = f.password_field :password, required: !mail.persisted?, autocomplete: 'new-password', class: 'input', placeholder: ('Saved. Type a new one to replace it.' if mail.persisted?)
+        .field
+          = f.label :sender, 'Send from'
+          = f.email_field :sender, required: true, autocomplete: 'off', class: 'input'
+          - unless Rails.configuration.x.url
+            %small Links in emails will lead to #{request.base_url}, so save this from an address that works for everyone.
+        .buttons
+          = f.button mail.persisted? ? 'Save' : 'Connect email', class: 'btn primary'
+      - if mail.persisted?
+        = button_to 'Disconnect email', mail_service_path, method: :delete, class: 'btn quiet'
+
     - service = @service || TextService.new
     %section.panel
       %h2 Twilio

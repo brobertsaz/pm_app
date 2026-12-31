@@ -20,15 +20,19 @@
 
       <section v-if="owner">
         <h3>Invite people</h3>
+        <form v-if="board.emails" class="link" @submit.prevent="email">
+          <input v-model="to" type="email" class="input" required maxlength="254" aria-label="Their email address" placeholder="name@example.com" autocomplete="off">
+          <button class="btn primary" :disabled="sending">Send invite</button>
+        </form>
         <template v-if="board.invite">
           <div class="link">
             <input ref="link" class="input" readonly :value="board.invite.url" aria-label="Invite link" @focus="$event.target.select()">
-            <button class="btn primary" @click="copy">Copy link</button>
+            <button class="btn" :class="{ primary: !board.emails }" @click="copy">Copy link</button>
           </div>
           <p class="muted">Anyone with this link can join this board and change its cards. It works until {{ until }}.</p>
           <button class="btn quiet off" @click="closeInvite">Turn off link</button>
         </template>
-        <button v-else class="btn primary" @click="openInvite">Make an invite link</button>
+        <button v-else class="btn" :class="{ primary: !board.emails }" @click="openInvite">Make an invite link</button>
       </section>
     </div>
   </Modal>
@@ -51,6 +55,8 @@ const me = computed(() => props.board.people.find((p) => p.id === props.board.me
 const name = ref(me.value.name)
 const confirming = ref(null)
 const link = ref(null)
+const to = ref('')
+const sending = ref(false)
 const until = computed(() => new Date(props.board.invite.until).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))
 
 const attempt = async (action) => {
@@ -79,6 +85,16 @@ const closeInvite = () => attempt(async () => {
   await api('DELETE', `${url}/invite`)
   props.board.invite = null
 })
+
+const email = async () => {
+  sending.value = true
+  await attempt(async () => {
+    props.board.invite = await api('POST', `${url}/invite/email`, { email: to.value })
+    showToast(`Invite sent to ${to.value}`)
+    to.value = ''
+  })
+  sending.value = false
+}
 
 const copy = async () => {
   try {

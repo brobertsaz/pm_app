@@ -1,8 +1,6 @@
 class User < ApplicationRecord
   # Nobody can make an account without an invite. Start the server with OPEN_SIGNUPS=1 to let them.
-  devise :database_authenticatable, :rememberable, :trackable, :validatable
-  # shortcut: an install can't send email, so it offers no reset link (the README has a command), add mail settings with notifications
-  devise :recoverable unless Rails.configuration.x.self_hosted
+  devise :database_authenticatable, :recoverable, :rememberable, :trackable, :validatable
   devise :registerable if ENV['OPEN_SIGNUPS'].present?
 
   has_many :owned_boards, class_name: 'Board', dependent: :destroy, inverse_of: :user
@@ -27,6 +25,11 @@ class User < ApplicationRecord
     shared = Membership.where(board_id: memberships.select(:board_id)).group(:board_id).having('COUNT(*) > 1').select(:board_id)
     cards.where.not(lists: { board_id: shared }).or(cards.where(id: assignments.select(:card_id)))
   end
+
+  # Devise calls this when someone asks for a new password. Sent later, so the answer takes as long for an address nobody has.
+  def send_reset_password_instructions = ResetEmailJob.perform_later(self)
+
+  def email_reset_link = MailService.current&.then { |mail| mail.deliver(Mailer.reset(self, set_reset_password_token)) }
 
   def display_name = name.presence || email.split('@').first
 end

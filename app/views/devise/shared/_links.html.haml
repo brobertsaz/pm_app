@@ -1,0 +1,6 @@
+- if controller_name != 'sessions'
+  %p= link_to 'Log in', new_user_session_path
+- if devise_mapping.registerable? && controller_name != 'registrations'
+  %p= link_to 'Sign up', new_user_registration_path
+- if controller_name == 'sessions' && MailService.current
+  %p= link_to 'Forgot your password?', new_user_password_path
