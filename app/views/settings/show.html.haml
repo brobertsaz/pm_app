@@ -48,6 +48,7 @@
     %h2 Slack
     - if slack.persisted?
       %p Connected to <strong>#{slack.team}</strong>
+      %p To post new cards to a channel, open a board and choose Board settings.
     %details{ open: !slack.persisted? }
       %summary How to set it up
       %ol

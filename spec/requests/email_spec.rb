@@ -111,7 +111,7 @@ RSpec.describe 'Email' do
         ask
         perform_enqueued_jobs
         expect(mails.sole.to).to eq ['member@example.com']
-        link = mails.sole.body.decoded[/http\S+/]
+        link = mails.sole.text_part.decoded[/http\S+/]
         expect(link).to start_with 'http://boards.example.com:3000/users/password/edit?reset_password_token='
         host! 'www.example.com'
         get URI(link).request_uri
@@ -174,7 +174,7 @@ RSpec.describe 'Email' do
       invite
       expect(response).to have_http_status(:created)
       expect(mails.sole).to have_attributes(to: ['new@example.com'], subject: 'Olive invited you to Kitchen')
-      expect(mails.sole.body.decoded).to include "http://boards.example.com:3000/invites/#{board.reload.invite_token}"
+      expect(mails.sole.text_part.decoded).to include "http://boards.example.com:3000/invites/#{board.reload.invite_token}"
       expect { invite('other@example.com') }.not_to(change { board.reload.invite_token })
       travel_to(8.days.from_now) do
         sign_in_as owner

@@ -1,0 +1,1 @@
+<%= raw [@title, @detail, @action&.last, @note, (["--", "Choose what #{name} emails you about: #{@choices}"].join("\n") if @choices)].compact_blank.join("\n\n") %>

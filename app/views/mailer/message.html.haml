@@ -1,0 +1,48 @@
+-# Tables and inline styles, because that is what mail apps understand. No pictures: many block them.
+- font = "font-family: 'Instrument Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;"
+!!!
+%html{ lang: 'en' }
+  %head
+    %meta{ charset: 'utf-8' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1' }
+    %meta{ name: 'color-scheme', content: 'light dark' }
+    %meta{ name: 'supported-color-schemes', content: 'light dark' }
+    %title= @title
+    -# Mail apps that don't read this keep the light colours below, or darken them their own way
+    :css
+      @media (prefers-color-scheme: dark) {
+        .page { background: #121816 !important; }
+        .sheet { background: #222b28 !important; color: #e5ede9 !important; }
+        .quote { background: #1a211f !important; }
+        .quiet { color: #a9bab2 !important; }
+        .button { background: #e5ede9 !important; }
+        .button a { color: #0c1c16 !important; }
+      }
+  %body.page{ style: 'margin: 0; padding: 0; background: #faf7ef;' }
+    %table.page{ role: 'presentation', width: '100%', cellpadding: 0, cellspacing: 0, bgcolor: '#faf7ef' }
+      %tr
+        %td{ align: 'center', style: 'padding: 32px 12px;' }
+          %table.sheet{ role: 'presentation', width: '100%', cellpadding: 0, cellspacing: 0, bgcolor: '#fffdf9', style: "max-width: 560px; border-radius: 16px; overflow: hidden; #{font} color: #0c1c16;" }
+            %tr
+              %td{ bgcolor: @tint, style: 'padding: 18px 28px; color: #0c1c16; font-size: 18px; font-weight: 700;' }= name
+            %tr
+              %td{ style: 'padding: 32px 28px; font-size: 16px; line-height: 1.5; word-break: break-word;' }
+                %h1{ style: 'margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700;' }= @title
+                - if @detail.present?
+                  - lines = safe_join(@detail.strip.lines(chomp: true), tag.br)
+                  - if @quote
+                    %table{ role: 'presentation', width: '100%', cellpadding: 0, cellspacing: 0, style: 'margin-top: 20px;' }
+                      %tr
+                        %td.quote{ bgcolor: '#f1f3ea', style: 'padding: 16px 20px; border-radius: 10px; font-size: 16px; line-height: 1.5; word-break: break-word;' }= lines
+                  - else
+                    %p{ style: 'margin: 14px 0 0;' }= lines
+                - if @action
+                  %table{ role: 'presentation', cellpadding: 0, cellspacing: 0, style: 'margin-top: 26px;' }
+                    %tr
+                      %td.button{ bgcolor: '#0c1c16', style: 'border-radius: 10px;' }
+                        = link_to @action.first, @action.last, style: "display: inline-block; padding: 13px 24px; #{font} font-size: 16px; font-weight: 600; color: #fffdf9; text-decoration: none;"
+                - if @note
+                  %p.quiet{ style: 'margin: 26px 0 0; font-size: 14px; color: #52655c;' }= @note
+          - if @choices
+            %p.quiet{ style: "margin: 18px 0 0; #{font} font-size: 13px; color: #52655c;" }
+              = link_to "Choose what #{name} emails you about", @choices, class: 'quiet', style: 'color: #52655c;'
