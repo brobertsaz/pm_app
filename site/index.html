@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Wobble: leave Trello, bring your cards</title>
+    <meta content="Boards, lists and cards that move like jello, and one page for what is due today. Bring your Trello board with you." name="description">
+    <meta content="#f3b3ea" name="theme-color">
+    <link crossorigin="true" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;900&amp;family=Instrument+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+    <link href="../public/icon.svg" rel="icon" type="image/svg+xml">
+    <link href="../public/apple-touch-icon.png" rel="apple-touch-icon">
+    <meta content="website" property="og:type">
+    <meta content="Leave Trello. Bring your cards." property="og:title">
+    <meta content="Boards, lists and cards that wobble when you move them, and one page for what’s due today." property="og:description">
+    <!-- share -->
+    <!-- styles -->
+  </head>
+  <body class="landing">
+    <header class="hero" data-flavour="lime" data-hero id="top">
+      <canvas aria-hidden="true"></canvas>
+      <div class="bar">
+        <a class="name" href="#top">Wobble</a>
+      </div>
+      <h1>
+        <span>Leave Trello.</span>
+        <span>Bring your cards.</span>
+      </h1>
+      <div class="pitch">
+        <p>Boards, lists and cards that wobble when you move them, and one page for what’s due today.</p>
+        <div class="get-code">
+          <a href="https://github.com/brobertsaz/wobble">Get the code</a>
+          <p>Open source. It runs on your own computer or server, with Docker.</p>
+        </div>
+      </div>
+      <div aria-hidden="true" class="spot">
+        <div class="still-card">
+          <b>Do first</b>
+          <strong>Book the van</strong>
+          <span>Today</span>
+        </div>
+      </div>
+      <fieldset class="flavours" hidden>
+        <legend class="visually-hidden">Jello flavour</legend>
+        <label class="flavour-lime">
+          <input checked name="flavour" type="radio" value="lime">
+          <span>Lime</span>
+        </label>
+        <label class="flavour-orange">
+          <input name="flavour" type="radio" value="orange">
+          <span>Orange</span>
+        </label>
+        <label class="flavour-berry">
+          <input name="flavour" type="radio" value="berry">
+          <span>Strawberry</span>
+        </label>
+        <label class="flavour-grape">
+          <input name="flavour" type="radio" value="grape">
+          <span>Grape</span>
+        </label>
+        <label class="flavour-blue">
+          <input name="flavour" type="radio" value="blue">
+          <span>Blueberry</span>
+        </label>
+      </fieldset>
+    </header>
+    <main>
+      <section class="play" id="play">
+        <div class="words moving">
+          <h2>Every card moves like that</h2>
+          <p>Drag one somewhere. The ones around it feel it too.</p>
+        </div>
+        <div class="words calm">
+          <h2>Try moving a card</h2>
+          <p>Drag one somewhere. It stays steady, because you’ve asked your device for less motion.</p>
+        </div>
+        <p class="keys" id="demo-keys">Arrow keys move the card you’re on.</p>
+        <div aria-label="A board to play with. Nothing here is saved." class="demo" role="group">
+          <section class="demo-list tint-blue" data-name="To do">
+            <h3>
+              To do
+              <span data-count>3</span>
+            </h3>
+            <ul>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <b class="tint-yellow">Fragile</b>
+                <span>Pack the kitchen</span>
+                <small class="due-chip late" data-due="-2">2 days late</small>
+              </li>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <b class="tint-rose">Do first</b>
+                <span>Book the van</span>
+                <small class="due-chip soon" data-due="0">Today</small>
+              </li>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <span>Measure the sofa. Again.</span>
+                <small class="due-chip" data-due="2">In 2 days</small>
+              </li>
+            </ul>
+          </section>
+          <section class="demo-list tint-violet" data-name="Doing">
+            <h3>
+              Doing
+              <span data-count>2</span>
+            </h3>
+            <ul>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <span>Send everyone the new address</span>
+              </li>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <span>Find the cat</span>
+              </li>
+            </ul>
+          </section>
+          <section class="demo-list tint-green" data-done data-name="Done">
+            <h3>
+              Done
+              <span data-count>2</span>
+            </h3>
+            <ul>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <span>Sign the lease</span>
+                <small class="due-chip finished" data-due="-12">Finished</small>
+              </li>
+              <li aria-describedby="demo-keys" class="demo-card" tabindex="0">
+                <span>Leave Trello</span>
+                <small class="due-chip finished" data-due="0">Finished</small>
+              </li>
+            </ul>
+          </section>
+        </div>
+        <p class="visually-hidden" data-moved role="status"></p>
+      </section>
+      <section class="bring">
+        <div class="words">
+          <h2>Moving a board takes two steps</h2>
+          <p>The first is quick. The second takes a few minutes on Trello’s site, and we walk you through it.</p>
+        </div>
+        <div class="export">
+          <div class="steps">
+            <h3>1. Export the board from Trello</h3>
+            <p>You get one file per board. Give it to Wobble, and this comes across:</p>
+          </div>
+          <div class="landing-board">
+            <div aria-label="A made-up board after coming over from Trello: three lists of cards with their labels, due dates, checklist and comments" class="landed" role="img">
+              <div class="landed-list tint-blue">
+                <strong>To do</strong>
+                <div class="landed-card">
+                  <b class="tint-rose">Do first</b>
+                  <span>Book the van</span>
+                  <div class="facts">
+                    <small class="due-chip soon" data-due="0">Today</small>
+                    <small class="steps-done">
+                      <svg viewBox="0 0 20 20">
+                        <path d="M4 10.5l4 4 8-9"></path>
+                      </svg>
+                      2 of 3
+                    </small>
+                    <small class="said">
+                      <svg viewBox="0 0 20 20">
+                        <path d="M4 4.5h12v9H9l-3.5 3v-3H4z"></path>
+                      </svg>
+                      2 comments
+                    </small>
+                  </div>
+                </div>
+                <div class="landed-card">
+                  <span>Measure the sofa. Again.</span>
+                </div>
+                <div class="landed-card">
+                  <span>Send everyone the new address</span>
+                </div>
+              </div>
+              <div class="landed-list tint-violet">
+                <strong>Doing</strong>
+                <div class="landed-card">
+                  <b class="tint-yellow">Fragile</b>
+                  <span>Pack the kitchen</span>
+                  <div class="facts">
+                    <small class="due-chip late" data-due="-2">2 days late</small>
+                  </div>
+                </div>
+                <div class="landed-card">
+                  <span>Find the cat</span>
+                </div>
+              </div>
+              <div class="landed-list tint-green">
+                <strong>Done</strong>
+                <div class="landed-card">
+                  <span>Sign the lease</span>
+                  <div class="facts">
+                    <small class="due-chip finished" data-due="-12">Finished</small>
+                  </div>
+                </div>
+                <div class="landed-card">
+                  <span>Leave Trello</span>
+                  <div class="facts">
+                    <small class="due-chip finished" data-due="0">Finished</small>
+                  </div>
+                </div>
+                <small class="archived">1 more in the archive</small>
+              </div>
+              <svg class="export-file" viewBox="0 0 150 190">
+                <path d="M10 0h92l48 46v134a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V10A10 10 0 0 1 10 0z"></path>
+                <path class="dark" d="M102 0l48 46h-38a10 10 0 0 1-10-10zM20 66h30v58H20zM60 66h30v40H60zM100 66h30v50h-30z"></path>
+                <text text-anchor="middle" x="75" y="160">moving.json</text>
+              </svg>
+            </div>
+            <button hidden type="button">Drop it again</button>
+          </div>
+          <ul class="comes first">
+            <li>Every list, in order</li>
+            <li>Every card, even the ones you archived</li>
+            <li>Labels, due dates and checklists</li>
+            <li>Recent comments, with who wrote them</li>
+          </ul>
+        </div>
+        <div class="steps">
+          <h3>2. Connect your Trello account</h3>
+          <p>This is the fiddly bit. You fill in a form on Trello’s site to get a key, then let Wobble read your boards for a day. It’s worth it if you want:</p>
+          <ul class="comes">
+            <li>Your pictures and files</li>
+            <li>Older comments</li>
+          </ul>
+          <div class="changes">
+            <h3>What changes on the way</h3>
+            <ul>
+              <li>Cards you marked complete move to Done.</li>
+              <li>Several checklists on one card become one, and each step says which it came from.</li>
+              <li>People become names in the card’s description.</li>
+              <li>Due times become due days.</li>
+              <li>Power-Ups and automations stay behind.</li>
+            </ul>
+          </div>
+        </div>
+        <img alt="A made-up card after coming over from Trello, with its label, due date, description, the names of the people on it, and its checklist" width="1120" height="1240" loading="lazy" src="import.webp" />
+      </section>
+      <section class="today">
+        <div class="words">
+          <h2>Start with today, not with twelve boards</h2>
+          <p>Everything due, from every board, on one page. Late things come first. Tick one off and it moves to Done on its own board.</p>
+        </div>
+        <picture>
+          <source height="1300" media="(max-width: 860px)" srcset="today-phone.webp" width="860">
+          <img alt="The Today page: one card two days late, two due today and more later in the week, each marked with the colour of its board" width="2400" height="1500" loading="lazy" src="today.webp" />
+        </picture>
+      </section>
+      <section class="extras">
+        <h2>Small things you’ll use every week</h2>
+        <dl>
+          <div>
+            <dt class="tint-teal">Repeats</dt>
+            <dd>Finish the weekly bins and next week’s card is already waiting.</dd>
+          </div>
+          <div>
+            <dt class="tint-orange">Waiting on</dt>
+            <dd>Say which card has to finish first, and see at a glance what’s stuck.</dd>
+          </div>
+          <div>
+            <dt class="tint-yellow">Search</dt>
+            <dd>One box looks through every board, down to comments and file names.</dd>
+          </div>
+          <div>
+            <dt class="tint-violet">Calendar</dt>
+            <dd>The whole month, each card in its board’s colour.</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="close">
+        <div class="words">
+          <h2>You can leave us, too</h2>
+          <p>Any board downloads as one zip: a spreadsheet of your cards, all your files, and the raw data. No asking, no waiting.</p>
+        </div>
+        <div class="get-code">
+          <a href="https://github.com/brobertsaz/wobble">Get the code</a>
+          <p>Open source. It runs on your own computer or server, with Docker.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Wobble isn’t made by, or connected with, Trello or Atlassian. Trello is their trademark.</p>
+    </footer>
+    <!-- script -->
+  </body>
+</html>

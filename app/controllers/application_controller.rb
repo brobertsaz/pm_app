@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  # A stand-in name: change it here, in public/*.html and in the pictures
+  # A stand-in name: change it here, in public/*.html, in site/ and in the pictures
   NAME = 'Wobble'.freeze
   helper_method :product_name
 

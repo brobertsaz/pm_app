@@ -1,9 +1,11 @@
 require 'rails_helper'
 
-RSpec.describe 'Landing page' do
-  it 'greets signed-out visitors, and gives everyone else Today' do
+RSpec.describe 'Front page' do
+  it 'takes signed-out visitors to sign-in, and gives everyone else Today' do
     get '/'
-    expect(response.body).to include('Get the code', 'https://github.com/brobertsaz/wobble')
+    expect(response).to have_http_status(:found)
+    2.times { follow_redirect! }
+    expect(request.path).to eq '/users/sign_in'
 
     sign_in User.create!(email: 'a@example.com', password: 'password')
     get '/'

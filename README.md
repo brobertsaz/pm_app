@@ -139,8 +139,9 @@ The browser tests in `spec/system` need Chrome and the two builds above. Coverag
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
 | `install`, `compose.yml`, `Dockerfile` | The install |
+| `site` | The public web page, separate from the app. `npm run build:site` makes it one file, `site/dist/index.html`, that any web host can serve |
 
-In development the front page is the public landing page; an install goes straight to setup or sign-in. `OPEN_SIGNUPS=1` lets anyone make an account.
+`OPEN_SIGNUPS=1` lets anyone make an account.
 
 ## Licence
 

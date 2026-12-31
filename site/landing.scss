@@ -1,4 +1,6 @@
-// The signed-out home page. Colours, type and labels come from the app (_tokens.scss); each region is one of its board colours.
+// The public page. Colours, type and labels come from the app; each region is one of its board colours.
+@use '../app/assets/stylesheets/application';
+
 :root {
   --black: 900 1rem/0.94 var(--font-display);
   --edge: clamp(20px, 4.5vw, 72px);

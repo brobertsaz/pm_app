@@ -1,4 +1,4 @@
-import { jiggle, still } from './motion'
+import { jiggle, still } from '../app/javascript/lib/motion'
 
 // The export file falls, squashes flat, and bursts into the board it turns into.
 // The board is there without it: before the file has landed the page only hides what is still below the screen.

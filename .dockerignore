@@ -10,3 +10,4 @@ public/assets
 app/assets/builds/*
 config/master.key
 spec
+site

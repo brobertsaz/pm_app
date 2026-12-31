@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node esbuild.config.mjs",
-    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css ./app/assets/stylesheets/landing.scss:./app/assets/builds/landing-styles.css --no-source-map",
+    "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css --no-source-map",
+    "build:site": "node site/build.mjs",
     "test": "vitest run"
   },
   "dependencies": {

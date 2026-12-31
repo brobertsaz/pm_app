@@ -25,7 +25,7 @@ RSpec.describe 'Setting up a new install' do
 
   it 'is closed everywhere else' do
     expect { post '/setup', params: account }.not_to change(User, :count)
-    get '/'
-    expect(response).to have_http_status(:ok)
+    get '/setup'
+    expect(response).to redirect_to '/users/sign_in'
   end
 end

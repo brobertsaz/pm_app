@@ -41,3 +41,6 @@ yarn-debug.log*
 
 # What the tests cover
 /coverage
+
+# npm run build:site makes it
+/site/dist
