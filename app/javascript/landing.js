@@ -1,6 +1,5 @@
 import Sortable from 'sortablejs'
 import { dropImport } from './lib/drop'
-import { joinInPlace } from './lib/waitlist'
 import { carry, jiggle, jiggleAround, still } from './lib/motion'
 
 // The board to play with: the app's own drag, with nothing saved
@@ -68,7 +67,6 @@ document.querySelector('.demo').addEventListener('keydown', (event) => {
 
 document.querySelectorAll('.extras dt').forEach((el) => ['pointerenter', 'pointerdown'].forEach((kind) => el.addEventListener(kind, () => jiggle(el, 1.2))))
 
-joinInPlace()
 dropImport(document.querySelector('.export'))
 
 // The jelly comes after the words, and the page is complete without it

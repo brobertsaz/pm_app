@@ -1,5 +1,5 @@
 Rails.application.configure do
-  # In memory, so counts such as the waitlist's limit don't carry over from the last run
+  # In memory, so counts such as the limit on codes don't carry over from the last run
   config.cache_store = :memory_store
   config.active_job.queue_adapter = :test
 

@@ -15,7 +15,7 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 You need [Docker](https://docs.docker.com/get-docker/) and Git. The first install takes a few minutes, and there's jello to watch.
 
 ```bash
-git clone https://github.com/brobertsaz/pm_app.git wobble
+git clone https://github.com/brobertsaz/wobble.git
 cd wobble
 ./install
 ```
@@ -140,7 +140,7 @@ The browser tests in `spec/system` need Chrome and the two builds above. Coverag
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
 | `install`, `compose.yml`, `Dockerfile` | The install |
 
-In development the front page is the public landing page with its waitlist; an install goes straight to setup or sign-in. `OPEN_SIGNUPS=1` lets anyone make an account.
+In development the front page is the public landing page; an install goes straight to setup or sign-in. `OPEN_SIGNUPS=1` lets anyone make an account.
 
 ## Licence
 

@@ -4,8 +4,6 @@ Rails.application.routes.draw do
   root 'landing#show'
   resource :setup, only: %i[show create], controller: 'setup'
   get 'up', to: 'rails/health#show' # answers once the app is running
-  post 'waitlist', to: 'landing#join'
-  get 'waitlist', to: redirect('/') # where a mistake in the form leaves you, if you reload or come back
 
   get 'invites/:token', to: 'invites#show', as: :invite
   post 'invites/:token', to: 'invites#create'

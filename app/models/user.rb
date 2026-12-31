@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-  # Nobody can make an account while there is only a waitlist. Start the server with OPEN_SIGNUPS=1 to let them.
+  # Nobody can make an account without an invite. Start the server with OPEN_SIGNUPS=1 to let them.
   devise :database_authenticatable, :rememberable, :trackable, :validatable
   # shortcut: an install can't send email, so it offers no reset link (the README has a command), add mail settings with notifications
   devise :recoverable unless Rails.configuration.x.self_hosted
