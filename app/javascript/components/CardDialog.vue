@@ -35,10 +35,21 @@
       </div>
 
       <section>
+        <h3>People</h3>
+        <div class="labels people">
+          <label v-for="person in board.people" :key="person.id" :class="{ on: card.person_ids.includes(person.id) }">
+            <input type="checkbox" class="visually-hidden" :checked="card.person_ids.includes(person.id)" @change="toggle('person_ids', person.id)">
+            <Icon v-if="card.person_ids.includes(person.id)" name="check" />{{ person.name }}
+          </label>
+          <button v-if="board.me === board.owner_id" class="btn quiet" @click="$emit('invite')"><Icon name="plus" />Invite someone</button>
+        </div>
+      </section>
+
+      <section>
         <h3>Labels</h3>
         <div class="labels">
           <label v-for="label in board.labels" :key="label.id" :class="[`tint-${label.color}`, { on: card.label_ids.includes(label.id) }]">
-            <input type="checkbox" class="visually-hidden" :checked="card.label_ids.includes(label.id)" @change="toggleLabel(label.id)">
+            <input type="checkbox" class="visually-hidden" :checked="card.label_ids.includes(label.id)" @change="toggle('label_ids', label.id)">
             <Icon v-if="card.label_ids.includes(label.id)" name="check" />{{ label.name }}
           </label>
           <button v-if="!addingLabel" class="btn quiet" @click="addingLabel = true"><Icon name="plus" />New label</button>
@@ -119,7 +130,7 @@
           </form>
           <ul>
             <li v-for="c in details.comment_list" :key="c.id" class="comment">
-              <p class="muted">{{ c.author }}, {{ when(c.created_at) }} <button v-if="confirming !== c" class="icon-btn" aria-label="Delete comment" @click="confirming = c"><Icon name="close" /></button></p>
+              <p class="muted">{{ c.author }}, {{ when(c.created_at) }} <button v-if="c.user_id === board.me && confirming !== c" class="icon-btn" aria-label="Delete comment" @click="confirming = c"><Icon name="close" /></button></p>
               <p v-if="confirming === c" class="sure"><button class="btn" @click="confirming = null">Keep</button><button class="btn danger" @click="removeComment(c)">Delete for good</button></p>
               <p class="text">{{ c.body }}</p>
             </li>
@@ -148,7 +159,7 @@ const props = defineProps({
   // The card's details if the board already has them, or a promise for them
   ready: { type: Object, default: null }
 })
-const emit = defineEmits(['move', 'archived', 'restored', 'close'])
+const emit = defineEmits(['move', 'archived', 'restored', 'invite', 'close'])
 
 const url = `/cards/${props.card.id}`
 const known = props.ready instanceof Promise ? null : props.ready
@@ -208,9 +219,9 @@ const close = () => {
 
 const moveTo = (listId, index) => emit('move', props.card, listId, index ?? props.board.lists.find((l) => l.id === listId).cards.length)
 
-const toggleLabel = (id) => {
-  const ids = props.card.label_ids
-  return update({ label_ids: ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id] })
+const toggle = (field, id) => {
+  const ids = props.card[field]
+  return update({ [field]: ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id] })
 }
 
 const addLabel = () => attempt(async () => {
@@ -218,7 +229,7 @@ const addLabel = () => attempt(async () => {
   props.board.labels.push(label)
   labelName.value = ''
   addingLabel.value = false
-  await toggleLabel(label.id)
+  await toggle('label_ids', label.id)
 })
 
 const recount = () => {
@@ -327,6 +338,8 @@ h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spaci
 .labels label { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 8px; background: color-mix(in oklab, var(--tint) 35%, var(--surface)); font-weight: 500; cursor: pointer; }
 .labels label.on { background: var(--tint); color: var(--on-tint); }
 .labels label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.people label { background: var(--sunken); }
+.people label.on { background: var(--accent-soft); color: var(--ink); }
 .new-label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .new-label .input { flex: 1 1 160px; }
 .away { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }

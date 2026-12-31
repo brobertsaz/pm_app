@@ -10,5 +10,7 @@ class Comment < ApplicationRecord
         author_name: action.dig('memberCreator', 'fullName').presence || 'Someone on Trello')
   end
 
-  def as_props = { id:, body:, author: author_name || user.email, created_at: }
+  def author = author_name || user.display_name
+
+  def as_props = { id:, body:, author:, user_id:, created_at: }
 end

@@ -17,6 +17,11 @@ class ApplicationController < ActionController::Base
   # Set by the page. Without it, "today" would be the server's, which can already be tomorrow.
   def use_reader_time_zone(&) = Time.use_zone(ActiveSupport::TimeZone[cookies[:time_zone].to_s] || Time.zone, &)
 
-  # Everything is looked up through the signed-in user, so another user's records are simply not found
+  # Only ever for the board's owner
+  def invite_props(board)
+    { url: invite_url(board.invite_token), until: board.invite_expires_at } if board.invite_expires_at&.future?
+  end
+
+  # Everything is looked up through the boards the signed-in user is on, so anything else is simply not found
   def find_card(id) = current_user.cards.find(id)
 end

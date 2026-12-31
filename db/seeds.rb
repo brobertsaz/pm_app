@@ -19,7 +19,7 @@ if Rails.env.development? && !User.exists?(email: 'demo@example.com')
         'To do' => [['Reserve the pavilion', 20], ['Send save-the-dates', 45]]
       }
     }.each do |(name, color), lists|
-      board = demo.boards.create!(name:, color:)
+      board = demo.owned_boards.create!(name:, color:)
       lists.each do |list_name, cards|
         list = board.lists.find_by!(name: list_name)
         cards.each { |title, due_in| list.add_card!(title:, due_on: due_in && (today + due_in)) }

@@ -12,9 +12,9 @@ Ruby on Rails 8.1 (Ruby 4.0.6), Vue 3.5, PostgreSQL.
 - **Trello import** (Boards, Import from Trello): a board's JSON export, then its files and older comments with a Trello key.
 - **Download** (Board settings): everything on a board as a zip.
 
-Each board belongs to one user. There is no sharing yet.
+Each board has one owner, who can invite people with a link that lasts a week. Anyone on the board can change its cards; only the owner can invite, remove people or delete it. Other people's changes show when you come back to the tab or reload.
 
-Visitors can only join a waitlist. To let people make accounts, start the server with `OPEN_SIGNUPS=1`.
+Everyone else can only join a waitlist. To let people make accounts, start the server with `OPEN_SIGNUPS=1`.
 
 ## Setup
 

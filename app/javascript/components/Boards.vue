@@ -4,7 +4,7 @@
     <li v-for="board in boards" :key="board.id" :class="`tint-${board.color}`">
       <a :href="`/boards/${board.id}`" :style="{ viewTransitionName: `board-${board.id}` }">
         <h2>{{ board.name }}</h2>
-        <span>{{ board.open }} open {{ board.open === 1 ? 'card' : 'cards' }}</span>
+        <span>{{ board.open }} open {{ board.open === 1 ? 'card' : 'cards' }}{{ board.people > 1 ? `, ${board.people} people` : '' }}</span>
       </a>
     </li>
     <li class="new panel">

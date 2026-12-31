@@ -1,6 +1,6 @@
 RSpec.describe 'Boards' do
   let(:user) { User.create!(email: 'a@example.com', password: 'password') }
-  let(:board) { user.boards.create!(name: 'Kitchen') }
+  let(:board) { user.owned_boards.create!(name: 'Kitchen') }
   let(:list) { board.lists.order(:position).first }
   let(:card) { list.add_card!(title: 'Order cabinets', due_on: '2026-01-02') }
 
@@ -69,13 +69,13 @@ RSpec.describe 'Boards' do
   end
 
   it 'will not move a card to another board' do
-    other = user.boards.create!(name: 'Other').lists.first
+    other = user.owned_boards.create!(name: 'Other').lists.first
     post "/cards/#{card.id}/move", params: { list_id: other.id, position: 0 }, as: :json
     expect(response).to have_http_status(:not_found)
   end
 
   it "ignores labels from another board" do
-    foreign = user.boards.create!(name: 'Other').labels.create!(name: 'X', color: 'rose')
+    foreign = user.owned_boards.create!(name: 'Other').labels.create!(name: 'X', color: 'rose')
     patch "/cards/#{card.id}", params: { card: { label_ids: [foreign.id] } }, as: :json
     expect(card.reload.labels).to be_empty
   end

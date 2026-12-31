@@ -121,6 +121,8 @@ dialog {
 // Sign-in and account pages (Devise's own markup)
 main.guest { max-width: 408px; padding-top: 72px; }
 .guest-brand { margin-bottom: 24px; font: 700 1.25rem var(--font-display); letter-spacing: -0.02em; span { display: block; margin-top: 4px; color: var(--muted); font: 400 1rem var(--font-body); letter-spacing: 0; } }
+main:has(.invite-title) { h1 { font-size: 1.75rem; overflow-wrap: anywhere; } small { color: var(--muted); } form + p { margin-top: 16px; } }
+.invite-from { margin: 6px 0 24px; color: var(--muted); }
 main:has(.field) {
   h2 { margin-bottom: 20px; font-size: 1.5rem; }
   .field, .actions { margin-bottom: 16px; }

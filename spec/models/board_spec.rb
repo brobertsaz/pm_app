@@ -1,6 +1,6 @@
 RSpec.describe Board do
   let(:user) { User.create!(email: 'a@example.com', password: 'password') }
-  let(:board) { user.boards.create!(name: 'Kitchen') }
+  let(:board) { user.owned_boards.create!(name: 'Kitchen') }
   let(:todo) { board.lists.find_by!(name: 'To do') }
   let(:doing) { board.lists.find_by!(name: 'Doing') }
   let(:done) { board.lists.find_by!(name: 'Done') }

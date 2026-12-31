@@ -1,17 +1,19 @@
 class BoardsController < ApplicationController
-  before_action :set_board, except: %i[index create]
+  before_action :set_board, except: %i[index create destroy]
 
   def index
     open = current_user.cards.active.joins(:list).merge(List.active.where(done: false)).group('lists.board_id').count
+    people = Membership.where(board: current_user.boards).group(:board_id).count
     @props = {
-      boards: current_user.boards.order(:name).map { |b| { id: b.id, name: b.name, color: b.color, open: open.fetch(b.id, 0) } }
+      boards: current_user.boards.order(:name).map { |b| { id: b.id, name: b.name, color: b.color, open: open.fetch(b.id, 0), people: people[b.id] } }
     }
   end
 
   def show
     # A link straight to a card brings its details along, so the dialog opens at full size
     linked = @board.cards.find_by(id: params[:card]) if params[:card]
-    @props = { board: @board.as_props, linked: linked&.as_details }
+    board = @board.as_props.merge(me: current_user.id, invite: (invite_props(@board) if @board.user_id == current_user.id))
+    @props = { board:, linked: linked&.as_details }
     respond_to do |format|
       format.html
       format.json { render json: @props[:board] }
@@ -19,7 +21,7 @@ class BoardsController < ApplicationController
   end
 
   def create
-    board = current_user.boards.create!(board_params)
+    board = current_user.owned_boards.create!(board_params)
     render json: { id: board.id }, status: :created
   end
 
@@ -29,7 +31,7 @@ class BoardsController < ApplicationController
   end
 
   def destroy
-    @board.destroy!
+    current_user.owned_boards.find(params[:id]).destroy!
     head :no_content
   end
 

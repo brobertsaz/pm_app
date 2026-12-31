@@ -1,5 +1,9 @@
 class Board < ApplicationRecord
-  belongs_to :user
+  INVITE_LASTS = 7.days
+
+  belongs_to :user # who owns it
+  has_many :memberships, dependent: :destroy
+  has_many :people, through: :memberships, source: :user
   has_many :lists, dependent: :destroy
   has_many :cards, through: :lists
   has_many :labels, dependent: :destroy
@@ -10,6 +14,7 @@ class Board < ApplicationRecord
   # Set by an import, which brings its own lists
   attr_accessor :without_lists
 
+  after_create { memberships.create!(user:) }
   after_create :add_starting_lists, unless: :without_lists
 
   def done_list = lists.detect(&:done)
@@ -18,6 +23,22 @@ class Board < ApplicationRecord
     with_lock do
       siblings = lists.active.where.not(id: list.id).order(:position, :id).to_a
       List.write_order(siblings.insert(index.clamp(0, siblings.size), list))
+    end
+  end
+
+  def self.invited_by(token) = where(invite_expires_at: Time.current..).find_by(invite_token: token)
+
+  def open_invite! = update!(invite_token: SecureRandom.urlsafe_base64(24), invite_expires_at: INVITE_LASTS.from_now)
+
+  def close_invite! = update!(invite_token: nil, invite_expires_at: nil)
+
+  def add_person!(person) = memberships.find_or_create_by!(user: person)
+
+  # Their comments stay
+  def remove_person!(person)
+    transaction do
+      Assignment.where(user: person, card: cards).delete_all
+      memberships.where(user: person).destroy_all
     end
   end
 
@@ -34,6 +55,7 @@ class Board < ApplicationRecord
     {
       id:, name:, color:, trello: TrelloDownload.progress(self),
       labels: labels.order(:id).map(&:as_props),
+      owner_id: user_id, people: people.sort_by { |p| [p.display_name.downcase, p.id] }.map { |p| { id: p.id, name: p.display_name } },
       lists: active.map { |list| list.as_props.merge(cards: list.cards.reject(&:archived?).sort_by(&:position).map(&:as_front)) }
     }
   end

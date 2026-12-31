@@ -21,7 +21,16 @@
         <button class="btn primary" :disabled="!draft.title.trim() || busy">Add</button>
       </form>
 
-      <section v-if="!groups.length" class="panel empty">
+      <fieldset v-if="boards.some((b) => b.shared)" class="whose">
+        <legend class="visually-hidden">Whose cards</legend>
+        <label v-for="choice in ['Everyone', 'Just mine']" :key="choice"><input v-model="whose" type="radio" name="whose" class="visually-hidden" :value="choice">{{ choice }}</label>
+      </fieldset>
+
+      <section v-if="!groups.length && cards.length" class="panel empty">
+        <h2>Nothing due for you</h2>
+        <p>Other people on your boards have cards due.</p>
+      </section>
+      <section v-else-if="!groups.length" class="panel empty">
         <h2>Nothing due</h2>
         <p>Give a card a due date and it shows up here, whichever board it is on.</p>
       </section>
@@ -57,7 +66,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import api from '../lib/api'
 import { daysUntil, dueLabel, dueTone, toDay } from '../lib/dates'
 import { fall, slide } from '../lib/motion'
@@ -66,7 +75,7 @@ import Icon from './Icon.vue'
 import NewBoard from './NewBoard.vue'
 import Toast from './Toast.vue'
 
-const props = defineProps({ cards: { type: Array, required: true }, steps: { type: Array, required: true }, boards: { type: Array, required: true } })
+const props = defineProps({ me: { type: Number, required: true }, cards: { type: Array, required: true }, steps: { type: Array, required: true }, boards: { type: Array, required: true } })
 
 // Checklist steps with their own due date are listed like cards
 const asCard = (card) => ({ ...card, key: `card-${card.id}`, card_id: card.id })
@@ -87,8 +96,13 @@ const groupOf = (card) => {
   return days <= 7 ? 'Next 7 days' : 'Later'
 }
 
+// Everyone's to start with, so a card nobody has taken isn't missed
+const whose = ref(localStorage.getItem('whose') || 'Everyone')
+watch(whose, (choice) => localStorage.setItem('whose', choice))
+const justMine = computed(() => whose.value === 'Just mine' && props.boards.some((b) => b.shared))
+
 const groups = computed(() => {
-  const sorted = [...cards.value].sort((a, b) => a.due_on.localeCompare(b.due_on))
+  const sorted = cards.value.filter((c) => c.mine || !justMine.value).sort((a, b) => a.due_on.localeCompare(b.due_on))
   return ['Overdue', 'Due today', 'Next 7 days', 'Later']
     .map((name) => ({ name, cards: sorted.filter((c) => groupOf(c) === name) }))
     .filter((group) => group.cards.length)
@@ -98,8 +112,11 @@ const add = async () => {
   const { board, due_on } = draft
   busy.value = true
   try {
-    const card = await api('POST', `/lists/${board.first_list.id}/cards`, { card: { title: draft.title.trim(), due_on } })
-    rearrange(() => cards.value.push(asCard({ ...card, board_id: board.id, list: board.first_list.name })))
+    const mine = justMine.value || !board.shared
+    // Added to your own list, so it is yours
+    const person_ids = justMine.value && board.shared ? [props.me] : []
+    const card = await api('POST', `/lists/${board.first_list.id}/cards`, { card: { title: draft.title.trim(), due_on, person_ids } })
+    rearrange(() => cards.value.push(asCard({ ...card, mine, board_id: board.id, list: board.first_list.name })))
     draft.title = ''
   } catch (error) {
     showToast(error.message)
@@ -119,7 +136,7 @@ const finish = async (card) => {
   const check = (done) => api('PATCH', `/checklist_items/${card.id}`, { checklist_item: { done } })
   try {
     const added = card.card ? await check(true) : (await move(card, boardOf(card).done_list_id, 0)).added
-    if (added) rearrange(() => cards.value.push(asCard({ ...added, board_id: card.board_id, list: card.list })))
+    if (added) rearrange(() => cards.value.push(asCard({ ...added, mine: card.mine, board_id: card.board_id, list: card.list })))
     showToast(added ? `Done. Next one is due ${dueLabel(added.due_on)}` : `Done: ${card.title}`, async () => {
       try {
         const change = card.card ? await check(false) : await move(card, card.list_id, card.position)
@@ -139,6 +156,10 @@ const finish = async (card) => {
 .first { display: grid; gap: 12px; max-width: 600px; padding: 24px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 48px; align-items: start; }
 .add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) 150px auto; gap: 8px; margin-bottom: 32px; }
+.whose { display: inline-flex; gap: 4px; margin: -8px 0 24px; padding: 4px; border: 0; border-radius: var(--radius-control); background: var(--sunken); }
+.whose label { display: grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 500; cursor: pointer; }
+.whose label:has(:checked) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+.whose label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .group { margin-bottom: 32px; }
 .group h2 { margin-bottom: 10px; }
 .due-card { background: var(--surface); display: flex; align-items: center; padding: 8px 16px 8px 6px; }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_290000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "assignments", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.bigint "user_id", null: false
+    t.index ["card_id", "user_id"], name: "index_assignments_on_card_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_assignments_on_user_id"
+  end
+
   create_table "boards", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name", null: false
@@ -49,6 +56,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "trello_download"
+    t.string "invite_token"
+    t.datetime "invite_expires_at"
+    t.index ["invite_token"], name: "index_boards_on_invite_token", unique: true
     t.index ["user_id"], name: "index_boards_on_user_id"
   end
 
@@ -128,6 +138,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
     t.index ["board_id"], name: "index_lists_one_done_per_board", unique: true, where: "done"
   end
 
+  create_table "memberships", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["board_id", "user_id"], name: "index_memberships_on_board_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -141,6 +159,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
     t.inet "last_sign_in_ip"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.string "name"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -153,6 +172,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assignments", "cards", on_delete: :cascade
+  add_foreign_key "assignments", "users"
   add_foreign_key "boards", "users"
   add_foreign_key "card_blocks", "cards", column: "blocker_id", on_delete: :cascade
   add_foreign_key "card_blocks", "cards", on_delete: :cascade
@@ -165,4 +186,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_280000) do
   add_foreign_key "comments", "users"
   add_foreign_key "labels", "boards"
   add_foreign_key "lists", "boards"
+  add_foreign_key "memberships", "boards"
+  add_foreign_key "memberships", "users"
 end

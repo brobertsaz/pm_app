@@ -9,6 +9,7 @@ RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!
   config.include Devise::Test::IntegrationHelpers, type: :request
+  config.include ActiveSupport::Testing::TimeHelpers
   # Devise registers its session format with the routes, which load lazily
   config.before(:suite) { Rails.application.reload_routes_unless_loaded }
 end

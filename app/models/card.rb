@@ -5,7 +5,7 @@ class Card < ApplicationRecord
   # What every browser can show
   IMAGES = %w[image/png image/jpeg image/gif image/webp].freeze
   # What the face of a card shows
-  FRONT = [:labels, :checklist_items, :comments, :files_attachments, :card_blocks].freeze
+  FRONT = [:labels, :people, :checklist_items, :comments, :files_attachments, :card_blocks].freeze
   # How far the nth repeat is from the first
   REPEATS = {
     'daily' => ->(n) { n.days }, 'weekdays' => ->(n) { n.days }, 'weekly' => ->(n) { n.weeks },
@@ -16,6 +16,8 @@ class Card < ApplicationRecord
   has_one :board, through: :list
   has_many :card_labels, dependent: :destroy
   has_many :labels, through: :card_labels
+  has_many :assignments, dependent: :destroy
+  has_many :people, through: :assignments, source: :user
   has_many :checklist_items, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :card_blocks, dependent: :destroy
@@ -83,6 +85,7 @@ class Card < ApplicationRecord
       id:, title:, due_on:, repeats:, position:, list_id:,
       blocker_ids: card_blocks.map(&:blocker_id),
       label_ids: labels.map(&:id),
+      person_ids: people.map(&:id),
       described: description.present?,
       checked: checklist_items.count(&:done),
       checklist: checklist_items.size,
@@ -121,6 +124,7 @@ class Card < ApplicationRecord
     day = next_due
     following = home.cards.create!(title:, description:, repeats:, due_on: day, repeated_from: self, position: home.cards.active.count)
     following.labels = labels
+    following.people = people
     checklist_items.order(:id).each { |i| following.checklist_items.create!(title: i.title, due_on: i.due_on && (i.due_on + (day - due_on))) }
     following.update_columns(updated_at: following.created_at) # equal until someone changes it
     update!(repeats: nil)

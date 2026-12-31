@@ -3,6 +3,7 @@
     <header>
       <h1>{{ board.name }}</h1>
       <button v-if="board.trello && (board.trello.state !== 'done' || board.trello.missed)" class="btn" @click="panel = 'trello'">Files from Trello</button>
+      <button class="btn" @click="panel = 'people'"><People v-if="shared" :people="board.people" />{{ shared ? 'People' : 'Invite' }}</button>
       <button class="btn" :aria-expanded="filtering" @click="toggleFilter">Filter</button>
       <button class="btn" @click="panel = 'settings'">Board settings</button>
       <button class="btn" @click="panel = 'archive'">Archive</button>
@@ -13,6 +14,11 @@
       <select v-model="filter.label" class="input" aria-label="Label">
         <option :value="null">Any label</option>
         <option v-for="label in board.labels" :key="label.id" :value="label.id">{{ label.name }}</option>
+      </select>
+      <select v-if="shared" v-model="filter.person" class="input" aria-label="Person">
+        <option :value="null">Anyone</option>
+        <option v-for="person in board.people" :key="person.id" :value="person.id">{{ person.name }}{{ person.id === board.me ? ' (you)' : '' }}</option>
+        <option :value="0">Nobody yet</option>
       </select>
       <select v-model="filter.when" class="input" aria-label="Due date">
         <option :value="null">Any date</option>
@@ -55,7 +61,7 @@
               <span v-for="label in labelsOf(card)" :key="label.id" :class="`tint-${label.color}`">{{ label.name }}</span>
             </div>
             <a :href="`?card=${card.id}`" draggable="false" @click.prevent="openCard(card.id)">{{ card.title }}</a>
-            <p v-if="card.due_on || waitingOn(card) || card.described || card.checklist || card.comments || card.files" class="facts">
+            <p v-if="card.due_on || card.person_ids.length || waitingOn(card) || card.described || card.checklist || card.comments || card.files" class="facts">
               <span v-if="card.due_on" class="due-chip" :class="dueTone(card.due_on, list.done)"><Icon v-if="list.done" name="check" />{{ dueLabel(card.due_on, list.done) }}</span>
               <span v-if="card.repeats" title="Repeats"><Icon name="repeat" /><span class="visually-hidden">Repeats</span></span>
               <span v-if="waitingOn(card) && !list.done"><Icon name="wait" />Waiting on {{ waitingOn(card) }}</span>
@@ -63,6 +69,7 @@
               <span v-if="card.checklist" title="Checklist"><Icon name="check" />{{ card.checked }}/{{ card.checklist }}</span>
               <span v-if="card.comments" title="Comments"><Icon name="comment" />{{ card.comments }}</span>
               <span v-if="card.files" title="Files"><Icon name="file" />{{ card.files }}</span>
+              <People v-if="card.person_ids.length" class="on-it" :people="peopleOn(card)" />
             </p>
           </li>
         </ul>
@@ -82,8 +89,9 @@
       </form>
     </div>
 
-    <CardDialog v-if="opened" :key="opened.card.id" :card="opened.card" :list="opened.list" :board="board" :ready="details" @move="moveCard" @archived="removeCard" @restored="bringBack" @close="openCard(null)" />
+    <CardDialog v-if="opened" :key="opened.card.id" :card="opened.card" :list="opened.list" :board="board" :ready="details" @move="moveCard" @archived="removeCard" @restored="bringBack" @invite="invite" @close="openCard(null)" />
     <BoardSettings v-if="panel === 'settings'" :board="board" @close="panel = null" />
+    <PeopleDialog v-if="panel === 'people'" :board="board" @close="panel = null" />
     <ArchiveDialog v-if="panel === 'archive'" :board-id="board.id" @restored="reload" @open="openArchived" @close="panel = null" />
     <Modal v-if="gathering" label="Move cards" @close="gathering = null">
       <form class="gather" @submit.prevent="moveCards(gathering, listById(Number($event.target.elements.to.value)))">
@@ -111,6 +119,8 @@ import ColorPicker from './ColorPicker.vue'
 import Icon from './Icon.vue'
 import Menu from './Menu.vue'
 import Modal from './Modal.vue'
+import People from './People.vue'
+import PeopleDialog from './PeopleDialog.vue'
 import Toast from './Toast.vue'
 import TrelloDialog from './TrelloDialog.vue'
 
@@ -141,6 +151,8 @@ const opened = computed(() => {
 })
 
 const labelsOf = (card) => board.value.labels.filter((l) => card.label_ids.includes(l.id))
+const shared = computed(() => board.value.people.length > 1)
+const peopleOn = (card) => board.value.people.filter((p) => card.person_ids.includes(p.id))
 const listById = (id) => board.value.lists.find((l) => l.id === id)
 const count = (cards) => `${cards.length} ${cards.length === 1 ? 'card' : 'cards'}`
 
@@ -149,8 +161,8 @@ const unfinished = computed(() => new Set(board.value.lists.filter((l) => !l.don
 const waitingOn = (card) => card.blocker_ids.filter((id) => unfinished.value.has(id)).length
 
 const filtering = ref(false)
-const filter = reactive({ text: '', label: null, when: null })
-const clearFilter = () => Object.assign(filter, { text: '', label: null, when: null })
+const filter = reactive({ text: '', label: null, person: null, when: null })
+const clearFilter = () => Object.assign(filter, { text: '', label: null, person: null, when: null })
 const toggleFilter = () => {
   filtering.value = !filtering.value
   clearFilter()
@@ -159,7 +171,8 @@ const matches = (card) => {
   const days = card.due_on && daysUntil(card.due_on)
   const when = { late: days !== null && days < 0, week: days !== null && days >= 0 && days <= 7, none: days === null, waiting: waitingOn(card) > 0 }
   return filter.text.toLowerCase().split(/\s+/).every((word) => card.title.toLowerCase().includes(word)) &&
-    (!filter.label || card.label_ids.includes(filter.label)) && (!filter.when || when[filter.when])
+    (!filter.label || card.label_ids.includes(filter.label)) &&
+    (filter.person === null || (filter.person ? card.person_ids.includes(filter.person) : !card.person_ids.length)) && (!filter.when || when[filter.when])
 }
 // Filtered cards stay in the page, only unseen, so dragging among the rest still lands in the right place
 const total = computed(() => board.value.lists.reduce((sum, l) => sum + l.cards.length, 0))
@@ -430,7 +443,22 @@ const connectCards = () => {
 let listSortable
 const followUrl = () => { openId.value = cardFromUrl() }
 
+const invite = () => {
+  openCard(null)
+  panel.value = 'people'
+}
+
+// Other people's changes arrive when you come back to the tab, unless you were in the middle of something
+// shortcut: no live updates while you watch, add Action Cable when people work on a board at the same time
+const catchUp = async () => {
+  const busy = () => held || adding.value || renaming.value || gathering.value || openId.value || panel.value || listName.value
+  if (document.visibilityState !== 'visible' || !shared.value || busy()) return
+  const fresh = await api('GET', `/boards/${board.value.id}.json`).catch(() => null)
+  if (fresh && !busy()) board.value = fresh
+}
+
 onMounted(() => {
+  document.addEventListener('visibilitychange', catchUp)
   document.addEventListener('pointerdown', notePointer, { capture: true, passive: true })
   document.addEventListener('pointermove', notePointer, { capture: true, passive: true })
   connectCards()
@@ -449,6 +477,7 @@ onMounted(() => {
 })
 onUpdated(connectCards)
 onUnmounted(() => {
+  document.removeEventListener('visibilitychange', catchUp)
   document.removeEventListener('pointerdown', notePointer, { capture: true })
   document.removeEventListener('pointermove', notePointer, { capture: true })
   listSortable.destroy()
@@ -508,6 +537,7 @@ h1 { flex: 1; font-size: 1.5rem; }
 .labels span { padding: 1px 8px; border-radius: 6px; background: var(--tint); color: var(--on-tint); font-size: 0.8125rem; font-weight: 500; }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; color: var(--muted); font-size: 0.875rem; }
 .facts > span { display: inline-flex; align-items: center; gap: 3px; }
+.facts .on-it { margin-left: auto; gap: 0; }
 .facts svg { width: 15px; height: 15px; }
 .add { justify-content: flex-start; margin: 4px 8px 8px; padding: 0 8px; color: var(--muted); }
 .composer { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 8px 8px; }

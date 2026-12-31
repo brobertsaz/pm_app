@@ -5,6 +5,10 @@ Rails.application.routes.draw do
   post 'waitlist', to: 'landing#join'
   get 'waitlist', to: redirect('/') # where a mistake in the form leaves you, if you reload or come back
 
+  get 'invites/:token', to: 'invites#show', as: :invite
+  post 'invites/:token', to: 'invites#create'
+  resource :profile, only: :update
+
   resource :search, only: :show, controller: 'search'
   resource :calendar, only: :show, controller: 'calendar'
 
@@ -13,6 +17,8 @@ Rails.application.routes.draw do
     get :export, on: :member
     resources :lists, only: :create
     resources :labels, only: :create
+    resource :invite, only: %i[create destroy], controller: 'board_invites'
+    resources :people, only: :destroy
     resource :trello_download, only: %i[show create]
   end
 

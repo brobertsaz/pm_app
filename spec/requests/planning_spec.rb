@@ -5,7 +5,7 @@ RSpec.describe 'Planning' do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:user) { User.create!(email: 'a@example.com', password: 'password') }
-  let(:board) { user.boards.create!(name: 'Shop') }
+  let(:board) { user.owned_boards.create!(name: 'Shop') }
   let(:todo) { board.lists.find_by!(name: 'To do') }
   let(:doing) { board.lists.find_by!(name: 'Doing') }
   let(:done) { board.lists.find_by!(name: 'Done') }
@@ -70,7 +70,7 @@ RSpec.describe 'Planning' do
       expect(CardBlock.unfinished.count).to eq 1
       post "/cards/#{first.id}/blocks", params: { blocker_id: second.id }, as: :json
       expect(response).to have_http_status(:unprocessable_content)
-      other = user.boards.create!(name: 'Other').lists.first.add_card!(title: 'x')
+      other = user.owned_boards.create!(name: 'Other').lists.first.add_card!(title: 'x')
       post "/cards/#{first.id}/blocks", params: { blocker_id: other.id }, as: :json
       expect(response).to have_http_status(:not_found)
       move(first, done)
@@ -104,7 +104,7 @@ RSpec.describe 'Planning' do
     expect([titles(todo), titles(doing)]).to eq [[['a', 0]], [['b', 0]]]
     post "/lists/#{doing.id}/arrange", params: { card_ids: [c.id, b.id] }, as: :json
     expect(titles(doing)).to eq [['c', 0], ['b', 1]]
-    stranger = User.create!(email: 'b@example.com', password: 'password').boards.create!(name: 'Private').lists.first.add_card!(title: 'z')
+    stranger = User.create!(email: 'b@example.com', password: 'password').owned_boards.create!(name: 'Private').lists.first.add_card!(title: 'z')
     post "/lists/#{doing.id}/arrange", params: { card_ids: [stranger.id] }, as: :json
     expect(stranger.reload.list.board.name).to eq 'Private'
   end

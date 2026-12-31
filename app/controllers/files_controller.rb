@@ -1,7 +1,7 @@
 class FilesController < ApplicationController
   include ActiveStorage::SetCurrent
 
-  # Goes through here rather than a permanent blob link, so only the owner can open a file
+  # Goes through here rather than a permanent blob link, so only people on the board can open a file
   def show
     redirect_to find_file.url(disposition: params[:inline] ? :inline : :attachment), allow_other_host: true
   end

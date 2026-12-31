@@ -1,0 +1,21 @@
+- content_for :title, "Join #{@board.name}"
+%h1.invite-title Join #{@board.name}
+%p.invite-from #{@board.user.display_name} invited you to this board.
+- if current_user
+  = button_to 'Join board', invite_path(params[:token]), class: 'btn primary'
+- else
+  = form_with model: @user, url: invite_path(params[:token]), method: :post do |f|
+    - if @user.errors.any?
+      %p.alert{ role: 'alert' }= @user.errors.full_messages.to_sentence
+    .field
+      = f.label :name, 'Your name'
+      = f.text_field :name, required: true, maxlength: User::MAX_NAME, autocomplete: 'name'
+    .field
+      = f.label :email
+      = f.email_field :email, required: true, autocomplete: 'email'
+    .field
+      = f.label :password
+      = f.password_field :password, required: true, minlength: User.password_length.min, autocomplete: 'new-password', aria: { describedby: 'password-rule' }
+      %small#password-rule At least #{User.password_length.min} characters
+    .actions= f.submit 'Make account and join'
+  %p= link_to 'I already have an account', new_user_session_path

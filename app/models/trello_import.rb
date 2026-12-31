@@ -19,7 +19,7 @@ class TrelloImport
 
   def save!
     Board.transaction do
-      @board = @user.boards.create!(name: clip(@data['name'], 80, 'Trello board'), color: @color, without_lists: true)
+      @board = @user.owned_boards.create!(name: clip(@data['name'], 80, 'Trello board'), color: @color, without_lists: true)
       add_labels
       add_lists
       add_cards

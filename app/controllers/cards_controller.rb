@@ -7,15 +7,11 @@ class CardsController < ApplicationController
 
   def create
     list = List.active.where(board: current_user.boards).find(params[:list_id])
-    render json: list.add_card!(params.expect(card: %i[title due_on])).as_front, status: :created
+    render json: list.add_card!(on_board(list.board, params.expect(card: [:title, :due_on, { person_ids: [] }]))).as_front, status: :created
   end
 
   def update
-    attributes = params.expect(card: [:title, :description, :due_on, :repeats, { label_ids: [] }])
-    if attributes.key?(:label_ids)
-      attributes[:label_ids] = @card.board.labels.where(id: attributes[:label_ids]).ids
-    end
-    @card.update!(attributes)
+    @card.update!(on_board(@card.board, params.expect(card: [:title, :description, :due_on, :repeats, { label_ids: [], person_ids: [] }])))
     render json: @card.as_front
   end
 
@@ -42,6 +38,13 @@ class CardsController < ApplicationController
   end
 
   private
+
+  # Leaves out labels and people that aren't on the card's board
+  def on_board(board, attributes)
+    attributes[:label_ids] = board.labels.where(id: attributes[:label_ids]).ids if attributes.key?(:label_ids)
+    attributes[:person_ids] = board.people.where(id: attributes[:person_ids]).ids if attributes.key?(:person_ids)
+    attributes
+  end
 
   def set_card = @card = find_card(params[:id])
 end

@@ -23,7 +23,7 @@
         <a class="btn" :href="`${url}/export`" download>Download board</a>
       </div>
 
-      <div class="delete">
+      <div v-if="board.me === board.owner_id" class="delete">
         <button v-if="!confirming" class="btn quiet" @click="confirming = true">Delete board</button>
         <template v-else>
           <p>This deletes the board and all its lists, cards and files. It can’t be undone.</p>
