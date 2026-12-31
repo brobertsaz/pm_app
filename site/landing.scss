@@ -135,12 +135,41 @@ body:has(.carried:not(.landing)) { cursor: grabbing; }
   img { display: block; width: 100%; height: auto; border-radius: 20px 0 0 20px; box-shadow: 0 40px 70px -30px color-mix(in oklab, var(--on-tint) 45%, var(--orange)); }
 }
 
+// When it will be done
+.progress {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 7vw, 120px); background: var(--blue);
+  img { display: block; order: -1; width: min(100%, 560px); height: auto; border-radius: 20px; box-shadow: 0 40px 70px -30px color-mix(in oklab, var(--on-tint) 45%, var(--blue)); }
+}
+
+// AI tools
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 7vw, 120px); background: var(--violet); }
+.chat {
+  display: grid; gap: 16px; font-size: 1.1875rem; line-height: 1.4;
+  .asked { justify-self: end; padding: 14px 20px; border-radius: 20px 20px 4px; background: var(--on-tint); color: var(--surface); font-weight: 500; }
+  .answer { justify-self: start; width: min(100%, 440px); padding: 20px 24px; border-radius: 20px 20px 20px 4px; background: var(--surface); }
+  ul { display: grid; gap: 10px; margin-top: 14px; }
+  li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-weight: 500; }
+  small { font-size: 1rem; }
+  small:not(.late, .soon) { color: var(--muted); font-weight: 400; }
+}
+
 .extras { background: var(--surface); }
 .extras dl {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(40px, 8vw, 128px); margin: clamp(40px, 5vw, 72px) 0 0;
   dt { width: fit-content; padding: 4px 20px 8px; border-radius: 18px; background: var(--tint); font: 900 clamp(2rem, 3.6vw, 3.25rem)/1.2 var(--font-display); letter-spacing: -0.02em; }
   dd { max-width: 32ch; text-wrap: balance; margin: 16px 0 0; font-size: 1.25rem; line-height: 1.4; }
 }
+
+// What Trello's users asked for
+.wanted {
+  background: var(--rose);
+  table { width: 100%; margin-top: clamp(32px, 4vw, 56px); border-collapse: collapse; text-align: left; }
+  th { padding: 0 24px 12px 0; font-size: 1rem; font-weight: 500; }
+  td { width: 50%; padding: 18px 24px 18px 0; border-top: 2px solid var(--on-tint); vertical-align: top; font-size: 1.25rem; line-height: 1.35; text-wrap: balance; }
+  td:last-child { font: 700 clamp(1.1875rem, 1.7vw, 1.5rem)/1.25 var(--font-display); letter-spacing: -0.02em; }
+  > p { max-width: 70ch; margin-top: 28px; font-size: 1rem; }
+}
+.made { background: var(--night); color: var(--surface); h2 { max-width: 18ch; } }
 
 .close { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 48px clamp(40px, 7vw, 120px); background: var(--green); }
 .landing > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 28px max(var(--edge), (100vw - 1360px) / 2); background: var(--on-tint); color: var(--surface); font-size: 1rem; :focus-visible { outline-color: currentColor; } }
@@ -153,8 +182,9 @@ body:has(.carried:not(.landing)) { cursor: grabbing; }
   .today { padding-right: max(var(--edge), (100vw - 1360px) / 2) !important; img { max-width: 430px; margin: 0 auto; border-radius: 20px; } }
   .pitch { grid-area: 5 / 1; max-width: 560px; > p { margin-bottom: 16px; font-size: 1.125rem; } }
   .bar { min-height: 60px; }
-  .bring, .today, .close { grid-template-columns: minmax(0, 1fr); }
+  .bring, .today, .progress, .ask, .close { grid-template-columns: minmax(0, 1fr); }
   .bring > img { justify-self: start; }
+  .progress img { order: 0; }
   .export { grid-template: "step" auto "board" auto "comes" auto / minmax(0, 1fr); }
   .landed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .landed-list { padding: 0 8px 8px; > strong { margin-inline: -8px; } &:first-child { grid-row: span 2; } }
@@ -172,4 +202,11 @@ body:has(.carried:not(.landing)) { cursor: grabbing; }
   // Only the chosen flavour has room for its name
   .flavours { gap: 2px; label { padding: 0 8px; &::before { width: 30px; height: 22px; } } label:not(:has(:checked)) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
   .extras dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  // Each answer sits under what was said
+  .wanted {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr, td { display: block; width: auto; }
+    td { padding: 16px 0 0; }
+    td:last-child { padding: 6px 0 16px; border: 0; }
+  }
 }
