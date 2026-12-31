@@ -15,6 +15,9 @@ Rails.application.routes.draw do
   resource :text_service, only: %i[update destroy]
   resource :mail_service, only: %i[update destroy]
 
+  resources :access_tokens, only: %i[create destroy]
+  match 'mcp', to: 'mcp#handle', via: %i[get post delete]
+
   resource :search, only: :show, controller: 'search'
   resource :calendar, only: :show, controller: 'calendar'
 

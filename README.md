@@ -142,6 +142,16 @@ Optional. Texts go through your own Twilio account, which charges for each one.
 
 Texts link to the card when the server has a domain.
 
+## Connect an AI tool
+
+Claude Code, Cursor and other tools that speak [MCP](https://modelcontextprotocol.io) can read your boards: list them, open a board or a card, search, and see what's yours to do. They can't change anything.
+
+1. In **Settings**, under **AI tools**, name the tool and choose **Make a token**.
+2. For Claude Code, paste the command it shows into a terminal. Other tools ask for the address and the token.
+3. Ask something like "What's on my plate in Wobble?"
+
+A token sees the boards you can see, so keep it private. **Remove** in Settings stops it at once. The tool has to be able to reach your Wobble: `localhost` only works on the same computer, and the claude.ai website and phone app can't connect yet.
+
 ## Bring a board from Trello
 
 1. In Trello, open the board's menu, choose **Print, Export, and Share**, then export as JSON. Save the file.
@@ -245,6 +255,7 @@ The browser tests in `spec/system` need Chrome and the two builds above. Coverag
 | `app/channels`, `app/javascript/lib/live.js` | Live updates, carried by PostgreSQL, so there's no Redis to run |
 | `app/models/phone.rb`, `app/jobs` | Texts. Jobs wait in PostgreSQL and run inside the web server |
 | `app/models/mail_service.rb`, `app/mailers` | Email |
+| `app/controllers/mcp_controller.rb`, `app/tools` | What AI tools can read |
 | `install`, `compose.yml`, `Dockerfile` | The install |
 | `site` | The public web page, separate from the app. `npm run build:site` makes it one file, `site/dist/index.html`, that any web host can serve. Changes on `master` go to [thebob.dev/wobble](https://thebob.dev/wobble/) by themselves |
 

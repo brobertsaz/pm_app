@@ -45,6 +45,11 @@ class Card < ApplicationRecord
                       WHERE a.record_type = 'Card' AND b.filename ILIKE :match)
     SQL
   }
+  # Every word has to be somewhere on the card, archived or not; what is still on a board comes first
+  scope :matching, ->(words) {
+    words.reduce(all) { |cards, word| cards.mentioning(word) }.joins(:list)
+         .order(Arel.sql('cards.archived_at IS NOT NULL OR lists.archived_at IS NOT NULL'), updated_at: :desc)
+  }
 
   def move_to(target, index)
     target.board.with_lock do

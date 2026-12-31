@@ -49,6 +49,33 @@
         .buttons
           = f.button 'Text me a code', class: 'btn primary'
 
+  %section.panel
+    %h2 AI tools
+    %p.muted Let Claude Code, Cursor or another AI tool read your boards and cards. It can’t change anything.
+    - if @access_token.secret
+      .new-token{ role: 'status' }
+        %p Copy this now. It won’t be shown again. In Claude Code, run:
+        %pre{ tabindex: 0 }= mcp_command(@access_token)
+        %p Other tools ask for an address and a token:
+        %pre{ tabindex: 0 }= "#{mcp_url}\n#{@access_token.secret}"
+    - tokens = current_user.access_tokens.order(:id)
+    - if tokens.any?
+      %ul.tokens
+        - tokens.each do |token|
+          %li
+            %span
+              %strong= token.name
+              %small= token.last_used_at ? "Last used #{time_ago_in_words(token.last_used_at)} ago" : 'Not used yet'
+            = button_to 'Remove', access_token_path(token), method: :delete, class: 'btn quiet', aria: { label: "Remove #{token.name}" }
+    = form_with model: @access_token.persisted? ? AccessToken.new : @access_token, url: access_tokens_path, method: :post do |f|
+      - if @access_token.errors.any?
+        %p.alert{ role: 'alert' }= @access_token.errors.full_messages.to_sentence
+      .field
+        = f.label :name, 'What will use it'
+        = f.text_field :name, required: true, maxlength: AccessToken::MAX_NAME, autocomplete: 'off', placeholder: 'Claude Code on my laptop', class: 'input'
+      .buttons
+        = f.button 'Make a token', class: 'btn primary'
+
   - if current_user.admin?
     - mail = @mail || MailService.new
     %section.panel
