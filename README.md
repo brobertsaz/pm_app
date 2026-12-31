@@ -121,6 +121,7 @@ This is plain HTTP, so only do it on a network you trust.
 2. In Railway, make a project with a **PostgreSQL** database. Then add your fork to it as a **GitHub Repo**. If it builds before you've finished the next steps, that first try fails, which is fine.
 3. On the Wobble service, attach a **volume** at `/app/storage`. It holds people's files and the key to your saved passwords, so don't skip it.
 4. In its **Settings**, generate a **domain**, and set the **healthcheck path** to `/up`.
+   Check that **Branch connected to production** says `master` and that it auto deploys, or updates won't arrive. If it can't load your branches, give Railway access to your fork in [your GitHub app settings](https://github.com/settings/installations).
 5. In its **Variables**, add these:
 
    ```
