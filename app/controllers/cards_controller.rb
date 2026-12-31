@@ -7,6 +7,7 @@ class CardsController < ApplicationController
 
   def create
     list = List.active.where(board: current_user.boards).find(params[:list_id])
+    live(list.board)
     render json: list.add_card!(on_board(list.board, params.expect(card: [:title, :due_on, { person_ids: [] }]))).as_front, status: :created
   end
 

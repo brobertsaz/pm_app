@@ -123,6 +123,10 @@ main.guest { max-width: 408px; padding-top: 72px; }
 .guest-brand { margin-bottom: 24px; font: 700 1.25rem var(--font-display); letter-spacing: -0.02em; span { display: block; margin-top: 4px; color: var(--muted); font: 400 1rem var(--font-body); letter-spacing: 0; } }
 main:has(.invite-title) { h1 { font-size: 1.75rem; overflow-wrap: anywhere; } small { color: var(--muted); } form + p { margin-top: 16px; } }
 .invite-from { margin: 6px 0 24px; color: var(--muted); }
+// The first page of a new install (lib/welcome.js drops the board in)
+.welcome-board { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 10px; margin-bottom: 28px; }
+.welcome-list { display: grid; gap: 7px; padding: 24px 8px 10px; border-radius: var(--radius); background: var(--tint); }
+.welcome-card { padding: 11px 10px; border-radius: 8px; background: var(--surface); i { display: block; height: 6px; border-radius: 3px; background: var(--muted); } }
 main:has(.field) {
   h2 { margin-bottom: 20px; font-size: 1.5rem; }
   .field, .actions { margin-bottom: 16px; }

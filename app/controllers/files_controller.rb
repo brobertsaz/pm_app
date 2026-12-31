@@ -25,6 +25,6 @@ class FilesController < ApplicationController
   private
 
   def find_file
-    ActiveStorage::Attachment.where(record_type: 'Card', record_id: current_user.cards.select(:id)).find(params[:id])
+    ActiveStorage::Attachment.where(record_type: 'Card', record_id: current_user.cards.select(:id)).find(params[:id]).tap { |file| live(file.record.board) }
   end
 end

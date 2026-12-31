@@ -7,6 +7,7 @@
     "build:css": "sass ./app/assets/stylesheets/application.scss:./app/assets/builds/styles.css ./app/assets/stylesheets/landing.scss:./app/assets/builds/landing-styles.css --no-source-map"
   },
   "dependencies": {
+    "@rails/actioncable": "^8.1.401",
     "esbuild": "^0.28.2",
     "sass": "^2.3.0",
     "sortablejs": "^1.15.7",

@@ -5,6 +5,7 @@ class ApplicationController < ActionController::Base
 
   before_action :authenticate_user!
   around_action :use_reader_time_zone
+  after_action :tell_others, unless: -> { request.get? || request.head? }
 
   rescue_from ActiveRecord::RecordInvalid do |error|
     render json: { error: error.record.errors.full_messages.to_sentence }, status: :unprocessable_content
@@ -23,5 +24,15 @@ class ApplicationController < ActionController::Base
   end
 
   # Everything is looked up through the boards the signed-in user is on, so anything else is simply not found
-  def find_card(id) = current_user.cards.find(id)
+  def find_card(id) = current_user.cards.find(id).tap { |card| live(card.board) }
+
+  # Marks a board this request is about to change, so the others looking at it hear about it
+  def live(board)
+    (@live ||= []) << board
+    board
+  end
+
+  def tell_others
+    @live&.each { |board| BoardChannel.changed(board, tab: request.headers['X-Tab']) } if response.status < 400
+  end
 end

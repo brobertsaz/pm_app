@@ -1,0 +1,9 @@
+# Live updates go through the app's own database, so there is nothing else to run
+development:
+  adapter: postgresql
+
+test:
+  adapter: test
+
+production:
+  adapter: postgresql

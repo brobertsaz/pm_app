@@ -54,6 +54,7 @@ class TrelloDownload
 
   def report(state, error = nil)
     @board.update_columns(trello_download: { state:, error:, at: Time.current, **@counts }.compact)
+    BoardChannel.changed(@board) unless state == 'running' # that would be once for every card
   end
 
   def fill(card)

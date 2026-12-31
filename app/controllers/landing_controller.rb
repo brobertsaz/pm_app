@@ -7,7 +7,10 @@ class LandingController < ApplicationController
   # shortcut: counted in each server's own memory, give production a shared cache store when it runs on more than one
   rate_limit to: 10, within: 10.minutes, only: :join, with: -> { set_form; try_again('Too many tries. Wait ten minutes, then try again.', :too_many_requests) }
 
-  def show; end
+  # Someone's own install has nothing to sell them
+  def show
+    redirect_to setup_path if Rails.configuration.x.self_hosted
+  end
 
   # Says the same whether or not the address was already there, so nobody can use it to look people up
   def join

@@ -2,6 +2,8 @@ Rails.application.routes.draw do
   devise_for :users
   authenticated(:user) { root 'today#show', as: :today }
   root 'landing#show'
+  resource :setup, only: %i[show create], controller: 'setup'
+  get 'up', to: 'rails/health#show' # answers once the app is running
   post 'waitlist', to: 'landing#join'
   get 'waitlist', to: redirect('/') # where a mistake in the form leaves you, if you reload or come back
 

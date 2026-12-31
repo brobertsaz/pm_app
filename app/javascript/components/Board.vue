@@ -89,7 +89,7 @@
       </form>
     </div>
 
-    <CardDialog v-if="opened" :key="opened.card.id" :card="opened.card" :list="opened.list" :board="board" :ready="details" @move="moveCard" @archived="removeCard" @restored="bringBack" @invite="invite" @close="openCard(null)" />
+    <CardDialog v-if="opened" ref="dialog" :key="opened.card.id" :card="opened.card" :list="opened.list" :board="board" :ready="details" @move="moveCard" @archived="removeCard" @restored="bringBack" @invite="invite" @close="openCard(null)" />
     <BoardSettings v-if="panel === 'settings'" :board="board" @close="panel = null" />
     <PeopleDialog v-if="panel === 'people'" :board="board" @close="panel = null" />
     <ArchiveDialog v-if="panel === 'archive'" :board-id="board.id" @restored="reload" @open="openArchived" @close="panel = null" />
@@ -108,8 +108,9 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, onUpdated, reactive, ref, shallowRef, watchEffect } from 'vue'
 import Sortable from 'sortablejs'
-import api from '../lib/api'
+import api, { saves, saving } from '../lib/api'
 import { daysUntil, dueLabel, dueTone } from '../lib/dates'
+import { watchBoard } from '../lib/live'
 import { arrive, carry, jiggleAround, morph, slide, still } from '../lib/motion'
 import { showToast } from '../lib/toast'
 import ArchiveDialog from './ArchiveDialog.vue'
@@ -395,6 +396,7 @@ const listEl = (id) => listsEl.value.querySelector(`.list[data-list="${id}"]`)
 // Sortable decides where things go. What you see in your hand is ours (see carry), so its own copy is hidden.
 let held = null
 let lastPointer = null
+const pointerEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']
 const notePointer = (event) => { lastPointer = event }
 const pickUp = ({ item }) => { held = carry(item, lastPointer) }
 const putDown = async (find) => {
@@ -448,19 +450,66 @@ const invite = () => {
   panel.value = 'people'
 }
 
-// Other people's changes arrive when you come back to the tab, unless you were in the middle of something
-// shortcut: no live updates while you watch, add Action Cable when people work on a board at the same time
+// Other people's changes arrive as they make them. They wait while something here would be pulled out of your hands,
+// or while a change of your own is still being saved, since the answer could be from before it.
+const dialog = ref(null)
+let stale = false
+let asking = false
+let retry
+const busy = () => held || lastPointer?.buttons || renaming.value || gathering.value || panel.value === 'settings' || saving.value
+
 const catchUp = async () => {
-  const busy = () => held || adding.value || renaming.value || gathering.value || openId.value || panel.value || listName.value
-  if (document.visibilityState !== 'visible' || !shared.value || busy()) return
-  const fresh = await api('GET', `/boards/${board.value.id}.json`).catch(() => null)
-  if (fresh && !busy()) board.value = fresh
+  clearTimeout(retry)
+  if (!stale || asking || document.visibilityState !== 'visible') return
+  if (busy()) {
+    retry = setTimeout(catchUp, 300)
+    return
+  }
+  stale = false
+  asking = true
+  const before = saves
+  const id = openId.value
+  try {
+    const [fresh, card] = await Promise.all([
+      api('GET', `/boards/${board.value.id}.json`),
+      id && api('GET', `/cards/${id}`).catch((error) => { if (error.status !== 404) throw error })
+    ])
+    if (busy() || saves !== before || openId.value !== id) stale = true
+    else show(fresh, id, card)
+  } catch (error) {
+    if (error.status === 404) window.location.href = '/boards' // deleted, or they are no longer on it
+    // Anything else is a bad connection, and there is another try as soon as it is back
+  } finally {
+    asking = false
+  }
+  if (stale) retry = setTimeout(catchUp, 300)
 }
 
+const show = (fresh, id, card) => {
+  if (id && !card) {
+    openId.value = null
+    window.history.replaceState(null, '', window.location.pathname)
+    showToast('Someone deleted that card')
+  }
+  slide(listsEl.value, '.list, .card', () => {
+    if (card?.archived) outside.value = card // it stays open, and says so
+    board.value = fresh
+    if (card) dialog.value?.catchUp(card)
+  })
+}
+
+const markStale = () => {
+  stale = true
+  catchUp()
+}
+// Also on returning to the tab, for networks that don't let live updates through
+const comeBack = () => { if (shared.value) markStale() }
+let stopWatching
+
 onMounted(() => {
-  document.addEventListener('visibilitychange', catchUp)
-  document.addEventListener('pointerdown', notePointer, { capture: true, passive: true })
-  document.addEventListener('pointermove', notePointer, { capture: true, passive: true })
+  document.addEventListener('visibilitychange', comeBack)
+  stopWatching = watchBoard(board.value.id, markStale)
+  pointerEvents.forEach((name) => document.addEventListener(name, notePointer, { capture: true, passive: true }))
   connectCards()
   listSortable = Sortable.create(listsEl.value, {
     ...dragging,
@@ -477,9 +526,10 @@ onMounted(() => {
 })
 onUpdated(connectCards)
 onUnmounted(() => {
-  document.removeEventListener('visibilitychange', catchUp)
-  document.removeEventListener('pointerdown', notePointer, { capture: true })
-  document.removeEventListener('pointermove', notePointer, { capture: true })
+  document.removeEventListener('visibilitychange', comeBack)
+  stopWatching()
+  clearTimeout(retry)
+  pointerEvents.forEach((name) => document.removeEventListener(name, notePointer, { capture: true }))
   listSortable.destroy()
   sortables.forEach((sortable) => sortable.destroy())
   window.removeEventListener('popstate', followUrl)

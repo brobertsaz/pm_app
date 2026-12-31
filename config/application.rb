@@ -9,6 +9,7 @@ require "active_storage/engine"
 require "action_controller/railtie"
 require "action_mailer/railtie"
 require "action_view/railtie"
+require "action_cable/engine"
 # require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -19,6 +20,11 @@ module PmApp
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+
+    config.active_storage.variant_processor = :disabled # pictures are shown as they were uploaded
+
+    # Someone's own install (the Dockerfile sets it): no public page, and the first visitor makes the first account
+    config.x.self_hosted = ENV['SELF_HOSTED'].present?
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

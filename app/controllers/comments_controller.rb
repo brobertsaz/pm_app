@@ -5,7 +5,7 @@ class CommentsController < ApplicationController
   end
 
   def destroy
-    current_user.comments.find(params[:id]).destroy!
+    current_user.comments.find(params[:id]).tap { |comment| live(comment.card.board) }.destroy!
     head :no_content
   end
 end

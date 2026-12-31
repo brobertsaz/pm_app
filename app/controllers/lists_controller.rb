@@ -2,7 +2,7 @@ class ListsController < ApplicationController
   before_action :set_list, except: :create
 
   def create
-    board = current_user.boards.find(params[:board_id])
+    board = live(current_user.boards.find(params[:board_id]))
     list = board.with_lock { board.lists.create!(name: list_params[:name], position: board.lists.active.count) }
     render json: list.as_props.merge(cards: []), status: :created
   end
@@ -46,7 +46,7 @@ class ListsController < ApplicationController
 
   def card_ids = params.expect(card_ids: []).map(&:to_i)
 
-  def set_list = @list = current_user.lists.find(params[:id])
+  def set_list = @list = current_user.lists.find(params[:id]).tap { |list| live(list.board) }
 
   def list_params = params.expect(list: %i[name position done collapsed color])
 end

@@ -16,7 +16,7 @@ class ChecklistItemsController < ApplicationController
 
   private
 
-  def find_item = ChecklistItem.where(card: current_user.cards).find(params[:id])
+  def find_item = ChecklistItem.where(card: current_user.cards).find(params[:id]).tap { |item| live(item.card.board) }
 
   def item_params = params.expect(checklist_item: %i[title done due_on])
 end

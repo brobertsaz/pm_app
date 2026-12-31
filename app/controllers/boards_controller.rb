@@ -31,7 +31,7 @@ class BoardsController < ApplicationController
   end
 
   def destroy
-    current_user.owned_boards.find(params[:id]).destroy!
+    live(current_user.owned_boards.find(params[:id])).destroy!
     head :no_content
   end
 
@@ -56,7 +56,7 @@ class BoardsController < ApplicationController
 
   private
 
-  def set_board = @board = current_user.boards.find(params[:id])
+  def set_board = @board = live(current_user.boards.find(params[:id]))
 
   def board_params = params.expect(board: %i[name color])
 end

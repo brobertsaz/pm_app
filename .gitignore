@@ -35,3 +35,6 @@ yarn-debug.log*
 
 # Hallmark design-lint working files
 /.hallmark
+
+# Settings of an install (./install writes it)
+/.env

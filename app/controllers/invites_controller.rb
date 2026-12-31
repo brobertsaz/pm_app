@@ -18,7 +18,7 @@ class InvitesController < ApplicationController
 
       sign_in @user
     end
-    @board.add_person!(current_user)
+    live(@board).add_person!(current_user)
     redirect_to @board
   end
 

@@ -64,6 +64,7 @@
       <section>
         <h3><label for="card-description">Description</label></h3>
         <textarea id="card-description" v-model="description" class="input" rows="4" :disabled="!details" placeholder="Notes, links, measurements" @blur="saveText"></textarea>
+        <p v-if="theirs !== null" class="notice away" role="status"><span>Someone else changed this while you were writing. Saving yours replaces it.</span><button class="btn" @mousedown.prevent @click="useTheirs">Use theirs</button></p>
       </section>
 
       <p v-if="failed" class="is-late" role="alert">{{ failed }} <button class="btn" @click="load()">Try again</button></p>
@@ -144,7 +145,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import api from '../lib/api'
 import { showToast } from '../lib/toast'
 import ColorPicker from './ColorPicker.vue'
@@ -198,6 +199,25 @@ const load = async (pending) => {
     failed.value = error.message
   }
 }
+
+// Someone else changed this card. What is being written here stays; everything else follows.
+const theirs = ref(null)
+watch(() => props.card.title, (now, before) => { if (title.value === before) title.value = now })
+const catchUp = (fresh) => {
+  if (!details.value) return // still loading
+  const before = details.value.description
+  if (description.value === before) {
+    description.value = fresh.description
+    if (fresh.description !== before) theirs.value = null
+  } else if (fresh.description !== before && fresh.description !== description.value) theirs.value = fresh.description
+  details.value = fresh
+}
+const useTheirs = () => {
+  description.value = theirs.value
+  theirs.value = null
+  return saveText()
+}
+defineExpose({ catchUp })
 
 const update = (changes) => attempt(async () => { Object.assign(props.card, await api('PATCH', url, { card: changes })) })
 
@@ -343,6 +363,7 @@ h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spaci
 .new-label { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .new-label .input { flex: 1 1 160px; }
 .away { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
+.input + .away { margin-top: 8px; }
 .step-date { flex: none; width: 150px; min-height: 36px; padding: 4px 8px; }
 .sure { display: flex; gap: 8px; margin: 4px 0 8px; }
 .item { display: flex; align-items: center; gap: 8px; min-height: 40px; }

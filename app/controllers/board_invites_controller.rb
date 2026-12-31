@@ -1,6 +1,6 @@
 # The owner's switch for a board's invite link
 class BoardInvitesController < ApplicationController
-  before_action { @board = current_user.owned_boards.find(params[:board_id]) }
+  before_action { @board = live(current_user.owned_boards.find(params[:board_id])) }
 
   def create
     @board.open_invite!
