@@ -12,6 +12,7 @@ class User < ApplicationRecord
   has_many :cards, through: :lists
   has_many :comments, dependent: :destroy
   has_one :phone, dependent: :destroy
+  has_many :access_tokens, dependent: :destroy
 
   before_create { self.admin = User.none? } # the first account runs the server
 
