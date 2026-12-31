@@ -1,15 +1,15 @@
 require_relative 'boot'
 
-require "rails"
+require 'rails'
 # Pick the frameworks you want:
-require "active_model/railtie"
-require "active_job/railtie"
-require "active_record/railtie"
-require "active_storage/engine"
-require "action_controller/railtie"
-require "action_mailer/railtie"
-require "action_view/railtie"
-require "action_cable/engine"
+require 'active_model/railtie'
+require 'active_job/railtie'
+require 'active_record/railtie'
+require 'active_storage/engine'
+require 'action_controller/railtie'
+require 'action_mailer/railtie'
+require 'action_view/railtie'
+require 'action_cable/engine'
 # require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -28,7 +28,7 @@ module PmApp
     config.solid_queue.preserve_finished_jobs = false # they hold what was texted
 
     # Where links in texts lead. Without a domain there is no address that works from a phone.
-    config.x.url = ENV['DOMAIN'].presence && "https://#{ENV['DOMAIN']}"
+    config.x.url = ENV['DOMAIN'].presence&.then { |domain| "https://#{domain}" }
 
     # Someone's own install (the Dockerfile sets it): no public page, and the first visitor makes the first account
     config.x.self_hosted = ENV['SELF_HOSTED'].present?

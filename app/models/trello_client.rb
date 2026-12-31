@@ -6,7 +6,7 @@ class TrelloClient
   class Missing < StandardError; end # gone from Trello, not visible to this person, or too big
   class Unavailable < StandardError; end
 
-  HOST = 'api.trello.com'
+  HOST = 'api.trello.com'.freeze
   RETRIES = 4
   NETWORK_ERRORS = [SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, EOFError, Net::ProtocolError].freeze
 

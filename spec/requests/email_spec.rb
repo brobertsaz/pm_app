@@ -9,7 +9,7 @@ RSpec.describe 'Email' do
     get '/boards'
   end
 
-  def page = Nokogiri::HTML(response.body).at('main').text.squish
+  def page = response.parsed_body.at('main').text.squish
 
   describe 'the mail server’s settings' do
     let(:settings) { { host: '127.0.0.1', port: mail_server.port, username: 'wobble', password: 'app-password', sender: 'boards@example.com' } }
@@ -77,7 +77,7 @@ RSpec.describe 'Email' do
     end
 
     it 'never let the password go over a network unencrypted' do
-      connection = lambda do |port|
+      connection = ->(port) do
         service = MailService.new(host: 'smtp.example.com', port:, username: 'a', password: 'b', sender: 'a@example.com')
         Mailer.connected(service, 'a@example.com').delivery_method.send(:build_smtp_session)
       end
@@ -178,7 +178,7 @@ RSpec.describe 'Email' do
       expect(link).to eq "http://boards.example.com:3000/invites/#{board.reload.invite_token}?email=new%40example.com"
       reset!
       get link
-      expect(Nokogiri::HTML(response.body).at('#user_email')['value']).to eq 'new@example.com'
+      expect(response.parsed_body.at('#user_email')['value']).to eq 'new@example.com'
       expect { invite('other@example.com') }.not_to(change { board.reload.invite_token })
       travel_to(8.days.from_now) do
         sign_in_as owner
@@ -198,7 +198,7 @@ RSpec.describe 'Email' do
     end
 
     it 'is the owner’s to send, and only when the server can' do
-      emails = lambda do
+      emails = -> do
         get "/boards/#{board.id}.json"
         response.parsed_body['emails']
       end

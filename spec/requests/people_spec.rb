@@ -3,7 +3,10 @@ RSpec.describe 'Sharing a board' do
   let(:member) { User.create!(email: 'member@example.com', password: 'password', name: 'Max') }
   let(:board) { owner.owned_boards.create!(name: 'Kitchen') }
   let(:card) { board.lists.order(:position).first.add_card!(title: 'Order cabinets', due_on: Date.current) }
-  let(:token) { board.open_invite!; board.invite_token }
+  let(:token) do
+    board.open_invite!
+    board.invite_token
+  end
 
   before { Rails.cache.clear }
 
@@ -142,7 +145,10 @@ RSpec.describe 'Sharing a board' do
     end
 
     it 'sees on Today which cards are theirs' do
-      mine = -> { get '/'; JSON.parse(Nokogiri::HTML(response.body).at('[data-vue]')['data-props'])['cards'].sole['mine'] }
+      mine = -> {
+        get '/'
+        JSON.parse(response.parsed_body.at('[data-vue]')['data-props'])['cards'].sole['mine']
+      }
       card
       expect(mine.call).to be true
       board.add_person!(member)

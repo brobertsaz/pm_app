@@ -50,7 +50,7 @@ module BoardTools
       }
     end,
 
-    tool('get_progress', "Whether a board is on track: total, finished and remaining work (in points, or in cards when uses_points is false), the estimated finish date (finish_on) against the target (target_on), and what was added since the target was set. The estimate assumes the pace of the last four weeks; before estimate_from there is too little history for one.",
+    tool('get_progress', 'Whether a board is on track: total, finished and remaining work (in points, or in cards when uses_points is false), the estimated finish date (finish_on) against the target (target_on), and what was added since the target was set. The estimate assumes the pace of the last four weeks; before estimate_from there is too little history for one.',
          { board_id: { type: 'integer' } }) do |user, url, board_id:|
       board = user.boards.find(board_id)
       { board: board.name, url: "#{url}/boards/#{board.id}", **Progress.new(board).as_props.except(:days) }

@@ -9,7 +9,7 @@ RSpec.describe 'Slack' do
     fake_slack
   end
 
-  def page = Nokogiri::HTML(response.body).at('main').text.squish
+  def page = response.parsed_body.at('main').text.squish
   def deliver = 2.times { perform_enqueued_jobs }
 
   describe 'connecting' do

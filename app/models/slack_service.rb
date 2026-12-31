@@ -22,9 +22,9 @@ class SlackService < ApplicationRecord
     client.person(email)
   end
 
-  def person(email) = client.person(email)
+  delegate :person, to: :client
 
-  def post(to, text) = client.post(to, text)
+  delegate :post, to: :client
 
   # Without a domain, links lead to the address its owner connected Slack at
   def link(card, text) = "<#{Rails.configuration.x.url || url}/boards/#{card.list.board_id}?card=#{card.id}|#{SlackClient.escape(text)}>"

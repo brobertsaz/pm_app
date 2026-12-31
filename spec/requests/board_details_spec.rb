@@ -88,7 +88,10 @@ RSpec.describe 'Board details' do
   it 'opens a card straight from a link, and ignores a link to someone else’s' do
     card = todo.add_card!(title: 'One', description: 'Oak')
     theirs = User.create!(email: 'b@example.com', password: 'password').owned_boards.create!(name: 'Private').lists.first.add_card!(title: 'z')
-    linked = ->(id) { get("/boards/#{board.id}", params: { card: id }); JSON.parse(Nokogiri::HTML(response.body).at('[data-vue]')['data-props'])['linked'] }
+    linked = ->(id) {
+      get("/boards/#{board.id}", params: { card: id })
+      JSON.parse(response.parsed_body.at('[data-vue]')['data-props'])['linked']
+    }
     expect(linked.call(card.id)).to include('title' => 'One', 'description' => 'Oak')
     expect(linked.call(theirs.id)).to be_nil
   end

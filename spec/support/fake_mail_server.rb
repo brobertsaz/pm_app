@@ -27,7 +27,7 @@ class FakeMailServer
       case line
       when /\AEHLO/ then say["250-localhost\r\n250 AUTH PLAIN"]
       when /\AAUTH PLAIN (\S+)/
-        _, username, password = Base64.decode64($1).split("\0")
+        _, username, password = Base64.decode64(::Regexp.last_match(1)).split("\0")
         say[!refuses_sign_in && [username, password] == %w[wobble app-password] ? '235 ok' : '535 no']
       when /\AMAIL/ then say[busy ? '451 later' : '250 ok']
       when /\ARCPT/ then say[refuses_mail ? '550 No such mailbox' : '250 ok']
@@ -48,7 +48,7 @@ end
 
 module MailServerHelpers
   def mail_server = @mail_server ||= FakeMailServer.new
-  def mails = mail_server.mails
+  delegate :mails, to: :mail_server
 
   def connect_mail(**changes)
     MailService.create!(host: '127.0.0.1', port: mail_server.port, username: 'wobble', password: 'app-password', sender: 'wobble@example.com', url: 'http://boards.example.com:3000', **changes)

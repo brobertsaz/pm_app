@@ -9,7 +9,7 @@ class SlackClient
   # Slack understood, and won't do it. The message is its code, like channel_not_found.
   class Rejected < StandardError; end
 
-  HOST = 'slack.com'
+  HOST = 'slack.com'.freeze
   BAD_TOKEN = %w[invalid_auth not_authed account_inactive token_revoked token_expired].freeze
   LATER = %w[ratelimited rate_limited service_unavailable].freeze
   UNSURE = %w[fatal_error internal_error request_timeout].freeze

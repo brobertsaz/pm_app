@@ -457,7 +457,15 @@ npm test
 
 The browser tests in `spec/system` need Chrome and the two builds above. Coverage reports land in `coverage`.
 
-GitHub runs all the tests on every pull request, and again on `master` after a merge.
+### Check the Ruby style
+
+```bash
+bundle exec rubocop
+```
+
+Add `-a` to fix what it safely can. The rules are in `.rubocop.yml`.
+
+GitHub runs all the tests and RuboCop on every pull request, and again on `master` after a merge.
 
 ### Check for security holes
 

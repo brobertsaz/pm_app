@@ -13,9 +13,15 @@ RSpec.describe 'Boards' do
   before { sign_in_as user }
 
   it 'shows every page, with and without boards' do
-    ['/', '/boards', '/search', '/search?q=cab'].each { |path| get path; expect(response).to have_http_status(:ok), path }
+    ['/', '/boards', '/search', '/search?q=cab'].each do |path|
+      get path
+      expect(response).to have_http_status(:ok), path
+    end
     card
-    ['/', '/boards', "/boards/#{board.id}", '/search?q=cab'].each { |path| get path; expect(response).to have_http_status(:ok), path }
+    ['/', '/boards', "/boards/#{board.id}", '/search?q=cab'].each do |path|
+      get path
+      expect(response).to have_http_status(:ok), path
+    end
     expect(response.body).to include 'Order cabinets'
   end
 
@@ -74,7 +80,7 @@ RSpec.describe 'Boards' do
     expect(response).to have_http_status(:not_found)
   end
 
-  it "ignores labels from another board" do
+  it 'ignores labels from another board' do
     foreign = user.owned_boards.create!(name: 'Other').labels.create!(name: 'X', color: 'rose')
     patch "/cards/#{card.id}", params: { card: { label_ids: [foreign.id] } }, as: :json
     expect(card.reload.labels).to be_empty

@@ -38,7 +38,13 @@ class Mailer < ActionMailer::Base
   def name = ApplicationController::NAME
 
   def write(to, subject, title: subject, detail: nil, quote: false, action: nil, note: nil, choices: nil, board: nil, service: MailService.current)
-    @title, @detail, @quote, @action, @note, @choices, @board = title, detail, quote, action, note, choices, board
+    @title = title
+    @detail = detail
+    @quote = quote
+    @action = action
+    @note = note
+    @choices = choices
+    @board = board
     @tint = TINTS.fetch(board&.color, TINTS['green'])
     mail(to:, subject:, from: email_address_with_name(service.sender, name), delivery_method: :smtp, delivery_method_options: service.smtp) do |format|
       format.text { render 'mailer/message' }

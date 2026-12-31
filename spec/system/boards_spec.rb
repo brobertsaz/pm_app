@@ -20,7 +20,11 @@ RSpec.describe 'Boards in a browser' do
   # The page changes before the server has saved it
   def eventually(expected)
     saved = nil
-    50.times { break if (saved = yield) == expected; sleep 0.1 }
+    50.times do
+      break if (saved = yield) == expected
+
+      sleep 0.1
+    end
     expect(saved).to eq expected
   end
 

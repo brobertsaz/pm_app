@@ -35,6 +35,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build && npm run build:css
+      - run: bundle exec rubocop
       - run: bin/rails db:create db:schema:load
       - run: bundle exec rspec
   javascript:

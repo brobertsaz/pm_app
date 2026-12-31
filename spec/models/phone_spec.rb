@@ -65,7 +65,10 @@ RSpec.describe Phone do
     it 'gives up in the end, and never tries again when the text may have gone out' do
       twilio_answers(503, '')
       allow(Rails.logger).to receive(:error)
-      6.times { phone.tell('Hi') if enqueued_jobs.empty?; perform_enqueued_jobs }
+      6.times do
+        phone.tell('Hi') if enqueued_jobs.empty?
+        perform_enqueued_jobs
+      end
       expect(Rails.logger).to have_received(:error).with(/given up on/)
 
       sent.clear
