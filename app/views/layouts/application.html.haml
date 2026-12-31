@@ -54,7 +54,12 @@
                     %input{ type: 'radio', name: 'flavour', value: flavour }
                     = flavour.capitalize
                     %i.swatch
-            = link_to 'Account', account_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'accounts') }
+            = link_to account_path, class: 'btn quiet account-link', title: 'Account', aria: { label: "#{current_user.display_name}, your account", current: ('page' if controller_name == 'accounts') } do
+              - first, rest = current_user.display_name.split(' ', 2)
+              %span<>
+                = first
+                - if rest
+                  %span.rest= "\u00a0#{rest}"
             - if current_user.admin?
               = link_to 'Settings', settings_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'settings') }
     - if content_for?(:full)

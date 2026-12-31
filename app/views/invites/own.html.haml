@@ -1,0 +1,4 @@
+- content_for :title, "Invite to #{@board.name}"
+%h1.invite-title This link invites people to #{@board.name}
+%p.invite-from You’re signed in as #{current_user.display_name}, and it’s your board. Send the link to someone else to let them join. To try it yourself, open it in a private window.
+= link_to 'Open board', @board, class: 'btn primary'

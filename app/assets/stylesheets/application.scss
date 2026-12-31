@@ -82,6 +82,7 @@ html[data-flavour]:not([data-flavour="plain"]) body .topbar { border-color: tran
 .topbar-search { flex: 1; max-width: 280px; margin-left: auto; }
 .topbar-search .input { border-color: var(--rule); background: var(--paper); }
 .topbar-account { display: flex; align-items: center; gap: 4px; }
+.account-link { min-width: 0; > span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .theme-button { anchor-name: --theme-button; }
 #theme-menu {
   position: fixed; inset: 60px 16px auto auto; width: 232px; max-height: calc(100dvh - 76px); margin: 0; padding: 8px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
@@ -106,6 +107,8 @@ html[data-flavour]:not([data-flavour="plain"]) body .topbar { border-color: tran
   .places a { padding-inline: 8px; }
   .topbar-account { margin-left: auto; gap: 0; .btn { padding-inline: 6px; font-size: 0.9375rem; } }
   .topbar-search { flex: 1 1 120px; max-width: none; margin: 0; }
+  // A full name would push the bar onto a third row
+  .account-link { > span { max-width: 7ch; } .rest { display: none; } }
   main { padding: 24px 16px 72px; }
 }
 
@@ -178,6 +181,13 @@ main > .settings {
   }
   .new-token { display: grid; gap: 8px; width: 100%; min-width: 0; padding: 14px; border-radius: var(--radius-control); background: var(--accent-soft); }
   pre { margin: 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface); font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+  .accounts {
+    display: grid; width: 100%; margin: 0; padding: 0; list-style: none;
+    li { display: grid; gap: 4px; padding: 14px 0; overflow-wrap: anywhere; &:first-child { padding-top: 0; } &:last-child { padding-bottom: 0; } & + li { border-top: 1px solid var(--rule); } }
+    small { margin: 0; color: var(--muted); }
+    p { margin: 0; }
+    details p { margin: 8px 0 12px; }
+  }
   .tokens {
     display: grid; gap: 12px; width: 100%; margin: 0; padding: 0; list-style: none;
     li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

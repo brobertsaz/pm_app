@@ -174,7 +174,11 @@ RSpec.describe 'Email' do
       invite
       expect(response).to have_http_status(:created)
       expect(mails.sole).to have_attributes(to: ['new@example.com'], subject: 'Olive invited you to Kitchen')
-      expect(mails.sole.text_part.decoded).to include "http://boards.example.com:3000/invites/#{board.reload.invite_token}"
+      link = mails.sole.text_part.decoded[/http\S+/]
+      expect(link).to eq "http://boards.example.com:3000/invites/#{board.reload.invite_token}?email=new%40example.com"
+      reset!
+      get link
+      expect(Nokogiri::HTML(response.body).at('#user_email')['value']).to eq 'new@example.com'
       expect { invite('other@example.com') }.not_to(change { board.reload.invite_token })
       travel_to(8.days.from_now) do
         sign_in_as owner

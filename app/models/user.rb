@@ -23,6 +23,9 @@ class User < ApplicationRecord
   validates :name, length: { maximum: MAX_NAME }
   validates :name, presence: true, on: :profile # accounts from before there were names may not have one
 
+  # The ones someone else owns
+  def joined_boards = boards.where.not(user_id: id)
+
   # What is theirs to do: cards they are on, and everything on boards nobody else uses
   def own_cards
     shared = Membership.where(board_id: memberships.select(:board_id)).group(:board_id).having('COUNT(*) > 1').select(:board_id)

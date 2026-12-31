@@ -38,7 +38,7 @@ RSpec.describe 'Other pages in a browser' do
     expect(page).to have_text('We sent a test to olive@example.com')
 
     visit "/boards/#{board.id}"
-    click_on 'Invite'
+    click_on 'People'
     fill_in 'Their email address', with: member.email
     click_on 'Send invite'
     expect(page).to have_text('Invite sent to max@example.com')

@@ -8,7 +8,7 @@ class PeopleController < ApplicationController
     person = board.people.where.not(id: board.user_id).find(params[:id])
     board.close_invite! if owner # or the person removed could walk back in with the same link
     board.remove_person!(person)
-    ActionCable.server.remote_connections.where(current_user: person).disconnect # their pages connect again, but not to this board
+    hang_up_on(person)
     head :no_content
   end
 end

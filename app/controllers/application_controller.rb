@@ -46,6 +46,9 @@ class ApplicationController < ActionController::Base
     board
   end
 
+  # After taking someone off a board: their pages connect again, but not to that board
+  def hang_up_on(person) = ActionCable.server.remote_connections.where(current_user: person).disconnect
+
   def tell_others
     @live&.each { |board| BoardChannel.changed(board, tab: request.headers['X-Tab']) } if response.status < 400
   end

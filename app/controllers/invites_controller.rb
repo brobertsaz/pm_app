@@ -5,9 +5,11 @@ class InvitesController < ApplicationController
   before_action :set_board
 
   def show
+    # Owners open their own link to see if it works, and going straight to the board looks like someone joined
+    return render(:own) if current_user == @board.user
     return redirect_to(@board) if current_user&.boards&.exists?(@board.id)
 
-    @user = User.new
+    @user = User.new(email: params[:email].to_s) # an emailed link brings the address it was sent to
     store_location_for(:user, invite_path(params[:token])) # signing in comes back here
   end
 

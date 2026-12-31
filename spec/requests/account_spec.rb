@@ -11,7 +11,7 @@ RSpec.describe 'Account and Settings' do
     expect(headings).to eq ['Notify me', 'Texts', 'AI tools', 'Signed in']
     expect(links).to eq ['/account', '/settings']
     get '/settings'
-    expect(headings).to eq %w[Email Slack Twilio]
+    expect(headings).to eq %w[Email Slack Twilio People]
   end
 
   it 'gives everyone an account page, and only whoever runs the server its settings' do
