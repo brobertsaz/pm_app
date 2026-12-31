@@ -1,0 +1,12 @@
+- content_for :title, 'Choose a new password'
+%h1.invite-title Choose a new password
+= form_with model: resource, scope: :user, url: user_password_path, method: :put do |f|
+  - if resource.errors.any?
+    %p.alert{ role: 'alert' }= resource.errors.full_messages.to_sentence
+  = f.hidden_field :reset_password_token
+  .field
+    = f.label :password, 'New password'
+    = f.password_field :password, required: true, minlength: User.password_length.min, autofocus: true, autocomplete: 'new-password', aria: { describedby: 'password-rule' }
+    %small#password-rule At least #{User.password_length.min} characters
+  .actions= f.submit 'Save password'
+= render 'devise/shared/links'

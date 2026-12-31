@@ -191,6 +191,28 @@ describe('PeopleDialog', () => {
     expect(calls).toHaveLength(2)
   })
 
+  it('emails an invite when the server can, and says when it didn’t go', async () => {
+    const calls = serve({ 'POST /boards/1/invite/email': ({ email }) => (email === 'new@example.com' ? invite : refuse('That couldn’t be sent.')) })
+    const page = show(PeopleDialog, { board: board([], { people: people(), emails: true }) })
+    const send = async (address) => {
+      await page.field('Their email address').setValue(address)
+      await page.find('form').trigger('submit')
+      await flushPromises()
+    }
+    await send('gone@example.com')
+    expect(toast.text).toBe('That couldn’t be sent.')
+    expect(page.field('Their email address').element.value).toBe('gone@example.com')
+    await send('new@example.com')
+    expect(toast.text).toBe('Invite sent to new@example.com')
+    expect(page.field('Their email address').element.value).toBe('')
+    expect(page.field('Invite link').element.value).toBe(invite.url)
+    expect(calls).toHaveLength(2)
+  })
+
+  it('offers no email when the server can’t send any', () => {
+    expect(show(PeopleDialog, { board: board([], { people: people() }) }).field('Their email address').exists()).toBe(false)
+  })
+
   it('takes someone off the board and its cards, after asking', async () => {
     const calls = serve({ 'DELETE /boards/1/people/2': null })
     const theirs = card('Paint', { person_ids: [1, 2] })

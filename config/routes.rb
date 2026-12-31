@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: { passwords: 'passwords' }
   authenticated(:user) { root 'today#show', as: :today }
   root to: redirect('/setup', status: 302) # which goes on to sign-in once there is an account
   resource :setup, only: %i[show create], controller: 'setup'
@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     post :confirm
   end
   resource :text_service, only: %i[update destroy]
+  resource :mail_service, only: %i[update destroy]
 
   resource :search, only: :show, controller: 'search'
   resource :calendar, only: :show, controller: 'calendar'
@@ -22,7 +23,9 @@ Rails.application.routes.draw do
     get :export, on: :member
     resources :lists, only: :create
     resources :labels, only: :create
-    resource :invite, only: %i[create destroy], controller: 'board_invites'
+    resource :invite, only: %i[create destroy], controller: 'board_invites' do
+      post :email
+    end
     resources :people, only: :destroy
     resource :trello_download, only: %i[show create]
   end

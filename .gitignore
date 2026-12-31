@@ -44,3 +44,7 @@ yarn-debug.log*
 
 # npm run build:site makes it
 /site/dist
+
+# Backups made the way the README says
+/wobble.sql
+/wobble-files

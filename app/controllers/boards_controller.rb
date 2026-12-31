@@ -13,6 +13,7 @@ class BoardsController < ApplicationController
     # A link straight to a card brings its details along, so the dialog opens at full size
     linked = @board.cards.find_by(id: params[:card]) if params[:card]
     board = @board.as_props.merge(me: current_user.id, invite: (invite_props(@board) if @board.user_id == current_user.id))
+    board[:emails] = MailService.current.present? if board[:me] == @board.user_id
     @props = { board:, linked: linked&.as_details }
     respond_to do |format|
       format.html
