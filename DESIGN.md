@@ -1,6 +1,6 @@
 ---
 name: Wobble
-description: Boards of pastel lists whose cards move like jelly, and one page for what is due today.
+description: Boards of pastel lists whose cards move like jello, and one page for what is due today.
 colors:
   accent: "#007948"
   accent-soft: "#d5eedd"
@@ -158,11 +158,11 @@ components:
 
 ## Overview
 
-**Creative North Star: "Jelly on Paper"**
+**Creative North Star: "Jello on Paper"**
 
 Warm paper, near-black green ink and seven pastels. Each board, list and label takes one pastel, and that colour follows it everywhere: tile, top bar, list head, calendar entry, pill. Things that move behave like a soft body: they lean, stretch and settle.
 
-One world has two volumes. The signed-in app is calm: neutral pages, colour for finding your way and for due dates, light and dark themes. The signed-out landing page is loud and light only: whole regions flood with the same board colours, headlines go to weight 900, and a see-through 3D jelly card bends the headline behind it.
+One world has two volumes. The signed-in app is calm: neutral pages, colour for finding your way and for due dates, light and dark themes. The signed-out landing page is loud and light only: whole regions flood with the same board colours, headlines go to weight 900, and a see-through 3D jello card bends the headline behind it.
 
 **Key Characteristics:**
 - Seven pastels, always with the same dark ink on top
@@ -186,11 +186,11 @@ Warm neutrals and one deep green carry the app; seven pastels of similar lightne
 - **Due colours** (late, soon, finished, each with a soft ground): overdue; today or tomorrow; done. Later dates have no colour. The chip's words say the same thing: "2 days late", "Tomorrow", "Dec 18".
 - **Error red** (error): destructive buttons and alerts.
 - **Night** (night): the landing page's playable-board region only, so the pastel lists glow against it.
-- **Jelly flavours**: saturated colours for the jelly card and its swatches only, each paired with a field close to a board colour.
+- **Jello flavours**: saturated colours for the jello card, its swatches and the waitlist's joined card only, each paired with a field close to a board colour.
 
-| Flavour | Jelly | Field | Print |
+| Flavour | Jello | Field | Print |
 |---|---|---|---|
-| Lime (default) | `#3fd21f` | `#dc9be2` | on-tint |
+| Lime (default) | `#86f02a` | `#f3b3ea` | on-tint |
 | Orange | `#ff7a0a` | `#a5b7fb` | on-tint |
 | Strawberry | `#ff2f4f` | `#f3dd72` | on-tint |
 | Grape | `#c965ff` | `#ffbd78` | on-tint |
@@ -219,9 +219,9 @@ Large tinted areas are remixed, not reused. In light they mix toward the neutral
 ### Named Rules
 **The Same Ink Rule.** Text on a full-strength pastel is always on-tint (#0c1c16), in light and dark.
 
-**The Colour Has a Job Rule.** In the app, a pastel names a board, list or label, and a due colour states a date. Neither is decoration.
+**The Colour Has a Job Rule.** In the app, a pastel names a board, list, label or person, and a due colour states a date. Neither is decoration.
 
-**The Said Twice Rule.** Colour is never the only cue: due chips carry words, labels carry names, a chosen swatch carries a tick or its name.
+**The Said Twice Rule.** Colour is never the only cue: due chips carry words, labels carry names, a chosen swatch carries a tick or its name, a person carries initials.
 
 ## Typography
 
@@ -257,7 +257,7 @@ Flat at rest. Panels and cards are separated by tone and a 1px rule. In dark, hi
 - **Held** (`0 2px 4px rgb(12 28 22 / 0.1), 0 28px 48px -12px rgb(12 28 22 / 0.4)`): a card or list being carried. It fades as the item lands.
 - **Screenshot** (`0 40px 70px -30px`, ink mixed 45% into orange): the landing page's Today picture.
 
-Dark uses the same shapes in stronger black. The jelly card's depth is rendered: a clear physical material, soft studio reflections, and coloured light on the field behind.
+Dark uses the same shapes in stronger black. The jello card's depth is rendered: a clear physical material, soft studio reflections, and coloured light on the field behind.
 
 ### Named Rules
 **The Picked Up Rule.** A shadow means something is held or floating. Cards at rest have none.
@@ -293,6 +293,7 @@ Plain and compact in the app, chunky on the landing page.
 Small solid pills, never outlined.
 - **Label and board pills:** full pastel, on-tint text, 6px corners. In the card dialog an unchosen label is a 35% tint and a chosen one is solid.
 - **Due chips:** soft ground with matching dark text. A later date is plain muted text.
+- **People:** 26px round pastels with bold 0.75rem initials. The colour is fixed per person. Extra people become a sunken "+2".
 - **Word pills:** the landing page's feature names at up to 3.25rem, weight 900, on a pastel. They jiggle when touched.
 
 ### Cards / Containers
@@ -310,16 +311,28 @@ Quiet sheets on a coloured tray.
 - **Colour picker:** 32px pastel squares with a tick on the chosen one.
 
 ### Navigation
-The top bar holds the name, places, search, theme and account. The current place has an accent-soft ground. On a board the whole bar takes that board's colour. Phones hide the name and wrap onto two rows. The landing bar is only the name and "Sign in".
+The top bar holds the name, places, search, theme, Settings and sign out. The current place has an accent-soft ground. On a board the whole bar takes that board's colour. Phones hide the name and wrap onto two rows. The landing bar is only the name and "Sign in".
 
 ### Calendar
 Seven columns divided by hairlines. Each entry is a solid pill in its board's colour, clipped to three lines. Finished entries fade to a 24% tint and are struck through. Today's number sits on accent.
 
-### Jelly Card (signature)
-A glossy, see-through 3D slab with a card printed inside. Drag it and it bends, swings and springs back. It is drawn over the end of the headline, so the letters refract through it. Changing flavour repours the jelly and the field together. It loads after the page. Without WebGL 2, or if graphics fail, the real headline and a flat tilted card stand in. It runs only while moving and on screen.
+### Jello Card (signature)
+A glossy, see-through 3D slab with a card printed inside. Drag it and it bends, swings and springs back. It is drawn over the end of the headline, so the letters refract through it. Changing flavour repours the jello and the field together. It loads after the page. Without WebGL 2, or if graphics fail, the real headline and a flat tilted card stand in. It runs only while moving and on screen.
 
 ### Playable Board (signature)
 Three landing-page lists driven by the app's own drag code, with nothing saved.
+
+### Import Drop (signature)
+On the landing page, a Trello export file falls, squashes flat and bursts into a finished board. Each promise beside it lights up as its part lands. It plays once when well on screen; a button replays it. Without script or with reduced motion the finished board is simply there.
+
+### Joined Card (signature)
+Joining the waitlist turns the form into a list, and the address you typed flops onto it as a card in the chosen flavour.
+
+### Welcome Board (signature)
+The first page of a new install drops in a small three-list board, piece by piece. Every piece wobbles when touched.
+
+### Settings
+One 560px column of panels, 20px apart, each with 24px padding. Help sits under its field in muted 0.9375rem text.
 
 ## Do's and Don'ts
 
@@ -334,7 +347,7 @@ Three landing-page lists driven by the app's own drag code, with nothing saved.
 
 ### Don't:
 - **Don't** flood neutral app pages with pastel. Whole-region colour belongs to a board's own page and the landing page.
-- **Don't** use the jelly flavours outside the jelly card and its swatches.
+- **Don't** use the jello flavours outside the jello card, its swatches and the waitlist's joined card.
 - **Don't** put weight 900 in the signed-in app; it loads 700 only.
 - **Don't** put a shadow on a card at rest.
 - **Don't** let a wobble delay the pointer. Position tracks exactly; only shape lags.
