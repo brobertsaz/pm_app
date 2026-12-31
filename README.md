@@ -297,6 +297,8 @@ npm test
 
 The browser tests in `spec/system` need Chrome and the two builds above. Coverage reports land in `coverage`.
 
+GitHub runs all of them on every pull request, and again on `master` after a merge.
+
 | Where | What |
 | --- | --- |
 | `app/models` | The rules: ordering, repeats, archive, import and export |
