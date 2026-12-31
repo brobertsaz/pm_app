@@ -13,7 +13,7 @@ Primary: small teams and individuals who use Trello and are fed up with its rede
 Boards, lists and cards for running projects, plus one page that shows what is due today across every board. Success is someone moving off Trello with their history intact and opening Today each morning.
 
 ## Positioning
-Brings a whole Trello board across, including comments and files, and the cards move like jelly.
+Brings a whole Trello board across, including comments and files, and the cards move like jello.
 
 ## Operating Context
 Used daily on a computer, sometimes on a phone. People arrive with a Trello board export and, for files and older comments, their own Trello API key.
@@ -26,7 +26,7 @@ Used daily on a computer, sometimes on a phone. People arrive with a Trello boar
 
 ## Brand Commitments
 - "Wobble" is a stand-in name, not checked for trademarks. Keep it in one place so it is easy to change.
-- Do not use the names Jello or Jell-O.
+- Say "jello", not "jelly", on public pages: it echoes Trello. It describes how things move and is never the product's name. Jell-O is someone else's brand, so don't write it that way.
 - Trello is named to say what people are leaving and what gets imported. No Trello logo, no suggestion of endorsement.
 
 ## Evidence on Hand

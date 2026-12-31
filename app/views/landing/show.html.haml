@@ -6,6 +6,12 @@
     ['Doing', 'violet', [['Send everyone the new address'], ['Find the cat']]],
     ['Done', 'green', [['Sign the lease', -12], ['Leave Trello', 0]]]
   ]
+  # The board the export file bursts into
+  landed = [
+    ['To do', 'blue', [['Book the van', { label: ['Do first', 'rose'], due: %w[Today soon], more: true }], ['Measure the sofa. Again.', {}], ['Send everyone the new address', {}]]],
+    ['Doing', 'violet', [['Pack the kitchen', { label: %w[Fragile yellow], due: ['2 days late', 'late'] }], ['Find the cat', {}]]],
+    ['Done', 'green', [['Sign the lease', { due: [(Date.current - 12).strftime('%b %-d'), 'finished'] }], ['Leave Trello', { due: [Date.current.strftime('%b %-d'), 'finished'] }]]]
+  ]
   due = ->(days) { days.negative? ? ["#{pluralize(-days, 'day')} late", 'late'] : days.zero? ? %w[Today soon] : [(Date.current + days).strftime('%A'), nil] }
   extras = [
     ['Repeats', 'teal', 'Finish the weekly bins and next week’s card is already waiting.'],
@@ -31,7 +37,7 @@
       %strong Book the van
       %span Today
   %fieldset.flavours{ hidden: true }
-    %legend.visually-hidden Jelly flavour
+    %legend.visually-hidden Jello flavour
     - flavours.each do |value, label|
       %label{ class: "flavour-#{value}" }
         %input{ type: 'radio', name: 'flavour', value:, checked: value == 'lime' }
@@ -68,15 +74,45 @@
     .words
       %h2 Moving a board takes two steps
       %p The first is quick. The second takes a few minutes on Trello’s site, and we walk you through it.
-      = image_tag 'landing-import.webp', alt: 'A made-up card after coming over from Trello, with its label, due date, description, the names of the people on it, and its checklist', width: 1120, height: 1240, loading: 'lazy'
-    .steps
-      %h3 1. Export the board from Trello
-      %p You get one file per board. Give it to #{product_name}, and this comes across:
-      %ul.comes
+    .export
+      .steps
+        %h3 1. Export the board from Trello
+        %p You get one file per board. Give it to #{product_name}, and this comes across:
+      .landing-board
+        .landed{ role: 'img', aria: { label: 'A made-up board after coming over from Trello: three lists of cards with their labels, due dates, checklist and comments' } }
+          - landed.each do |name, color, cards|
+            .landed-list{ class: "tint-#{color}" }
+              %strong= name
+              - cards.each do |title, facts|
+                .landed-card
+                  - if facts[:label]
+                    %b{ class: "tint-#{facts[:label][1]}" }= facts[:label][0]
+                  %span= title
+                  - if facts[:due]
+                    .facts
+                      %small.due-chip{ class: facts[:due][1] }= facts[:due][0]
+                      - if facts[:more]
+                        %small.steps-done
+                          %svg{ viewBox: '0 0 20 20' }
+                            %path{ d: 'M4 10.5l4 4 8-9' }
+                          2 of 3
+                        %small.said
+                          %svg{ viewBox: '0 0 20 20' }
+                            %path{ d: 'M4 4.5h12v9H9l-3.5 3v-3H4z' }
+                          2 comments
+              - if name == 'Done'
+                %small.archived 1 more in the archive
+          %svg.export-file{ viewBox: '0 0 150 190' }
+            %path{ d: 'M10 0h92l48 46v134a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V10A10 10 0 0 1 10 0z' }
+            %path.dark{ d: 'M102 0l48 46h-38a10 10 0 0 1-10-10zM20 66h30v58H20zM60 66h30v40H60zM100 66h30v50h-30z' }
+            %text{ x: 75, y: 160, 'text-anchor': 'middle' } moving.json
+        %button{ type: 'button', hidden: true } Drop it again
+      %ul.comes.first
         %li Every list, in order
         %li Every card, even the ones you archived
         %li Labels, due dates and checklists
         %li Recent comments, with who wrote them
+    .steps
       %h3 2. Connect your Trello account
       %p This is the fiddly bit. You fill in a form on Trello’s site to get a key, then let #{product_name} read your boards for a day. It’s worth it if you want:
       %ul.comes
@@ -90,6 +126,7 @@
           %li People become names in the card’s description.
           %li Due times become due days.
           %li Power-Ups and automations stay behind.
+    = image_tag 'landing-import.webp', alt: 'A made-up card after coming over from Trello, with its label, due date, description, the names of the people on it, and its checklist', width: 1120, height: 1240, loading: 'lazy'
 
   %section.today
     .words
