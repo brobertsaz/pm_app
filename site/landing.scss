@@ -4,14 +4,15 @@
 :root {
   --black: 900 1rem/0.94 var(--font-display);
   --edge: clamp(20px, 4.5vw, 72px);
-  --field: #f3b3ea; --jelly: #86f02a;
+  --field: #f3b3ea;
   --night: oklch(31% 0.075 272);
 }
-[data-flavour="lime"], .flavour-lime { --field: #f3b3ea; --jelly: #86f02a; --print: var(--on-tint); }
-[data-flavour="orange"], .flavour-orange { --field: #a5b7fb; --jelly: #ff7a0a; --print: var(--on-tint); }
-[data-flavour="berry"], .flavour-berry { --field: #f3dd72; --jelly: #ff2f4f; --print: var(--on-tint); }
-[data-flavour="grape"], .flavour-grape { --field: #ffbd78; --jelly: #c965ff; --print: var(--on-tint); }
-[data-flavour="blue"], .flavour-blue { --field: #ffa59e; --jelly: #5b97ff; --print: var(--on-tint); }
+// The jellies themselves are in the app's tokens
+[data-flavour="lime"], .flavour-lime { --field: #f3b3ea; --print: var(--on-tint); }
+[data-flavour="orange"], .flavour-orange { --field: #a5b7fb; --print: var(--on-tint); }
+[data-flavour="berry"], .flavour-berry { --field: #f3dd72; --print: var(--on-tint); }
+[data-flavour="grape"], .flavour-grape { --field: #ffbd78; --print: var(--on-tint); }
+[data-flavour="blue"], .flavour-blue { --field: #ffa59e; --print: var(--on-tint); }
 
 .landing {
   display: block; color: var(--on-tint); font-size: 1.125rem;

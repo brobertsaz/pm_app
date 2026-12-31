@@ -18,6 +18,8 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 - **Calendar**: the same across a month. Drag to change a date.
 - **Live updates**: changes show up for everyone looking at the board. They wait while you're dragging, and never replace what you're typing.
 - **Texts**: optional, through your own Twilio account. Hear when you're put on a card, when someone comments on one, and each morning what's due.
+- **Progress**: [when a board will be finished](#see-when-a-board-will-be-finished), and what added work does to that date.
+- **Themes**: light or dark, in five jello flavours.
 - **Search**: titles, descriptions, comments, checklists and file names, archive included.
 - **Trello import**: [lists, cards, labels, checklists and more](#bring-a-board-from-trello).
 - **Download**: everything on a board, files included, as a zip.
@@ -25,6 +27,27 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 Each board has one owner, who invites people by email or with a link that lasts a week. Anyone on the board can change its cards. Only the owner can invite, remove people or delete the board.
 
 Not built yet: notifications by email, phone apps and view-only access.
+
+## What people wanted from Trello
+
+Before adding most of this, we read what people complain about in Trello: Atlassian's forum and bug tracker, Hacker News, Trustpilot, app stores and the press, in December 2026. These came up again and again, and shaped what Wobble does.
+
+| What people said about Trello | In Wobble |
+| --- | --- |
+| The 2025 redesign added clutter, and moved comments to a side column | One column per card, comments included. No inbox or planner panels |
+| It's hard to see what's due across all your boards | **Today** and **Calendar** cover every board, checklist steps included |
+| The calendar view costs extra | It's built in |
+| Free workspaces stop at 10 boards and 10 people | No limit on either |
+| Cards can't wait on other cards without an add-on | They can, and they show what they're waiting for |
+| Repeating cards are awkward | Finish one and the next appears, with its new date |
+| Search misses things | It covers comments, checklists, file names and the archive |
+| Big boards get hard to read | Filter the board, and sort or fold its lists |
+| Exports leave things out, and a spreadsheet needs a paid plan | One zip with everything: files, comments and a spreadsheet |
+| Reports are thin | **Progress** estimates when a board will be finished, and shows what added work does to that date |
+
+People also asked for things Wobble doesn't have: working offline, a phone app, and rules that move cards for you. We couldn't read Reddit, so its complaints aren't counted here.
+
+Trello's limits and prices are from its own site in December 2026, and may have changed. Wobble isn't made by, or connected with, Trello or Atlassian.
 
 ## Install
 

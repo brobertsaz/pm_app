@@ -557,6 +557,8 @@ body:has(.carried:not(.landing)) { cursor: grabbing; user-select: none; }
 <style scoped>
 .page { view-transition-class: board board-page; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: color-mix(in oklab, var(--tint) 45%, var(--paper)); }
 :global(html[data-theme="dark"] .board-page > .page) { background: oklch(from var(--tint) 34% calc(c * 0.75) h); }
+/* A flavour the reader picked is the ground everywhere; the lists on it keep their own colours */
+:global(html[data-flavour]:not([data-flavour="lime"]) .board-page > .page) { background: var(--field); }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 24px 12px; }
 h1 { flex: 1; font-size: 1.5rem; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 24px 12px; }

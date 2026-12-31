@@ -68,14 +68,22 @@ RSpec.describe 'Other pages in a browser' do
     expect(User.sole).to be_admin
   end
 
-  it 'keeps the theme that was chosen' do
+  it 'keeps the mode and flavour that were chosen, and can go back to matching the computer' do
+    look = -> { page.evaluate_script('[document.documentElement.dataset.theme, document.documentElement.dataset.flavour]') }
     sign_in User.create!(email: 'olive@example.com', password: 'password')
     visit '/settings'
-    before = page.evaluate_script('document.documentElement.dataset.theme')
-    find('[data-theme-toggle]').click
-    chosen = page.evaluate_script('document.documentElement.dataset.theme')
-    expect(chosen).not_to eq before
+    computer = look.call.first
+    other = computer == 'dark' ? 'Light' : 'Dark'
+    click_on 'Theme'
+    expect(page).to have_checked_field('Match my computer').and have_checked_field('Lime')
+    choose other
+    choose 'Berry'
+    expect(look.call).to eq [other.downcase, 'berry']
     page.refresh
-    expect(page.evaluate_script('document.documentElement.dataset.theme')).to eq chosen
+    expect(look.call).to eq [other.downcase, 'berry']
+    click_on 'Theme'
+    expect(page).to have_checked_field(other).and have_checked_field('Berry')
+    choose 'Match my computer'
+    expect(look.call).to eq [computer, 'berry']
   end
 end

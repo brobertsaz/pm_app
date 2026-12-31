@@ -160,7 +160,7 @@ One world has two volumes. The signed-in app is calm: neutral pages, colour for 
 
 **Key Characteristics:**
 - Seven pastels, always with the same dark ink on top
-- One green accent for actions and focus in the app
+- One accent for actions and focus in the app: green, unless the reader picks another jello flavour
 - Heavy grotesque headings over a plain, readable sans
 - Flat at rest; shadow means held or floating
 - Soft-body movement that stays still under reduced motion
@@ -195,7 +195,11 @@ Warm neutrals and one deep green carry the app; seven pastels of similar lightne
 - **Ink, Muted, Rule**: text; secondary text, placeholders and field borders; hairlines and panel borders.
 
 ### Dark theme
-`html[data-theme="dark"]` changes the values below. The pastels and on-tint keep theirs. The first visit follows the system; the Theme button stores a choice.
+`html[data-theme="dark"]` changes the values below. The pastels and on-tint keep theirs. It follows the system until the Theme menu stores Light or Dark.
+
+### Flavours
+
+The Theme menu offers the landing page's five jellies: Lime (the values in this file), Orange, Berry, Grape and Blue. A flavour colours the top bar and the ground on every page, boards included, tints the panels, and changes the accent set, in light and dark. Lists and cards keep their own colours. With Lime a board's own colour is still its bar and ground. Pastels, due dates and errors keep theirs. The bright jelly colour is only for swatches: it can't carry text. An accent must reach 4.5:1 with accent-ink and stay clearly apart from error.
 
 | Token | Dark | Token | Dark |
 |---|---|---|---|
