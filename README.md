@@ -300,7 +300,7 @@ Adding `--volumes` to that deletes every board, file and account for good.
 
 ## Work on it
 
-Ruby on Rails 8.1, Vue 3.5 and PostgreSQL. You need Ruby 4.0.6, Node 22 or newer, and PostgreSQL running.
+Ruby on Rails 8.1, Vue 3.5 and PostgreSQL. You need Ruby 4.0.10, Node 22 or newer, and PostgreSQL running.
 
 ```bash
 git clone https://github.com/brobertsaz/wobble.git
@@ -320,6 +320,14 @@ To run the tests:
 npm run build && npm run build:css
 bundle exec rspec
 npm test
+```
+
+Look for security holes in the code, the gems and the npm packages. GitHub runs these on every pull request and once a week, and checks the JavaScript with CodeQL too:
+
+```sh
+bundle exec brakeman
+bundle exec bundle-audit check --update
+npm audit
 ```
 
 The browser tests in `spec/system` need Chrome and the two builds above. Coverage reports land in `coverage`.

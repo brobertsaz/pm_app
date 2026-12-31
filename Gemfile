@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '4.0.6'
+ruby '4.0.10'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails', '~> 8.1.4'
@@ -41,6 +41,9 @@ group :development, :test do
   # Debugging
   gem 'debug', platforms: %i[ mri mingw x64_mingw ]
   gem 'rspec-rails', '~> 8.0'
+  # Security checks: our own code, and gems with known holes
+  gem 'brakeman', require: false
+  gem 'bundler-audit', require: false
 end
 
 group :development do

@@ -8,7 +8,7 @@ COPY app/javascript app/javascript
 COPY app/assets app/assets
 RUN npm run build && npm run build:css
 
-FROM ruby:4.0.6-slim AS base
+FROM ruby:4.0.10-slim AS base
 WORKDIR /app
 ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test BUNDLE_DEPLOYMENT=1 BUNDLE_PATH=/gems \
     RAILS_SERVE_STATIC_FILES=1 RAILS_LOG_TO_STDOUT=1 SELF_HOSTED=1
