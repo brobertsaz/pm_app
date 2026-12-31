@@ -59,6 +59,7 @@ Pick where it should live:
 
 - **[On your own computer](#on-your-own-computer)**: just for you, or to try it out.
 - **[On a server](#on-a-server-for-a-team)**: for a team, from anywhere.
+- **[On Railway](#on-railway)**: for a team, without looking after a server.
 - **[On your home or office network](#on-your-home-or-office-network)**: for people on the same Wi-Fi.
 
 ### On your own computer
@@ -109,6 +110,29 @@ This is plain HTTP, so only do it on a network you trust.
    ```
 
 3. Find that computer's IP address in its network settings. Everyone opens `http://` + that address + `:3000`, like `http://192.168.1.20:3000`. Use that address yourself too, so the invite links you copy work for them.
+
+### On Railway
+
+[Railway](https://railway.com) builds Wobble from its Dockerfile, and takes care of the database and HTTPS. It charges for what you use.
+
+1. [Fork this repository](https://github.com/brobertsaz/wobble/fork). Railway only updates by itself from a repository of your own.
+2. In Railway, make a project with a **PostgreSQL** database. Then add your fork to it as a **GitHub Repo**. If it builds before you've finished the next steps, that first try fails, which is fine.
+3. On the Wobble service, attach a **volume** at `/app/storage`. It holds people's files and the key to your saved passwords, so don't skip it.
+4. In its **Settings**, generate a **domain**, and set the **healthcheck path** to `/up`.
+5. In its **Variables**, add these:
+
+   ```
+   DATABASE_URL=${{Postgres.DATABASE_URL}}
+   DOMAIN=${{RAILWAY_PUBLIC_DOMAIN}}
+   RAILWAY_RUN_UID=0
+   ```
+
+   The last one lets Wobble write to the volume.
+6. Deploy, open the domain and make the first account **right away**. Until someone does, anyone who finds the address can.
+
+Run one copy of it, not several. Email needs Railway's Pro plan, because the others block mail servers.
+
+To update, sync your fork on GitHub and Railway deploys it. For backups, turn on a schedule for both volumes, the database's and Wobble's, which also needs Pro. The `docker` commands further down are for the other ways to install.
 
 ### On a host that runs Dockerfiles
 
