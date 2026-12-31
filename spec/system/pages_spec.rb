@@ -50,7 +50,7 @@ RSpec.describe 'Other pages in a browser' do
     click_on 'Email me a link'
     expect(page).to have_text('you will receive a password recovery link')
     perform_enqueued_jobs
-    visit mails.last.body.decoded[/http\S+/]
+    visit mails.last.text_part.decoded[/http\S+/]
     fill_in 'New password', with: 'wobbly-lime-7291-shelf'
     click_on 'Save password'
     expect(page).to have_current_path('/')
