@@ -5,6 +5,8 @@
       <label>Name <input v-model="name" class="input" maxlength="80" @blur="saveName" @keydown.enter="$event.target.blur()"></label>
       <div><h3>Colour</h3><ColorPicker :model-value="board.color" @update:model-value="update({ color: $event })" /></div>
 
+      <label class="check"><input type="checkbox" :checked="board.uses_points" @change="update({ uses_points: $event.target.checked })"> Estimate cards in points</label>
+
       <div>
         <h3>Labels</h3>
         <p v-if="!board.labels.length" class="muted">Add labels from any card, then rename or recolour them here.</p>
@@ -87,6 +89,7 @@ const remove = () => attempt(async () => {
 .body { display: grid; gap: 24px; }
 label .input { margin-top: 4px; font-weight: 400; }
 .body > label { font-weight: 500; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 h3 { margin-bottom: 8px; }
 li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
 li .input { flex: 1 1 140px; }

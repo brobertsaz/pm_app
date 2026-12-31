@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,6 +69,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
     t.jsonb "trello_download"
     t.string "invite_token"
     t.datetime "invite_expires_at"
+    t.boolean "uses_points", default: false, null: false
+    t.date "target_on"
+    t.datetime "target_set_at"
+    t.datetime "progress_from", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["invite_token"], name: "index_boards_on_invite_token", unique: true
     t.index ["user_id"], name: "index_boards_on_user_id"
   end
@@ -99,6 +103,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
     t.string "trello_link"
     t.string "repeats"
     t.bigint "repeated_from_id"
+    t.integer "points"
+    t.datetime "entered_list_at"
     t.index ["due_on"], name: "index_cards_on_due_on"
     t.index ["list_id"], name: "index_cards_on_list_id"
     t.index ["repeated_from_id"], name: "index_cards_on_repeated_from_id"
@@ -168,6 +174,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
     t.datetime "created_at", null: false
     t.index ["board_id", "user_id"], name: "index_memberships_on_board_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "past_estimates", force: :cascade do |t|
+    t.bigint "card_id", null: false
+    t.integer "points", null: false
+    t.datetime "created_at", null: false
+    t.index ["card_id"], name: "index_past_estimates_on_card_id"
   end
 
   create_table "phones", force: :cascade do |t|
@@ -385,6 +398,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
   add_foreign_key "lists", "boards"
   add_foreign_key "memberships", "boards"
   add_foreign_key "memberships", "users"
+  add_foreign_key "past_estimates", "cards"
   add_foreign_key "phones", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

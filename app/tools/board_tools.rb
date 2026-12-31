@@ -15,7 +15,7 @@ module BoardTools
   # A card in a list of cards, without what is empty
   def self.brief(card, url)
     {
-      id: card.id, title: card.title, due_on: card.due_on, repeats: card.repeats,
+      id: card.id, title: card.title, due_on: card.due_on, repeats: card.repeats, points: (card.points if card.list.board.uses_points),
       labels: card.labels.map { |label| label.name.presence || label.color }, people: card.people.map(&:display_name),
       checklist: ("#{card.checklist_items.count(&:done)} of #{card.checklist_items.size} done" if card.checklist_items.any?),
       url: "#{url}/boards/#{card.list.board_id}?card=#{card.id}"
@@ -48,6 +48,12 @@ module BoardTools
             cards: (list_id ? cards : cards.limit(LIMIT)).includes(FRONT).map { |card| brief(card, url) } }
         end
       }
+    end,
+
+    tool('get_progress', "Whether a board is on track: total, finished and remaining work (in points, or in cards when uses_points is false), the estimated finish date (finish_on) against the target (target_on), and what was added since the target was set. The estimate assumes the pace of the last four weeks; before estimate_from there is too little history for one.",
+         { board_id: { type: 'integer' } }) do |user, url, board_id:|
+      board = user.boards.find(board_id)
+      { board: board.name, url: "#{url}/boards/#{board.id}", **Progress.new(board).as_props.except(:days) }
     end,
 
     tool('search_cards', "Cards with every given word in the title, description, comments, checklist or file names, on all boards. Includes finished and archived cards. At most #{LIMIT}.",

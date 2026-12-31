@@ -94,6 +94,16 @@ Give it a PostgreSQL `DATABASE_URL`, a `SECRET_KEY_BASE` (any long random text t
 3. **Invite people.** Open a board and choose **Invite** (it says **People** once someone has joined). Copy the link and send it yourself, or type an address if email is on. They make their own account from the link. It works for a week, and there's no other way to join.
 4. **Turn on texts** if you want reminders on your phone. [Here's how](#turn-on-texts).
 
+## See when a board will be finished
+
+Open a board and choose **Progress**. It charts finished work against all the work there is, and estimates a finish date from the pace of the last four weeks. A board needs two weeks of history first.
+
+Set a **target date** and Wobble remembers what was on the board that day. From then on it lists what has been added, and how much later that makes the finish. Changing the date starts that count again.
+
+It counts cards. To count points instead, turn on **Estimate cards in points** in **Board settings** and give each card a number. A card without one counts as an average card. Repeating cards are left out.
+
+Cards that were finished before you updated Wobble, or imported from Trello, count as finished from the start, because nothing says when they were.
+
 ## Turn on email
 
 Optional. It lets people reset a forgotten password, and lets board owners email invites.
@@ -144,7 +154,7 @@ Texts link to the card when the server has a domain.
 
 ## Connect an AI tool
 
-Claude Code, Cursor and other tools that speak [MCP](https://modelcontextprotocol.io) can read your boards: list them, open a board or a card, search, and see what's yours to do. They can't change anything.
+Claude Code, Cursor and other tools that speak [MCP](https://modelcontextprotocol.io) can read your boards: list them, open a board or a card, search, and see what's yours to do, or ask if a board is on track. They can't change anything.
 
 1. In **Settings**, under **AI tools**, name the tool and choose **Make a token**.
 2. For Claude Code, paste the command it shows into a terminal. Other tools ask for the address and the token.

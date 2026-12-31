@@ -15,7 +15,7 @@ class CardsController < ApplicationController
 
   def update
     before = @card.person_ids
-    @card.update!(on_board(@card.board, params.expect(card: [:title, :description, :due_on, :repeats, { label_ids: [], person_ids: [] }])))
+    @card.update!(on_board(@card.board, params.expect(card: [:title, :description, :due_on, :repeats, :points, { label_ids: [], person_ids: [] }])))
     text_newcomers(@card, before)
     render json: @card.as_front
   end

@@ -20,6 +20,7 @@ class Card < ApplicationRecord
   has_many :people, through: :assignments, source: :user
   has_many :checklist_items, dependent: :destroy
   has_many :comments, dependent: :destroy
+  has_many :past_estimates, dependent: :destroy
   has_many :card_blocks, dependent: :destroy
   has_many :blockers, through: :card_blocks
   has_many :blocking, class_name: 'CardBlock', foreign_key: :blocker_id, dependent: :destroy, inverse_of: :blocker
@@ -28,10 +29,19 @@ class Card < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: 500 }
 
+  validates :points, numericality: { only_integer: true, in: 0..999 }, allow_nil: true
   validates :repeats, inclusion: { in: REPEATS.keys }, allow_nil: true
 
   before_validation { self.repeats = nil if due_on.nil? } # nothing to count from
 
+  # When a card in the finished list got there is when it was finished, whichever list that is.
+  # shortcut: undoing a move out of that list counts as finishing it again now; keep every move when that matters
+  before_save { self.entered_list_at = Time.current if will_save_change_to_list_id? }
+  # A first estimate says what the card always was. Only changing one is a change in the work.
+  before_update { past_estimates.create!(points: points_was) if points_changed? && points_was }
+
+  # Repeating cards and their copies never come to an end
+  scope :one_off, -> { where(repeats: nil, repeated_from_id: nil).where.not(id: Card.where.not(repeated_from_id: nil).select(:repeated_from_id)) }
   scope :on_board, -> { active.where(list: List.active) }
   scope :unfinished, -> { active.where(list: List.active.where(done: false)) }
   scope :due, -> { unfinished.where.not(due_on: nil).order(:due_on, :id) }
@@ -93,7 +103,7 @@ class Card < ApplicationRecord
 
   def as_front
     {
-      id:, title:, due_on:, repeats:, position:, list_id:,
+      id:, title:, due_on:, repeats:, points:, position:, list_id:,
       blocker_ids: card_blocks.map(&:blocker_id),
       label_ids: labels.map(&:id),
       person_ids: people.map(&:id),
@@ -133,7 +143,7 @@ class Card < ApplicationRecord
     return unless repeats
 
     day = next_due
-    following = home.cards.create!(title:, description:, repeats:, due_on: day, repeated_from: self, position: home.cards.active.count)
+    following = home.cards.create!(title:, description:, repeats:, points:, due_on: day, repeated_from: self, position: home.cards.active.count)
     following.labels = labels
     following.people = people
     checklist_items.order(:id).each { |i| following.checklist_items.create!(title: i.title, due_on: i.due_on && (i.due_on + (day - due_on))) }

@@ -31,6 +31,9 @@
             <option value="yearly">Every year</option>
           </select>
         </label>
+        <label v-if="board.uses_points" class="points">Points
+          <input class="input" type="number" min="0" max="999" step="1" inputmode="numeric" :value="card.points" @change="setPoints">
+        </label>
         <button v-if="!card.archived && !list.done && doneList" class="btn primary" @click="moveTo(doneList.id, 0)"><Icon name="check" />Mark done</button>
       </div>
 
@@ -221,6 +224,12 @@ defineExpose({ catchUp })
 
 const update = (changes) => attempt(async () => { Object.assign(props.card, await api('PATCH', url, { card: changes })) })
 
+const setPoints = async ({ target }) => {
+  // Emptied by hand, or not a number at all? Both read as ''
+  const saved = target.validity.valid && await update({ points: target.value === '' ? null : Number(target.value) })
+  if (!saved) target.value = props.card.points ?? ''
+}
+
 const saveText = async () => {
   const changes = {}
   if (!title.value.trim()) title.value = props.card.title
@@ -353,6 +362,7 @@ h3 .muted { margin-left: 6px; font: 400 0.9375rem var(--font-body); letter-spaci
 .title:hover { border-color: color-mix(in oklab, var(--on-tint) 40%, transparent); }
 .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .row label { flex: 1 1 150px; font-size: 0.9375rem; font-weight: 500; }
+.row .points { flex: 0 1 90px; }
 .row .input { margin-top: 4px; font-size: 1rem; font-weight: 400; }
 .labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .labels label { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 8px; background: color-mix(in oklab, var(--tint) 35%, var(--surface)); font-weight: 500; cursor: pointer; }
