@@ -10,6 +10,7 @@ RSpec.describe 'Other pages in a browser' do
     fill_in 'text_service[sender]', with: '+15550001111'
     click_on 'Connect Twilio'
     expect(page).to have_text('Twilio is connected')
+    find('.account-button').click
     click_on 'Account'
     fill_in 'Your mobile number', with: '(480) 555-1234'
     click_on 'Text me a code'
@@ -42,7 +43,10 @@ RSpec.describe 'Other pages in a browser' do
     fill_in 'Their email address', with: member.email
     click_on 'Send invite'
     expect(page).to have_text('Invite sent to max@example.com')
-    sign_out owner
+    visit '/'
+    find('.account-button').click
+    click_on 'Sign out'
+    expect(page).to have_no_css('.topbar')
 
     visit '/users/sign_in'
     click_on 'Forgot your password?'

@@ -56,7 +56,7 @@ This isn't agent-assisted coding, where a person writes the program and a tool f
 | **The board's owner** | Also invites people by email or with a link that lasts a week, removes them, posts new cards to Slack, and deletes the board |
 | **The first account** | Runs the server, in **Settings**: email, Slack and Twilio. Also sees which boards everyone is on, and can take someone off all the boards they were invited to |
 
-Everyone has their own **Account** page, behind their name at the top, for notifications, mobile number, AI tools and signing out.
+Your name at the top opens a menu with **Account** (notifications, mobile number and AI tools) and **Sign out**.
 
 ### Not built yet
 

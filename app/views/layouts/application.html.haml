@@ -40,7 +40,7 @@
             = f.search_field :q, value: params[:q], placeholder: 'Search cards', class: 'input', aria: { label: 'Search cards' }
           .topbar-account
             %button.btn.quiet.theme-button{ type: 'button', popovertarget: 'theme-menu' } Theme
-            %form#theme-menu{ popover: 'auto', aria: { label: 'Theme' } }
+            %form#theme-menu.bar-menu{ popover: 'auto', aria: { label: 'Theme' } }
               %fieldset
                 %legend Mode
                 - { 'computer' => 'Match my computer', 'light' => 'Light', 'dark' => 'Dark' }.each do |value, name|
@@ -54,12 +54,15 @@
                     %input{ type: 'radio', name: 'flavour', value: flavour }
                     = flavour.capitalize
                     %i.swatch
-            = link_to account_path, class: 'btn quiet account-link', title: 'Account', aria: { label: "#{current_user.display_name}, your account", current: ('page' if controller_name == 'accounts') } do
+            %button.btn.quiet.account-button{ type: 'button', popovertarget: 'account-menu', aria: { label: "#{current_user.display_name}, your account" } }
               - first, rest = current_user.display_name.split(' ', 2)
               %span<>
                 = first
                 - if rest
                   %span.rest= "\u00a0#{rest}"
+            #account-menu.bar-menu{ popover: 'auto' }
+              = link_to 'Account', account_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'accounts') }
+              = button_to 'Sign out', destroy_user_session_path, method: :delete, class: 'btn quiet'
             - if current_user.admin?
               = link_to 'Settings', settings_path, class: 'btn quiet', aria: { current: ('page' if controller_name == 'settings') }
     - if content_for?(:full)
