@@ -433,7 +433,7 @@ Wobble is Ruby on Rails 8.1, Vue 3.5 and PostgreSQL.
 
 ### Run it
 
-You need Ruby 4.0.10, Node 22 or newer, and PostgreSQL running.
+You need Ruby 4.0.10, Node 24 and PostgreSQL running. With nvm, `nvm install` picks the right Node.
 
 ```bash
 git clone https://github.com/brobertsaz/wobble.git
