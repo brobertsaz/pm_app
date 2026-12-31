@@ -1,0 +1,25 @@
+# Security fixes come as soon as they're out. These are the ordinary updates: once a month, small ones together.
+# The Docker images are left out: Ruby has to match .ruby-version, and a new PostgreSQL can't read the old one's data.
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      gems:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

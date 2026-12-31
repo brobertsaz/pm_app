@@ -2,6 +2,8 @@
 
 Trello-style boards you run yourself, with cards that move like jello and one page for what's due today.
 
+[![Security](https://github.com/brobertsaz/wobble/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/brobertsaz/wobble/actions/workflows/security.yml?query=branch%3Amaster) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/brobertsaz/wobble/badge)](https://scorecard.dev/viewer/?uri=github.com/brobertsaz/wobble)
+
 **[What it does](#what-it-does)** · **[Install](#install)** · **[Set it up](#next-steps)** · **[Look after it](#look-after-it)** · **[Work on it](#work-on-it)**
 
 ![Dragging a card, then a whole list, across a Wobble board. They bend as they move and jiggle when they land](docs/wobble.gif)
@@ -476,6 +478,10 @@ bundle exec brakeman
 bundle exec bundle-audit check --update
 npm audit
 ```
+
+[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/brobertsaz/wobble) scores how the repository is looked after, and Dependabot opens pull requests for updates.
+
+Found a hole? [SECURITY.md](SECURITY.md) says how to report it privately.
 
 ### Find your way around
 
