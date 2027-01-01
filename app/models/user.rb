@@ -17,6 +17,8 @@ class User < ApplicationRecord
   has_many :access_tokens, dependent: :destroy
 
   before_create { self.admin = User.none? } # the first account runs the server
+  # Whoever knew the old password may have made these
+  after_update { access_tokens.destroy_all if saved_change_to_encrypted_password? }
 
   MAX_NAME = 60
   normalizes :name, with: ->(name) { name.squish }

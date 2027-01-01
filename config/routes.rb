@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: { passwords: 'passwords' }
+  devise_for :users, controllers: { passwords: 'passwords', sessions: 'sessions' }
   authenticated(:user) { root 'today#show', as: :today }
   root to: redirect('/setup', status: 302) # which goes on to sign-in once there is an account
   resource :setup, only: %i[show create], controller: 'setup'

@@ -359,7 +359,7 @@ Claude Code, Cursor and other tools that speak [MCP](https://modelcontextprotoco
 3. Ask something like "What's on my plate in Wobble?"
 
 > [!WARNING]
-> A token sees the boards you can see, so keep it private. **Remove** in Account stops it at once.
+> A token sees the boards you can see, so keep it private. **Remove** in Account stops it at once. A new password stops all of yours, so make new ones afterwards.
 
 The tool has to be able to reach your Wobble: `localhost` only works on the same computer, and the claude.ai website and phone app can't connect yet.
 
