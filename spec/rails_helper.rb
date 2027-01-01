@@ -17,6 +17,7 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include ActiveJob::TestHelper
   config.include FakeTwilio
+  config.before { Rails.cache.clear } # or one example's tries count towards the next one's limit
   # Devise registers its session format with the routes, which load lazily
   config.before(:suite) { Rails.application.reload_routes_unless_loaded }
 end

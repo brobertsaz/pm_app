@@ -66,6 +66,15 @@ RSpec.describe 'Boards' do
     expect(card.reload.files).to be_empty
   end
 
+  it 'takes no files through the route Rails adds for them' do
+    [true, false].each do |signed_in|
+      sign_out :user unless signed_in
+      post '/rails/active_storage/direct_uploads', params: { blob: { filename: 'a.txt', byte_size: 1, checksum: 'x', content_type: 'text/plain' } }, as: :json
+      expect(response).to have_http_status(:not_found)
+    end
+    expect(ActiveStorage::Blob.count).to eq 0
+  end
+
   it 'only deletes for good what is already archived' do
     delete "/cards/#{card.id}"
     expect(response).to have_http_status(:not_found)

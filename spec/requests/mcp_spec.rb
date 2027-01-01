@@ -48,6 +48,18 @@ RSpec.describe 'AI tools' do
       expect(AccessToken.count).to eq 0
     end
 
+    it 'stops working when the password changes, and not for other changes' do
+      token
+      owner.update!(name: 'Olivia')
+      rpc('tools/list')
+      expect(response).to have_http_status(:ok)
+
+      put '/users/password', params: { user: { reset_password_token: owner.send(:set_reset_password_token), password: 'something new', password_confirmation: 'something new' } }
+      expect(owner.reload.valid_password?('something new')).to be true
+      rpc('tools/list')
+      expect(response).to have_http_status(:unauthorized)
+    end
+
     it 'can only be removed by its owner' do
       token
       sign_in stranger
